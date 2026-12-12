@@ -101,7 +101,7 @@ namespace RetroEmu
                     Assert.Equal(a, cpu.State.A);
                 }
 
-                // 7 Tステート目：(HL)の値からALU演算が完了し、PCが進んで次のOpCodeFetchへ遷移
+                // 7 Tステート目：(HL)の値からALU演算が完了し、次のOpCodeFetchへ遷移
                 cpu.Tick();
 
                 Assert.Equal(0x0001, cpu.State.PC);

@@ -52,7 +52,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0x06 | (byte)register << 3), 4, cpu =>
-                            cpu.BeginLdRegImm8(register)
+                            cpu.BeginWithImm8(value => cpu._state.SetRegister(register, value))
                         )
                     );
 
@@ -165,11 +165,29 @@ namespace RetroEmu
                     new OpcodeEntry(0x36, 4, static cpu => cpu.BeginLdIndirectHlImm8())
                 );
 
-                // INC (HL)
-                Register(table, new OpcodeEntry(0x34, 4, static cpu => cpu.BeginIncIndirectHl()));
+                // ADD A, n
+                Register(table, new OpcodeEntry(0xc6, 4, cpu => cpu.BeginWithImm8(cpu.ApplyAddA)));
 
-                // DEC (HL)
-                Register(table, new OpcodeEntry(0x35, 4, static cpu => cpu.BeginDecIndirectHl()));
+                // ADC A, n
+                Register(table, new OpcodeEntry(0xce, 4, cpu => cpu.BeginWithImm8(cpu.ApplyAdcA)));
+
+                // SUB n
+                Register(table, new OpcodeEntry(0xd6, 4, cpu => cpu.BeginWithImm8(cpu.ApplySubA)));
+
+                // SBC A, n
+                Register(table, new OpcodeEntry(0xde, 4, cpu => cpu.BeginWithImm8(cpu.ApplySbcA)));
+
+                // AND n
+                Register(table, new OpcodeEntry(0xe6, 4, cpu => cpu.BeginWithImm8(cpu.ApplyAndA)));
+
+                // OR n
+                Register(table, new OpcodeEntry(0xf6, 4, cpu => cpu.BeginWithImm8(cpu.ApplyOrA)));
+
+                // XOR n
+                Register(table, new OpcodeEntry(0xee, 4, cpu => cpu.BeginWithImm8(cpu.ApplyXorA)));
+
+                // CP n
+                Register(table, new OpcodeEntry(0xfe, 4, cpu => cpu.BeginWithImm8(cpu.ApplyCpA)));
 
                 // ADD A, (HL)
                 Register(
@@ -218,6 +236,12 @@ namespace RetroEmu
                     table,
                     new OpcodeEntry(0xbe, 4, cpu => cpu.BeginWithIndirectHl(cpu.ApplyCpA))
                 );
+
+                // INC (HL)
+                Register(table, new OpcodeEntry(0x34, 4, static cpu => cpu.BeginIncIndirectHl()));
+
+                // DEC (HL)
+                Register(table, new OpcodeEntry(0x35, 4, static cpu => cpu.BeginDecIndirectHl()));
 
                 return table;
             }

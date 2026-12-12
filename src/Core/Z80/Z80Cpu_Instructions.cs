@@ -15,21 +15,21 @@ namespace RetroEmu
                 BeginOpCodeFetch();
             }
 
-            private void BeginWithIndirectHl(Action<byte> operation)
+            private void BeginWithImm8(Action<byte> operation)
             {
-                BeginMemoryRead(_state.HL, 3, value =>
+                BeginMemoryRead(_state.PC, 3, value =>
                 {
+                    _state.PC++;
                     operation(value);
                     BeginOpCodeFetch();
                 });
             }
 
-            private void BeginLdRegImm8(Register8 dstReg)
+            private void BeginWithIndirectHl(Action<byte> operation)
             {
-                BeginMemoryRead(_state.PC, 3, value =>
+                BeginMemoryRead(_state.HL, 3, value =>
                 {
-                    _state.SetRegister(dstReg, value);
-                    _state.PC++;
+                    operation(value);
                     BeginOpCodeFetch();
                 });
             }
