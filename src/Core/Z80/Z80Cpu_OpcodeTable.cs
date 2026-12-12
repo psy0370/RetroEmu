@@ -98,6 +98,30 @@ namespace RetroEmu
                         )
                     );
 
+                    // AND r
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0xa0 | (byte)register), 4, cpu =>
+                            cpu.ExecuteAndReg(register)
+                        )
+                    );
+
+                    // OR r
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0xb0 | (byte)register), 4, cpu =>
+                            cpu.ExecuteOrReg(register)
+                        )
+                    );
+
+                    // XOR r
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0xa8 | (byte)register), 4, cpu =>
+                            cpu.ExecuteXorReg(register)
+                        )
+                    );
+
                     // INC r
                     Register(
                         table,

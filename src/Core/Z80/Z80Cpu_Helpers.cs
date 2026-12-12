@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace RetroEmu
 {
     namespace Core.Z80
@@ -20,6 +22,32 @@ namespace RetroEmu
                 SetSubOrSbcResultFlags(a, value, result);
 
                 return (byte)result;
+            }
+
+            private byte ApplyAnd(byte a, byte value)
+            {
+                var result = (byte)(a & value);
+                SetValueBasedFlags(result);
+                SetLogOpResultFlags(result, true);
+                return result;
+            }
+
+            private byte ApplyOr(byte a, byte value)
+            {
+                var result = (byte)(a | value);
+                SetValueBasedFlags(result);
+                SetLogOpResultFlags(result, false);
+
+                return result;
+            }
+
+            private byte ApplyXor(byte a, byte value)
+            {
+                var result = (byte)(a ^ value);
+                SetValueBasedFlags(result);
+                SetLogOpResultFlags(result, false);
+
+                return result;
             }
 
             private byte ApplyInc(byte value)
@@ -62,6 +90,14 @@ namespace RetroEmu
                 _state.ParityOverflow = ((a ^ value) & (a ^ result) & 0x80) != 0;
                 _state.Negative = true;
                 _state.Carry = (result & 0x100) != 0;
+            }
+
+            private void SetLogOpResultFlags(byte result, bool halfCarry)
+            {
+                _state.HalfCarry = halfCarry;
+                _state.ParityOverflow = (BitOperations.PopCount(result) & 0x01) == 0;
+                _state.Negative = false;
+                _state.Carry = false;
             }
 
             private void SetIncResultFlags(byte oldValue)

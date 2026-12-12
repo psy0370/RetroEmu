@@ -76,6 +76,27 @@ namespace RetroEmu
                 BeginOpCodeFetch();
             }
 
+            private void ExecuteAndReg(Register8 srcReg)
+            {
+                var result = ApplyAnd(_state.A, _state.GetRegister(srcReg));
+                _state.A = result;
+                BeginOpCodeFetch();
+            }
+
+            private void ExecuteOrReg(Register8 srcReg)
+            {
+                var result = ApplyOr(_state.A, _state.GetRegister(srcReg));
+                _state.A = result;
+                BeginOpCodeFetch();
+            }
+
+            private void ExecuteXorReg(Register8 srcReg)
+            {
+                var result = ApplyXor(_state.A, _state.GetRegister(srcReg));
+                _state.A = result;
+                BeginOpCodeFetch();
+            }
+
             private void ExecuteIncReg(Register8 register)
             {
                 var result = ApplyInc(_state.GetRegister(register));
