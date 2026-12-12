@@ -1,0 +1,302 @@
+using System.Reflection;
+using System.Reflection.Metadata;
+
+namespace RetroEmu
+{
+    namespace Core.Z80
+    {
+        /// <summary>
+        /// 割り込み応答モード
+        /// </summary>
+        public enum InterruptMode
+        {
+            /// <summary>モード0</summary>
+            IM0,
+            /// <summary>モード1</summary>
+            IM1,
+            /// <summary>モード2</summary>
+            IM2
+        }
+
+        /// <summary>
+        /// マシンサイクル
+        /// </summary>
+        public enum MachineCycleKind
+        {
+            /// <summary>オペコードフェッチ</summary>
+            OpCodeFetch,
+            /// <summary>メモリリード</summary>
+            MemoryRead,
+            /// <summary>メモリライト</summary>
+            MemoryWrite,
+            /// <summary>I/Oリード</summary>
+            IORead,
+            /// <summary>I/Oライト</summary>
+            IOWrite,
+            /// <summary>割り込みアクノリッジ</summary>
+            InterruptAcknowledge,
+            /// <summary>内部処理</summary>
+            Internal
+        }
+
+        /// <summary>
+        /// 8ビットレジスタ
+        /// </summary>
+        public enum Register8 : byte
+        {
+            B = 0,
+            C = 1,
+            D = 2,
+            E = 3,
+            H = 4,
+            L = 5,
+            A = 7
+        }
+
+        [Flags]
+        public enum FRegisterFlags : byte
+        {
+            Carry = 0x01,
+            Negative = 0x02,
+            ParityOverflow = 0x04,
+            Undocumented3 = 0x08,
+            HalfCarry = 0x10,
+            Undocumented5 = 0x20,
+            Zero = 0x40,
+            Sign = 0x80
+        }
+
+        /// <summary>
+        /// Z80の状態を保持するクラス
+        /// </summary>
+        public class Z80State
+        {
+            /// <summary>アキュムレータ・フラグレジスタ</summary>
+            public ushort AF;
+            /// <summary>汎用レジスタペア BC</summary>
+            public ushort BC;
+            /// <summary>汎用レジスタペア DE</summary>
+            public ushort DE;
+            /// <summary>汎用レジスタペア HL</summary>
+            public ushort HL;
+
+            /// <summary>裏アキュムレータ・裏フラグレジスタ</summary>
+            public ushort AltAF;
+            /// <summary>裏汎用レジスタぺア BC</summary>
+            public ushort AltBC;
+            /// <summary>裏汎用レジスタペア DE</summary>
+            public ushort AltDE;
+            /// <summary>裏汎用レジスタペア HL</summary>
+            public ushort AltHL;
+
+            /// <summary>インデックスレジスタ IX</summary>
+            public ushort IX;
+            /// <summary>インデックスレジスタ IY</summary>
+            public ushort IY;
+
+            /// <summary>スタックポインタ</summary>
+            public ushort SP;
+
+            /// <summary>プログラムカウンタ</summary>
+            public ushort PC;
+
+            /// <summary>割り込みベクタレジスタ</summary>
+            public byte I;
+            /// <summary>リフレッシュレジスタ</summary>
+            public byte R;
+
+            /// <summary>マスク可能割り込み（INT）の有効状態</summary>
+            public bool IFF1;
+            /// <summary>IFF1の退避用フラグ</summary>
+            public bool IFF2;
+
+            /// <summary>割り込み応答モード</summary>
+            public InterruptMode IM;
+
+            /// <summary>HALT命令による停止状態</summary>
+            public bool Halted;
+
+            /// <summary>マシンサイクル</summary>
+            public MachineCycleKind MachineCycle;
+            /// <summary>必要Tステート数</summary>
+            public int RequiredTStates;
+            /// <summary>経過Tステート数</summary>
+            public int ElapsedTStates;
+            /// <summary>残りTステート数</summary>
+            public int RemainingTStates => Math.Max(0, RequiredTStates - ElapsedTStates);
+
+            /// <summary>アキュムレータ A</summary>
+            public byte A
+            {
+                get => GetHigh(AF);
+                set => AF = SetHigh(AF, value);
+            }
+            /// <summary>フラグレジスタ F</summary>
+            public byte F
+            {
+                get => GetLow(AF);
+                set => AF = SetLow(AF, value);
+            }
+            /// <summary>汎用レジスタ B</summary>
+            public byte B
+            {
+                get => GetHigh(BC);
+                set => BC = SetHigh(BC, value);
+            }
+            /// <summary>汎用レジスタ C</summary>
+            public byte C
+            {
+                get => GetLow(BC);
+                set => BC = SetLow(BC, value);
+            }
+            /// <summary>汎用レジスタ D</summary>
+            public byte D
+            {
+                get => GetHigh(DE);
+                set => DE = SetHigh(DE, value);
+            }
+            /// <summary>汎用レジスタ E</summary>
+            public byte E
+            {
+                get => GetLow(DE);
+                set => DE = SetLow(DE, value);
+            }
+            /// <summary>汎用レジスタ H</summary>
+            public byte H
+            {
+                get => GetHigh(HL);
+                set => HL = SetHigh(HL, value);
+            }
+            /// <summary>汎用レジスタ L</summary>
+            public byte L
+            {
+                get => GetLow(HL);
+                set => HL = SetLow(HL, value);
+            }
+            /// <summary>インデックスレジスタ IX 上位8ビット</summary>
+            public byte IXH
+            {
+                get => GetHigh(IX);
+                set => IX = SetHigh(IX, value);
+            }
+            /// <summary>インデックスレジスタ IX 下位8ビット</summary>
+            public byte IXL
+            {
+                get => GetLow(IX);
+                set => IX = SetLow(IX, value);
+            }
+            /// <summary>インデックスレジスタ IY 上位8ビット</summary>
+            public byte IYH
+            {
+                get => GetHigh(IY);
+                set => IY = SetHigh(IY, value);
+            }
+            /// <summary>インデックスレジスタ IY 下位8ビット</summary>
+            public byte IYL
+            {
+                get => GetLow(IY);
+                set => IY = SetLow(IY, value);
+            }
+
+            private static byte GetHigh(ushort register) => (byte)(register >> 8);
+            private static byte GetLow(ushort register) => (byte)register;
+            private static ushort SetHigh(ushort register, byte value) => (ushort)((register & 0x00FF) | (value << 8));
+            private static ushort SetLow(ushort register, byte value) => (ushort)((register & 0xFF00) | value);
+
+            public byte GetRegister(Register8 register) => register switch
+            {
+                Register8.B => B,
+                Register8.C => C,
+                Register8.D => D,
+                Register8.E => E,
+                Register8.H => H,
+                Register8.L => L,
+                Register8.A => A,
+                _ => throw new ArgumentException($"未定義のレジスタ: {register}")
+            };
+
+            public void SetRegister(Register8 register, byte value)
+            {
+                switch (register)
+                {
+                    case Register8.B:
+                        B = value;
+                        break;
+                    case Register8.C:
+                        C = value;
+                        break;
+                    case Register8.D:
+                        D = value;
+                        break;
+                    case Register8.E:
+                        E = value;
+                        break;
+                    case Register8.H:
+                        H = value;
+                        break;
+                    case Register8.L:
+                        L = value;
+                        break;
+                    case Register8.A:
+                        A = value;
+                        break;
+                    default:
+                        throw new ArgumentException($"未定義のレジスタ: {register}");
+                }
+            }
+
+            /// <summary>キャリーフラグ</summary>
+            public bool Carry
+            {
+                get => GetFlag(FRegisterFlags.Carry);
+                set => SetFlag(FRegisterFlags.Carry, value);
+            }
+
+            /// <summary>ネガティブフラグ</summary>
+            public bool Negative
+            {
+                get => GetFlag(FRegisterFlags.Negative);
+                set => SetFlag(FRegisterFlags.Negative, value);
+            }
+            /// <summary>パリティ/オーバーフローフラグ</summary>
+            public bool ParityOverflow
+            {
+                get => GetFlag(FRegisterFlags.ParityOverflow);
+                set => SetFlag(FRegisterFlags.ParityOverflow, value);
+            }
+            /// <summary>未定義フラグ（3ビット目）</summary>
+            public bool Undocumented3
+            {
+                get => GetFlag(FRegisterFlags.Undocumented3);
+                set => SetFlag(FRegisterFlags.Undocumented3, value);
+            }
+            /// <summary>ハーフキャリーフラグ</summary>
+            public bool HalfCarry
+            {
+                get => GetFlag(FRegisterFlags.HalfCarry);
+                set => SetFlag(FRegisterFlags.HalfCarry, value);
+            }
+            /// <summary>未定義フラグ（5ビット）</summary>
+            public bool Undocumented5
+            {
+                get => GetFlag(FRegisterFlags.Undocumented5);
+                set => SetFlag(FRegisterFlags.Undocumented5, value);
+            }
+            /// <summary>ゼロフラグ</summary>
+            public bool Zero
+            {
+                get => GetFlag(FRegisterFlags.Zero);
+                set => SetFlag(FRegisterFlags.Zero, value);
+            }
+            /// <summary>サインフラグ</summary>
+            public bool Sign
+            {
+                get => GetFlag(FRegisterFlags.Sign);
+                set => SetFlag(FRegisterFlags.Sign, value);
+            }
+
+            private bool GetFlag(FRegisterFlags flag) => (F & (byte)flag) == (byte)flag;
+            private void SetFlag(FRegisterFlags flag, bool value) => F = value ? (byte)(F | (byte)flag) : (byte)(F & (byte)~flag);
+        }
+    }
+}
