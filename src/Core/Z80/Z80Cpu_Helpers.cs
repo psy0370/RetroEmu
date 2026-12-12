@@ -4,30 +4,47 @@ namespace RetroEmu
     {
         public partial class Z80Cpu
         {
-            private byte ApplyInc(byte oldValue)
+            private byte ApplyAddOrAdc(byte a, byte value, bool inclCarry = false)
             {
-                var newValue = (byte)(oldValue + 1);
-                SetValueBasedFlags(newValue);
-                SetIncResultFlags(oldValue);
+                var result = a + value + (inclCarry && _state.Carry ? 1 : 0);
+                SetValueBasedFlags((byte)result);
+                SetAddOrAdcResultFlags(a, value, result);
 
-                return newValue;
+                return (byte)result;
             }
 
-            private byte ApplyDec(byte oldValue)
+            private byte ApplyInc(byte value)
             {
-                var newValue = (byte)(oldValue - 1);
-                SetValueBasedFlags(newValue);
-                SetDecResultFlags(oldValue);
+                var result = (byte)(value + 1);
+                SetValueBasedFlags(result);
+                SetIncResultFlags(value);
 
-                return newValue;
+                return result;
+            }
+
+            private byte ApplyDec(byte value)
+            {
+                var result = (byte)(value - 1);
+                SetValueBasedFlags(result);
+                SetDecResultFlags(value);
+
+                return result;
             }
 
             private void SetValueBasedFlags(byte value)
             {
                 _state.Sign = (value & 0x80) != 0x00;
                 _state.Zero = value == 0x00;
-                _state.Undocumented3 = (value & 0x08) != 0x00;
-                _state.Undocumented5 = (value & 0x20) != 0x00;
+                _state.Undocumented3 = (value & 0x08) != 0;
+                _state.Undocumented5 = (value & 0x20) != 0;
+            }
+
+            private void SetAddOrAdcResultFlags(byte a, byte value, int result)
+            {
+                _state.HalfCarry = ((a ^ value ^ result) & 0x10) != 0;
+                _state.ParityOverflow = (~(a ^ value) & (a ^ result) & 0x80) != 0;
+                _state.Negative = false;
+                _state.Carry = (result & 0x100) != 0;
             }
 
             private void SetIncResultFlags(byte oldValue)
@@ -39,7 +56,7 @@ namespace RetroEmu
 
             private void SetDecResultFlags(byte oldValue)
             {
-                _state.HalfCarry = (oldValue & 0x0f) == 0x00;
+                _state.HalfCarry = (oldValue & 0x0f) == 0;
                 _state.ParityOverflow = oldValue == 0x80;
                 _state.Negative = true;
             }

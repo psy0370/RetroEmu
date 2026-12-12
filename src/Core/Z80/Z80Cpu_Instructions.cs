@@ -48,17 +48,24 @@ namespace RetroEmu
                 });
             }
 
-            private void ExecuteIncReg(Register8 dstReg)
+            private void ExecuteAddReg(Register8 srcReg)
             {
-                var newValue = ApplyInc(_state.GetRegister(dstReg));
-                _state.SetRegister(dstReg, newValue);
+                var result = ApplyAddOrAdc(_state.A, _state.GetRegister(srcReg));
+                _state.A = result;
                 BeginOpCodeFetch();
             }
 
-            private void ExecuteDecReg(Register8 dstReg)
+            private void ExecuteIncReg(Register8 register)
             {
-                var newValue = ApplyDec(_state.GetRegister(dstReg));
-                _state.SetRegister(dstReg, newValue);
+                var result = ApplyInc(_state.GetRegister(register));
+                _state.SetRegister(register, result);
+                BeginOpCodeFetch();
+            }
+
+            private void ExecuteDecReg(Register8 register)
+            {
+                var result = ApplyDec(_state.GetRegister(register));
+                _state.SetRegister(register, result);
                 BeginOpCodeFetch();
             }
 
@@ -68,8 +75,8 @@ namespace RetroEmu
                 {
                     BeginInternal(1, () =>
                     {
-                        var newValue = ApplyInc(value);
-                        BeginMemoryWrite(_state.HL, newValue, 3, BeginOpCodeFetch);
+                        var result = ApplyInc(value);
+                        BeginMemoryWrite(_state.HL, result, 3, BeginOpCodeFetch);
                     });
                 });
             }
@@ -80,8 +87,8 @@ namespace RetroEmu
                 {
                     BeginInternal(1, () =>
                     {
-                        var newValue = ApplyDec(value);
-                        BeginMemoryWrite(_state.HL, newValue, 3, BeginOpCodeFetch);
+                        var result = ApplyDec(value);
+                        BeginMemoryWrite(_state.HL, result, 3, BeginOpCodeFetch);
                     });
                 });
             }

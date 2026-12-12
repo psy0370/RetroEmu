@@ -27,46 +27,52 @@ namespace RetroEmu
                 // NOP
                 Register(table, new OpcodeEntry(0x00, 4, static cpu => cpu.ExecuteNop()));
 
-                foreach (Register8 dstReg in Enum.GetValues<Register8>())
+                foreach (Register8 register in Enum.GetValues<Register8>())
                 {
                     // LD r, r'
-                    foreach (Register8 srcReg in Enum.GetValues<Register8>())
+                    foreach (Register8 secondRegister in Enum.GetValues<Register8>())
                     {
                         Register(table, new OpcodeEntry(
-                            (byte)(0x40 | (byte)dstReg << 3 | (byte)srcReg),
-                             4,
-                              cpu => cpu.ExecuteLdRegReg(dstReg, srcReg)));
+                            (byte)(0x40 | (byte)register << 3 | (byte)secondRegister),
+                            4,
+                            cpu => cpu.ExecuteLdRegReg(register, secondRegister)));
                     }
 
                     // LD r, n
                     Register(table, new OpcodeEntry(
-                        (byte)(0x06 | (byte)dstReg << 3),
+                        (byte)(0x06 | (byte)register << 3),
                         4,
-                        cpu => cpu.BeginLdRegImm8(dstReg)));
+                        cpu => cpu.BeginLdRegImm8(register)));
 
                     // LD r, (HL)
                     Register(table, new OpcodeEntry(
-                        (byte)(0x46 | (byte)dstReg << 3),
+                        (byte)(0x46 | (byte)register << 3),
                         4,
-                        cpu => cpu.BeginLdRegIndirectHl(dstReg)));
+                        cpu => cpu.BeginLdRegIndirectHl(register)));
 
                     // LD (HL), r
                     Register(table, new OpcodeEntry(
-                        (byte)(0x70 | (byte)dstReg),
+                        (byte)(0x70 | (byte)register),
                         4,
-                        cpu => cpu.BeginLdIndirectHlReg(dstReg)));
+                        cpu => cpu.BeginLdIndirectHlReg(register)));
+
+                    // ADD A, r
+                    Register(table, new OpcodeEntry(
+                        (byte)(0x80 | (byte)register),
+                        4,
+                        cpu => cpu.ExecuteAddReg(register)));
 
                     // INC r
                     Register(table, new OpcodeEntry(
-                        (byte)(0x04 | (byte)dstReg << 3),
+                        (byte)(0x04 | (byte)register << 3),
                         4,
-                        cpu => cpu.ExecuteIncReg(dstReg)));
+                        cpu => cpu.ExecuteIncReg(register)));
 
                     // DEC r
                     Register(table, new OpcodeEntry(
-                        (byte)(0x05 | (byte)dstReg << 3),
+                        (byte)(0x05 | (byte)register << 3),
                         4,
-                        cpu => cpu.ExecuteDecReg(dstReg)));
+                        cpu => cpu.ExecuteDecReg(register)));
                 }
 
                 // LD (HL), n
