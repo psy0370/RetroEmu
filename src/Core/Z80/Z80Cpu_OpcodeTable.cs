@@ -74,6 +74,30 @@ namespace RetroEmu
                         )
                     );
 
+                    // ADC A, r
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x88 | (byte)register), 4, cpu =>
+                            cpu.ExecuteAdcReg(register)
+                        )
+                    );
+
+                    // SUB r
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x90 | (byte)register), 4, cpu =>
+                            cpu.ExecuteSubReg(register)
+                        )
+                    );
+
+                    // SBC A, r
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x98 | (byte)register), 4, cpu =>
+                            cpu.ExecuteSbcReg(register)
+                        )
+                    );
+
                     // INC r
                     Register(
                         table,

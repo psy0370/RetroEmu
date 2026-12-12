@@ -4,11 +4,20 @@ namespace RetroEmu
     {
         public partial class Z80Cpu
         {
-            private byte ApplyAddOrAdc(byte a, byte value, bool inclCarry = false)
+            private byte ApplyAddOrAdc(byte a, byte value, bool withCarry = false)
             {
-                var result = a + value + (inclCarry && _state.Carry ? 1 : 0);
+                var result = a + value + (withCarry && _state.Carry ? 1 : 0);
                 SetValueBasedFlags((byte)result);
                 SetAddOrAdcResultFlags(a, value, result);
+
+                return (byte)result;
+            }
+
+            private byte ApplySubOrSbc(byte a, byte value, bool withCarry = false)
+            {
+                var result = a - value - (withCarry && _state.Carry ? 1 : 0);
+                SetValueBasedFlags((byte)result);
+                SetSubOrSbcResultFlags(a, value, result);
 
                 return (byte)result;
             }
@@ -44,6 +53,14 @@ namespace RetroEmu
                 _state.HalfCarry = ((a ^ value ^ result) & 0x10) != 0;
                 _state.ParityOverflow = (~(a ^ value) & (a ^ result) & 0x80) != 0;
                 _state.Negative = false;
+                _state.Carry = (result & 0x100) != 0;
+            }
+
+            private void SetSubOrSbcResultFlags(byte a, byte value, int result)
+            {
+                _state.HalfCarry = ((a ^ value ^ result) & 0x10) != 0;
+                _state.ParityOverflow = ((a ^ value) & (a ^ result) & 0x80) != 0;
+                _state.Negative = true;
                 _state.Carry = (result & 0x100) != 0;
             }
 
