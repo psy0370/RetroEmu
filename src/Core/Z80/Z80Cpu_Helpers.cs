@@ -6,6 +6,45 @@ namespace RetroEmu
     {
         public partial class Z80Cpu
         {
+            private void ApplyAddA(byte value) => _state.A = ApplyAddOrAdc(_state.A, value);
+
+            private void ApplyAdcA(byte value) => _state.A = ApplyAddOrAdc(_state.A, value, true);
+
+            private void ApplySubA(byte value) => _state.A = ApplySubOrSbc(_state.A, value);
+
+            private void ApplySbcA(byte value) => _state.A = ApplySubOrSbc(_state.A, value, true);
+
+            private void ApplyAndA(byte value)
+            {
+                var result = (byte)(_state.A & value);
+                SetValueBasedFlags(result);
+                SetLogOpResultFlags(result, true);
+                _state.A = result;
+            }
+
+            private void ApplyOrA(byte value)
+            {
+                var result = (byte)(_state.A | value);
+                SetValueBasedFlags(result);
+                SetLogOpResultFlags(result, false);
+                _state.A = result;
+            }
+
+            private void ApplyXorA(byte value)
+            {
+                var result = (byte)(_state.A ^ value);
+                SetValueBasedFlags(result);
+                SetLogOpResultFlags(result, false);
+                _state.A = result;
+            }
+
+            private void ApplyCpA(byte value)
+            {
+                var result = _state.A - value;
+                SetValueBasedFlags((byte)result, value);
+                SetSubOrSbcResultFlags(_state.A, value, result);
+            }
+
             private byte ApplyAddOrAdc(byte a, byte value, bool withCarry = false)
             {
                 var result = a + value + (withCarry && _state.Carry ? 1 : 0);
@@ -22,39 +61,6 @@ namespace RetroEmu
                 SetSubOrSbcResultFlags(a, value, result);
 
                 return (byte)result;
-            }
-
-            private byte ApplyAnd(byte a, byte value)
-            {
-                var result = (byte)(a & value);
-                SetValueBasedFlags(result);
-                SetLogOpResultFlags(result, true);
-                return result;
-            }
-
-            private byte ApplyOr(byte a, byte value)
-            {
-                var result = (byte)(a | value);
-                SetValueBasedFlags(result);
-                SetLogOpResultFlags(result, false);
-
-                return result;
-            }
-
-            private byte ApplyXor(byte a, byte value)
-            {
-                var result = (byte)(a ^ value);
-                SetValueBasedFlags(result);
-                SetLogOpResultFlags(result, false);
-
-                return result;
-            }
-
-            private void ApplyCp(byte a, byte value)
-            {
-                var result = a - value;
-                SetValueBasedFlags((byte)result, value);
-                SetSubOrSbcResultFlags(a, value, result);
             }
 
             private byte ApplyInc(byte value)
