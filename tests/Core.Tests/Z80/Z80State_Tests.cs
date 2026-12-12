@@ -50,7 +50,7 @@ namespace RetroEmu
                     E = 0x44,
                     H = 0x55,
                     L = 0x66,
-                    A = 0x77
+                    A = 0x77,
                 };
 
                 Assert.Equal(0x11, state.GetRegister(Register8.B));
@@ -62,21 +62,22 @@ namespace RetroEmu
                 Assert.Equal(0x77, state.GetRegister(Register8.A));
             }
 
-            public static TheoryData<string> HighAndLowRegCases => new()
-            {
-                {nameof(Z80State.B)},
-                {nameof(Z80State.C)},
-                {nameof(Z80State.D)},
-                {nameof(Z80State.E)},
-                {nameof(Z80State.H)},
-                {nameof(Z80State.L)},
-                {nameof(Z80State.A)},
-                {nameof(Z80State.F)},
-                {nameof(Z80State.IXH)},
-                {nameof(Z80State.IXL)},
-                {nameof(Z80State.IYH)},
-                {nameof(Z80State.IYL)},
-            };
+            public static TheoryData<string> HighAndLowRegCases =>
+                new()
+                {
+                    { nameof(Z80State.B) },
+                    { nameof(Z80State.C) },
+                    { nameof(Z80State.D) },
+                    { nameof(Z80State.E) },
+                    { nameof(Z80State.H) },
+                    { nameof(Z80State.L) },
+                    { nameof(Z80State.A) },
+                    { nameof(Z80State.F) },
+                    { nameof(Z80State.IXH) },
+                    { nameof(Z80State.IXL) },
+                    { nameof(Z80State.IYH) },
+                    { nameof(Z80State.IYL) },
+                };
 
             [Theory]
             [MemberData(nameof(HighAndLowRegCases))]
@@ -96,12 +97,42 @@ namespace RetroEmu
                 propInfo.SetValue(state, (byte)0xff);
                 Assert.Equal((byte)0xff, propInfo.GetValue(state));
 
-                Assert.Equal(register == nameof(Z80State.B) ? 0xff22 : register == nameof(Z80State.C) ? 0x11ff : 0x1122, state.BC);
-                Assert.Equal(register == nameof(Z80State.D) ? 0xff44 : register == nameof(Z80State.E) ? 0x33ff : 0x3344, state.DE);
-                Assert.Equal(register == nameof(Z80State.H) ? 0xff66 : register == nameof(Z80State.L) ? 0x55ff : 0x5566, state.HL);
-                Assert.Equal(register == nameof(Z80State.A) ? 0xff88 : register == nameof(Z80State.F) ? 0x77ff : 0x7788, state.AF);
-                Assert.Equal(register == nameof(Z80State.IXH) ? 0xffaa : register == nameof(Z80State.IXL) ? 0x99ff : 0x99aa, state.IX);
-                Assert.Equal(register == nameof(Z80State.IYH) ? 0xffcc : register == nameof(Z80State.IYL) ? 0xbbff : 0xbbcc, state.IY);
+                Assert.Equal(
+                    register == nameof(Z80State.B) ? 0xff22
+                        : register == nameof(Z80State.C) ? 0x11ff
+                        : 0x1122,
+                    state.BC
+                );
+                Assert.Equal(
+                    register == nameof(Z80State.D) ? 0xff44
+                        : register == nameof(Z80State.E) ? 0x33ff
+                        : 0x3344,
+                    state.DE
+                );
+                Assert.Equal(
+                    register == nameof(Z80State.H) ? 0xff66
+                        : register == nameof(Z80State.L) ? 0x55ff
+                        : 0x5566,
+                    state.HL
+                );
+                Assert.Equal(
+                    register == nameof(Z80State.A) ? 0xff88
+                        : register == nameof(Z80State.F) ? 0x77ff
+                        : 0x7788,
+                    state.AF
+                );
+                Assert.Equal(
+                    register == nameof(Z80State.IXH) ? 0xffaa
+                        : register == nameof(Z80State.IXL) ? 0x99ff
+                        : 0x99aa,
+                    state.IX
+                );
+                Assert.Equal(
+                    register == nameof(Z80State.IYH) ? 0xffcc
+                        : register == nameof(Z80State.IYL) ? 0xbbff
+                        : 0xbbcc,
+                    state.IY
+                );
             }
 
             [Fact]
@@ -117,26 +148,24 @@ namespace RetroEmu
                 Assert.Equal(0x80, (byte)FRegisterFlags.Sign);
             }
 
-            public static TheoryData<string, int> FRegisterFlagsCases => new()
-            {
-                {nameof(FRegisterFlags.Carry), 0},
-                {nameof(FRegisterFlags.Negative), 1},
-                {nameof(FRegisterFlags.ParityOverflow), 2},
-                {nameof(FRegisterFlags.Undocumented3), 3},
-                {nameof(FRegisterFlags.HalfCarry), 4},
-                {nameof(FRegisterFlags.Undocumented5), 5},
-                {nameof(FRegisterFlags.Zero), 6},
-                {nameof(FRegisterFlags.Sign), 7},
-            };
+            public static TheoryData<string, int> FRegisterFlagsCases =>
+                new()
+                {
+                    { nameof(FRegisterFlags.Carry), 0 },
+                    { nameof(FRegisterFlags.Negative), 1 },
+                    { nameof(FRegisterFlags.ParityOverflow), 2 },
+                    { nameof(FRegisterFlags.Undocumented3), 3 },
+                    { nameof(FRegisterFlags.HalfCarry), 4 },
+                    { nameof(FRegisterFlags.Undocumented5), 5 },
+                    { nameof(FRegisterFlags.Zero), 6 },
+                    { nameof(FRegisterFlags.Sign), 7 },
+                };
 
             [Theory]
             [MemberData(nameof(FRegisterFlagsCases))]
             public void FRegisterFlag_UpdateCorrespondingBit(string flag, int bit)
             {
-                var state = new Z80State
-                {
-                    F = 0xff,
-                };
+                var state = new Z80State { F = 0xff };
                 var propInfo = typeof(Z80State).GetProperty(flag);
                 Assert.NotNull(propInfo);
                 propInfo.SetValue(state, false);

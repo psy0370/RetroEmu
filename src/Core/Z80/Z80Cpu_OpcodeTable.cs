@@ -5,7 +5,8 @@ namespace RetroEmu
         public readonly record struct OpcodeEntry(
             byte Opcode,
             int FetchTStates,
-            Action<Z80Cpu> Execute);
+            Action<Z80Cpu> Execute
+        );
 
         public partial class Z80Cpu
         {
@@ -18,10 +19,9 @@ namespace RetroEmu
                 for (var i = 0; i < table.Length; i++)
                 {
                     var unimplemented = (byte)i;
-                    table[i] = new OpcodeEntry(
-                        unimplemented,
-                        4,
-                        cpu => cpu.HandleUnimplementedOpcode(unimplemented));
+                    table[i] = new OpcodeEntry(unimplemented, 4, cpu =>
+                        cpu.HandleUnimplementedOpcode(unimplemented)
+                    );
                 }
 
                 // NOP
@@ -32,51 +32,70 @@ namespace RetroEmu
                     // LD r, r'
                     foreach (Register8 secondRegister in Enum.GetValues<Register8>())
                     {
-                        Register(table, new OpcodeEntry(
-                            (byte)(0x40 | (byte)register << 3 | (byte)secondRegister),
-                            4,
-                            cpu => cpu.ExecuteLdRegReg(register, secondRegister)));
+                        Register(
+                            table,
+                            new OpcodeEntry(
+                                (byte)(0x40 | (byte)register << 3 | (byte)secondRegister),
+                                4,
+                                cpu => cpu.ExecuteLdRegReg(register, secondRegister)
+                            )
+                        );
                     }
 
                     // LD r, n
-                    Register(table, new OpcodeEntry(
-                        (byte)(0x06 | (byte)register << 3),
-                        4,
-                        cpu => cpu.BeginLdRegImm8(register)));
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x06 | (byte)register << 3), 4, cpu =>
+                            cpu.BeginLdRegImm8(register)
+                        )
+                    );
 
                     // LD r, (HL)
-                    Register(table, new OpcodeEntry(
-                        (byte)(0x46 | (byte)register << 3),
-                        4,
-                        cpu => cpu.BeginLdRegIndirectHl(register)));
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x46 | (byte)register << 3), 4, cpu =>
+                            cpu.BeginLdRegIndirectHl(register)
+                        )
+                    );
 
                     // LD (HL), r
-                    Register(table, new OpcodeEntry(
-                        (byte)(0x70 | (byte)register),
-                        4,
-                        cpu => cpu.BeginLdIndirectHlReg(register)));
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x70 | (byte)register), 4, cpu =>
+                            cpu.BeginLdIndirectHlReg(register)
+                        )
+                    );
 
                     // ADD A, r
-                    Register(table, new OpcodeEntry(
-                        (byte)(0x80 | (byte)register),
-                        4,
-                        cpu => cpu.ExecuteAddReg(register)));
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x80 | (byte)register), 4, cpu =>
+                            cpu.ExecuteAddReg(register)
+                        )
+                    );
 
                     // INC r
-                    Register(table, new OpcodeEntry(
-                        (byte)(0x04 | (byte)register << 3),
-                        4,
-                        cpu => cpu.ExecuteIncReg(register)));
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x04 | (byte)register << 3), 4, cpu =>
+                            cpu.ExecuteIncReg(register)
+                        )
+                    );
 
                     // DEC r
-                    Register(table, new OpcodeEntry(
-                        (byte)(0x05 | (byte)register << 3),
-                        4,
-                        cpu => cpu.ExecuteDecReg(register)));
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x05 | (byte)register << 3), 4, cpu =>
+                            cpu.ExecuteDecReg(register)
+                        )
+                    );
                 }
 
                 // LD (HL), n
-                Register(table, new OpcodeEntry(0x36, 4, static cpu => cpu.BeginLdIndirectHlImm8()));
+                Register(
+                    table,
+                    new OpcodeEntry(0x36, 4, static cpu => cpu.BeginLdIndirectHlImm8())
+                );
 
                 // INC (HL)
                 Register(table, new OpcodeEntry(0x34, 4, static cpu => cpu.BeginIncIndirectHl()));

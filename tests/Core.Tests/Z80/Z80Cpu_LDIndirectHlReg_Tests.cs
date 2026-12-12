@@ -24,7 +24,10 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(LdIndirectHlRegCases))]
-            public void LDIndirectHlReg_CompletesInSevenTStates_AndAdvancesPcAndR(byte opCode, Register8 register)
+            public void LDIndirectHlReg_CompletesInSevenTStates_AndAdvancesPcAndR(
+                byte opCode,
+                Register8 srcReg
+            )
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode); // LD (HL), r
@@ -96,7 +99,7 @@ namespace RetroEmu
                 Assert.Equal(0x34, cpu.State.L);
                 Assert.Equal(0x77, cpu.State.A);
                 Assert.Equal(0xaa, bus.ReadByte(0x1233));
-                Assert.Equal(cpu.State.GetRegister(register), bus.ReadByte(0x1234));
+                Assert.Equal(cpu.State.GetRegister(srcReg), bus.ReadByte(0x1234));
                 Assert.Equal(0xcc, bus.ReadByte(0x1235));
             }
         }

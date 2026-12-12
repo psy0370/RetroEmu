@@ -24,7 +24,10 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(AddRegCases))]
-            public void AddReg_CompletesInFourTStates_AndAdvancesPcAndR(byte opCode, Register8 register)
+            public void AddReg_CompletesInFourTStates_AndAdvancesPcAndR(
+                byte opCode,
+                Register8 srcReg
+            )
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode); // ADD A, r
@@ -91,7 +94,7 @@ namespace RetroEmu
                 Assert.Equal(0x44, cpu.State.E);
                 Assert.Equal(0x55, cpu.State.H);
                 Assert.Equal(0x66, cpu.State.L);
-                var expected = register switch
+                var expected = srcReg switch
                 {
                     Register8.B => 0x88,
                     Register8.C => 0x99,
@@ -100,24 +103,25 @@ namespace RetroEmu
                     Register8.H => 0xcc,
                     Register8.L => 0xdd,
                     Register8.A => 0xee,
-                    _ => throw new ArgumentException($"未定義のレジスタ: {register}")
+                    _ => throw new ArgumentException($"未定義のレジスタ: {srcReg}"),
                 };
                 Assert.Equal(expected, cpu.State.A);
             }
 
-            public static TheoryData<byte, byte, byte, byte, byte> AddRegFlagsCases => new()
-            {
-                { 0x00, 0x00, 0x00, 0xff, 0x40 },
-                { 0x0e, 0x01, 0x0f, 0xff, 0x08 },
-                { 0x0f, 0x01, 0x10, 0xff, 0x10 },
-                { 0x50, 0xf0, 0x40, 0xff, 0x01 },
-                { 0x7e, 0x01, 0x7f, 0xff, 0x28 },
-                { 0x7f, 0x01, 0x80, 0xff, 0x94 },
-                { 0x80, 0x80, 0x00, 0xff, 0x45 },
-                { 0xff, 0x01, 0x00, 0xff, 0x51 },
-                { 0xff, 0x80, 0x7f, 0xff, 0x2d },
-                { 0xff, 0xff, 0xfe, 0xff, 0xb9 },
-            };
+            public static TheoryData<byte, byte, byte, byte, byte> AddRegFlagsCases =>
+                new()
+                {
+                    { 0x00, 0x00, 0x00, 0xff, 0x40 },
+                    { 0x0e, 0x01, 0x0f, 0xff, 0x08 },
+                    { 0x0f, 0x01, 0x10, 0xff, 0x10 },
+                    { 0x50, 0xf0, 0x40, 0xff, 0x01 },
+                    { 0x7e, 0x01, 0x7f, 0xff, 0x28 },
+                    { 0x7f, 0x01, 0x80, 0xff, 0x94 },
+                    { 0x80, 0x80, 0x00, 0xff, 0x45 },
+                    { 0xff, 0x01, 0x00, 0xff, 0x51 },
+                    { 0xff, 0x80, 0x7f, 0xff, 0x2d },
+                    { 0xff, 0xff, 0xfe, 0xff, 0xb9 },
+                };
 
             [Theory]
             [MemberData(nameof(AddRegFlagsCases))]

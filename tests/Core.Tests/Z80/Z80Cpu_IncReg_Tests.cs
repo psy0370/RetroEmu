@@ -24,7 +24,10 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(IncRegCases))]
-            public void IncReg_CompletesInFourTStates_AndAdvancesPcAndR(byte opCode, Register8 register)
+            public void IncReg_CompletesInFourTStates_AndAdvancesPcAndR(
+                byte opCode,
+                Register8 register
+            )
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode); // INC r
@@ -94,25 +97,26 @@ namespace RetroEmu
                 Assert.Equal(register == Register8.A ? 0x78 : 0x77, cpu.State.A);
             }
 
-            public static TheoryData<byte, byte, byte> IncRegFlagsCases => new()
-            {
-                { 0x00, 0x00, 0x00 },
-                { 0x00, 0xff, 0x01 },
-                { 0x07, 0x00, 0x08 },
-                { 0x0e, 0xff, 0x09 },
-                { 0x0f, 0x00, 0x10 },
-                { 0x0f, 0xff, 0x11 },
-                { 0x1f, 0x00, 0x30 },
-                { 0x27, 0xff, 0x29 },
-                { 0x3f, 0x00, 0x10 },
-                { 0x7e, 0xff, 0x29 },
-                { 0x7f, 0x00, 0x94 },
-                { 0x7f, 0xff, 0x95 },
-                { 0x80, 0x00, 0x80 },
-                { 0xfe, 0xff, 0xa9 },
-                { 0xff, 0x00, 0x50 },
-                { 0xff, 0xff, 0x51 },
-            };
+            public static TheoryData<byte, byte, byte> IncRegFlagsCases =>
+                new()
+                {
+                    { 0x00, 0x00, 0x00 },
+                    { 0x00, 0xff, 0x01 },
+                    { 0x07, 0x00, 0x08 },
+                    { 0x0e, 0xff, 0x09 },
+                    { 0x0f, 0x00, 0x10 },
+                    { 0x0f, 0xff, 0x11 },
+                    { 0x1f, 0x00, 0x30 },
+                    { 0x27, 0xff, 0x29 },
+                    { 0x3f, 0x00, 0x10 },
+                    { 0x7e, 0xff, 0x29 },
+                    { 0x7f, 0x00, 0x94 },
+                    { 0x7f, 0xff, 0x95 },
+                    { 0x80, 0x00, 0x80 },
+                    { 0xfe, 0xff, 0xa9 },
+                    { 0xff, 0x00, 0x50 },
+                    { 0xff, 0xff, 0x51 },
+                };
 
             [Theory]
             [MemberData(nameof(IncRegFlagsCases))]

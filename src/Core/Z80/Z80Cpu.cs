@@ -67,7 +67,10 @@ namespace RetroEmu
 
                 _state.ElapsedTStates++;
 
-                if (_state.MachineCycle == MachineCycleKind.OpCodeFetch && _state.ElapsedTStates == 2)
+                if (
+                    _state.MachineCycle == MachineCycleKind.OpCodeFetch
+                    && _state.ElapsedTStates == 2
+                )
                 {
                     IncrementRefreshRegister();
                 }
@@ -135,7 +138,9 @@ namespace RetroEmu
                         break;
 
                     default:
-                        throw new NotSupportedException($"未対応のマシンサイクルです: {_state.MachineCycle}");
+                        throw new NotSupportedException(
+                            $"未対応のマシンサイクルです: {_state.MachineCycle}"
+                        );
                 }
             }
 

@@ -24,7 +24,10 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(DecRegCases))]
-            public void DecReg_CompletesInFourTStates_AndAdvancesPcAndR(byte opCode, Register8 register)
+            public void DecReg_CompletesInFourTStates_AndAdvancesPcAndR(
+                byte opCode,
+                Register8 register
+            )
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode); // DEC r
@@ -94,24 +97,25 @@ namespace RetroEmu
                 Assert.Equal(register == Register8.A ? 0x76 : 0x77, cpu.State.A);
             }
 
-            public static TheoryData<byte, byte, byte> DecRegFlagsCases => new()
-            {
-                { 0x00, 0x00, 0xba },
-                { 0x00, 0xff, 0xbb },
-                { 0x01, 0x00, 0x42 },
-                { 0x01, 0xff, 0x43 },
-                { 0x09, 0x00, 0x0a },
-                { 0x0f, 0xff, 0x0b },
-                { 0x10, 0x00, 0x1a },
-                { 0x10, 0xff, 0x1b },
-                { 0x20, 0x00, 0x1a },
-                { 0x29, 0xff, 0x2b },
-                { 0x40, 0x00, 0x3a },
-                { 0x80, 0x00, 0x3e },
-                { 0x80, 0xff, 0x3f },
-                { 0x81, 0x00, 0x82 },
-                { 0xff, 0xff, 0xab },
-            };
+            public static TheoryData<byte, byte, byte> DecRegFlagsCases =>
+                new()
+                {
+                    { 0x00, 0x00, 0xba },
+                    { 0x00, 0xff, 0xbb },
+                    { 0x01, 0x00, 0x42 },
+                    { 0x01, 0xff, 0x43 },
+                    { 0x09, 0x00, 0x0a },
+                    { 0x0f, 0xff, 0x0b },
+                    { 0x10, 0x00, 0x1a },
+                    { 0x10, 0xff, 0x1b },
+                    { 0x20, 0x00, 0x1a },
+                    { 0x29, 0xff, 0x2b },
+                    { 0x40, 0x00, 0x3a },
+                    { 0x80, 0x00, 0x3e },
+                    { 0x80, 0xff, 0x3f },
+                    { 0x81, 0x00, 0x82 },
+                    { 0xff, 0xff, 0xab },
+                };
 
             [Theory]
             [MemberData(nameof(DecRegFlagsCases))]

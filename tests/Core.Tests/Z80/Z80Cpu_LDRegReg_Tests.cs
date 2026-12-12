@@ -27,7 +27,11 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(LdRegRegCases))]
-            public void LDRegReg_CompletesInFourTStates_AndAdvancesPcAndR(byte opCode, Register8 register, Register8 secondRegister)
+            public void LDRegReg_CompletesInFourTStates_AndAdvancesPcAndR(
+                byte opCode,
+                Register8 dstReg,
+                Register8 srcReg
+            )
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode); // LD r, r'
@@ -40,9 +44,8 @@ namespace RetroEmu
                 cpu.State.H = 0x55;
                 cpu.State.L = 0x66;
                 cpu.State.A = 0x77;
-                var srcVal = cpu.State.GetRegister(secondRegister);
+                var srcVal = cpu.State.GetRegister(srcReg);
                 cpu.Reset();
-
 
                 // 1 Tステート目：完了しない
                 cpu.Tick();
@@ -90,13 +93,13 @@ namespace RetroEmu
                 Assert.Equal(0, cpu.State.ElapsedTStates);
                 Assert.Equal(4, cpu.State.RequiredTStates);
                 Assert.Equal(4, cpu.State.RemainingTStates);
-                Assert.Equal(register == Register8.B ? srcVal : 0x11, cpu.State.B);
-                Assert.Equal(register == Register8.C ? srcVal : 0x22, cpu.State.C);
-                Assert.Equal(register == Register8.D ? srcVal : 0x33, cpu.State.D);
-                Assert.Equal(register == Register8.E ? srcVal : 0x44, cpu.State.E);
-                Assert.Equal(register == Register8.H ? srcVal : 0x55, cpu.State.H);
-                Assert.Equal(register == Register8.L ? srcVal : 0x66, cpu.State.L);
-                Assert.Equal(register == Register8.A ? srcVal : 0x77, cpu.State.A);
+                Assert.Equal(dstReg == Register8.B ? srcVal : 0x11, cpu.State.B);
+                Assert.Equal(dstReg == Register8.C ? srcVal : 0x22, cpu.State.C);
+                Assert.Equal(dstReg == Register8.D ? srcVal : 0x33, cpu.State.D);
+                Assert.Equal(dstReg == Register8.E ? srcVal : 0x44, cpu.State.E);
+                Assert.Equal(dstReg == Register8.H ? srcVal : 0x55, cpu.State.H);
+                Assert.Equal(dstReg == Register8.L ? srcVal : 0x66, cpu.State.L);
+                Assert.Equal(dstReg == Register8.A ? srcVal : 0x77, cpu.State.A);
             }
         }
     }
