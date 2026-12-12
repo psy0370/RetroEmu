@@ -122,6 +122,14 @@ namespace RetroEmu
                         )
                     );
 
+                    // CP r
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0xb8 | (byte)register), 4, cpu =>
+                            cpu.ExecuteCpReg(register)
+                        )
+                    );
+
                     // INC r
                     Register(
                         table,

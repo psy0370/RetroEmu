@@ -50,6 +50,13 @@ namespace RetroEmu
                 return result;
             }
 
+            private void ApplyCp(byte a, byte value)
+            {
+                var result = a - value;
+                SetValueBasedFlags((byte)result, value);
+                SetSubOrSbcResultFlags(a, value, result);
+            }
+
             private byte ApplyInc(byte value)
             {
                 var result = (byte)(value + 1);
@@ -68,12 +75,12 @@ namespace RetroEmu
                 return result;
             }
 
-            private void SetValueBasedFlags(byte value)
+            private void SetValueBasedFlags(byte value, byte? undocumentedSource = null)
             {
                 _state.Sign = (value & 0x80) != 0x00;
                 _state.Zero = value == 0x00;
-                _state.Undocumented3 = (value & 0x08) != 0;
-                _state.Undocumented5 = (value & 0x20) != 0;
+                _state.Undocumented3 = ((undocumentedSource ?? value) & 0x08) != 0;
+                _state.Undocumented5 = ((undocumentedSource ?? value) & 0x20) != 0;
             }
 
             private void SetAddOrAdcResultFlags(byte a, byte value, int result)

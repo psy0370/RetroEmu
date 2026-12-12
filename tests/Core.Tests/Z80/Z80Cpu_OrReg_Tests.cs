@@ -79,7 +79,7 @@ namespace RetroEmu
                     Assert.Equal(0x5a, cpu.State.A);
                 }
 
-                // 4 Tステート目：レジスタの加算が完了し、PCが進んで次のOpCodeFetchへ遷移
+                // 4 Tステート目：レジスタの論理和が完了し、PCが進んで次のOpCodeFetchへ遷移
                 cpu.Tick();
 
                 Assert.Equal(0x0001, cpu.State.PC);

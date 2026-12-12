@@ -97,6 +97,12 @@ namespace RetroEmu
                 BeginOpCodeFetch();
             }
 
+            private void ExecuteCpReg(Register8 srcReg)
+            {
+                ApplyCp(_state.A, _state.GetRegister(srcReg));
+                BeginOpCodeFetch();
+            }
+
             private void ExecuteIncReg(Register8 register)
             {
                 var result = ApplyInc(_state.GetRegister(register));
