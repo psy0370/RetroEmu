@@ -27,7 +27,7 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(LdRegRegCases))]
-            public void LDRegReg_CompletesInFourTStates_AndAdvancesPcAndR(
+            public void LdRegReg_CompletesInFourTStates_AndAdvancesPcAndR(
                 byte opCode,
                 Register8 dstReg,
                 Register8 srcReg

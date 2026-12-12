@@ -7,7 +7,7 @@ namespace RetroEmu
         public class Z80Cpu_LDIndirectHlImm8_Tests
         {
             [Fact]
-            public void LDIndirectHlImm8_CompletesInTenTStates_AndAdvancesPcAndR()
+            public void LdIndirectHlImm8_CompletesInTenTStates_AndAdvancesPcAndR()
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, 0x36, 0xff); // LD (HL), n
