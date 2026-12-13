@@ -34,6 +34,21 @@ namespace RetroEmu
                 });
             }
 
+            private void BeginWithImm16(Action<byte> onLow, Action<byte> onHigh)
+            {
+                BeginMemoryRead(_state.PC, 3, lowValue =>
+                {
+                    _state.PC++;
+                    onLow(lowValue);
+                    BeginMemoryRead(_state.PC, 3, highValue =>
+                    {
+                        _state.PC++;
+                        onHigh(highValue);
+                        BeginOpCodeFetch();
+                    });
+                });
+            }
+
             private void ExecuteModifyReg8(Register8 dstReg, Func<byte, byte> operation)
             {
                 _state.SetRegister(dstReg, operation(_state.GetRegister(dstReg)));

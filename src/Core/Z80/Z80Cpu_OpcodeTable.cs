@@ -157,6 +157,17 @@ namespace RetroEmu
 
                 foreach (var register in Enum.GetValues<Register16>())
                 {
+                    // LD dd, nn
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x01 | (byte)register << 4), 4, cpu =>
+                            cpu.BeginWithImm16(
+                                value => cpu._state.SetRegisterLow(register, value),
+                                value => cpu._state.SetRegisterHigh(register, value)
+                            )
+                        )
+                    );
+
                     // INC ss
                     Register(
                         table,

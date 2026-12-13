@@ -1,6 +1,3 @@
-using System.Reflection;
-using System.Reflection.Metadata;
-
 namespace RetroEmu
 {
     namespace Core.Z80
@@ -328,6 +325,56 @@ namespace RetroEmu
 
                     case Register16.SP:
                         SP = value;
+                        break;
+
+                    default:
+                        throw new ArgumentException($"未定義のレジスタ: {register}");
+                }
+            }
+
+            public void SetRegisterHigh(Register16 register, byte value)
+            {
+                switch (register)
+                {
+                    case Register16.BC:
+                        BC = SetHigh(BC, value);
+                        break;
+
+                    case Register16.DE:
+                        DE = SetHigh(DE, value);
+                        break;
+
+                    case Register16.HL:
+                        HL = SetHigh(HL, value);
+                        break;
+
+                    case Register16.SP:
+                        SP = SetHigh(SP, value);
+                        break;
+
+                    default:
+                        throw new ArgumentException($"未定義のレジスタ: {register}");
+                }
+            }
+
+            public void SetRegisterLow(Register16 register, byte value)
+            {
+                switch (register)
+                {
+                    case Register16.BC:
+                        BC = SetLow(BC, value);
+                        break;
+
+                    case Register16.DE:
+                        DE = SetLow(DE, value);
+                        break;
+
+                    case Register16.HL:
+                        HL = SetLow(HL, value);
+                        break;
+
+                    case Register16.SP:
+                        SP = SetLow(SP, value);
                         break;
 
                     default:
