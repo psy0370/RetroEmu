@@ -103,6 +103,15 @@ namespace RetroEmu
                 });
             }
 
+            private void BeginWithInternal(int tStates, Action operation)
+            {
+                BeginInternal(tStates, () =>
+                {
+                    operation();
+                    BeginOpCodeFetch();
+                });
+            }
+
             private void HandleUnimplementedOpcode(byte opcode)
             {
                 throw new NotSupportedException($"未対応のオペコード 0x{opcode:X2}");

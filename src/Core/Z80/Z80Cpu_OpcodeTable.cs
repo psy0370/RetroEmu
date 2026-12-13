@@ -199,6 +199,16 @@ namespace RetroEmu
                     new OpcodeEntry(0x36, 4, static cpu => cpu.BeginLdIndirectHlImm8())
                 );
 
+                // LD SP, HL
+                Register(
+                    table,
+                    new OpcodeEntry(0xf9, 4, static cpu =>
+                        cpu.BeginWithInternal(2, () =>
+                            cpu._state.SetRegister(Register16.SP, cpu._state.HL)
+                        )
+                    )
+                );
+
                 // ADD A, n
                 Register(
                     table,
