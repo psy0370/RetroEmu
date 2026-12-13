@@ -81,6 +81,26 @@ namespace RetroEmu
                 return result;
             }
 
+            private static byte ApplyAddLow(byte a, byte b, out bool carry)
+            {
+                var sum = a + b;
+                carry = (sum & 0x0100) != 0;
+
+                return (byte)sum;
+            }
+
+            private byte ApplyAddHigh(byte a, byte b, bool carry)
+            {
+                var sum = a + b + (carry ? 1 : 0);
+                _state.Undocumented3 = (sum & 0x08) != 0;
+                _state.Undocumented5 = (sum & 0x20) != 0;
+                _state.HalfCarry = ((a ^ b ^ sum) & 0x10) != 0;
+                _state.Negative = false;
+                _state.Carry = (sum & 0x100) != 0;
+
+                return (byte)sum;
+            }
+
             private ushort Increment16(ushort value)
             {
                 return (ushort)(value + 1);

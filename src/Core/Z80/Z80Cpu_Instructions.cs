@@ -90,6 +90,19 @@ namespace RetroEmu
                 });
             }
 
+            private void BeginAddHl(Register16 srcReg)
+            {
+                BeginInternal(4, () =>
+                {
+                    _state.L = ApplyAddLow(_state.L, _state.GetRegisterLow(srcReg), out var carry);
+                    BeginInternal(3, () =>
+                    {
+                        _state.H = ApplyAddHigh(_state.H, _state.GetRegisterHigh(srcReg), carry);
+                        BeginOpCodeFetch();
+                    });
+                });
+            }
+
             private void HandleUnimplementedOpcode(byte opcode)
             {
                 throw new NotSupportedException($"未対応のオペコード 0x{opcode:X2}");

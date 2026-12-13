@@ -168,6 +168,14 @@ namespace RetroEmu
                         )
                     );
 
+                    // ADD HL, ss
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x09 | (byte)register << 4), 4, cpu =>
+                            cpu.BeginAddHl(register)
+                        )
+                    );
+
                     // INC ss
                     Register(
                         table,

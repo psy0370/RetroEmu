@@ -332,6 +332,26 @@ namespace RetroEmu
                 }
             }
 
+            public byte GetRegisterHigh(Register16 register) =>
+                register switch
+                {
+                    Register16.BC => GetHigh(BC),
+                    Register16.DE => GetHigh(DE),
+                    Register16.HL => GetHigh(HL),
+                    Register16.SP => GetHigh(SP),
+                    _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
+                };
+
+            public byte GetRegisterLow(Register16 register) =>
+                register switch
+                {
+                    Register16.BC => GetLow(BC),
+                    Register16.DE => GetLow(DE),
+                    Register16.HL => GetLow(HL),
+                    Register16.SP => GetLow(SP),
+                    _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
+                };
+
             public void SetRegisterHigh(Register16 register, byte value)
             {
                 switch (register)
