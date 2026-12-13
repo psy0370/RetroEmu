@@ -61,6 +61,17 @@ namespace RetroEmu
             A = 7,
         }
 
+        /// <summary>
+        /// 16ビットレジスタ
+        /// </summary>
+        public enum Register16 : byte
+        {
+            BC = 0,
+            DE = 1,
+            HL = 2,
+            SP = 3,
+        }
+
         [Flags]
         public enum FRegisterFlags : byte
         {
@@ -259,24 +270,66 @@ namespace RetroEmu
                     case Register8.B:
                         B = value;
                         break;
+
                     case Register8.C:
                         C = value;
                         break;
+
                     case Register8.D:
                         D = value;
                         break;
+
                     case Register8.E:
                         E = value;
                         break;
+
                     case Register8.H:
                         H = value;
                         break;
+
                     case Register8.L:
                         L = value;
                         break;
+
                     case Register8.A:
                         A = value;
                         break;
+
+                    default:
+                        throw new ArgumentException($"未定義のレジスタ: {register}");
+                }
+            }
+
+            public ushort GetRegister(Register16 register) =>
+                register switch
+                {
+                    Register16.BC => BC,
+                    Register16.DE => DE,
+                    Register16.HL => HL,
+                    Register16.SP => SP,
+                    _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
+                };
+
+            public void SetRegister(Register16 register, ushort value)
+            {
+                switch (register)
+                {
+                    case Register16.BC:
+                        BC = value;
+                        break;
+
+                    case Register16.DE:
+                        DE = value;
+                        break;
+
+                    case Register16.HL:
+                        HL = value;
+                        break;
+
+                    case Register16.SP:
+                        SP = value;
+                        break;
+
                     default:
                         throw new ArgumentException($"未定義のレジスタ: {register}");
                 }

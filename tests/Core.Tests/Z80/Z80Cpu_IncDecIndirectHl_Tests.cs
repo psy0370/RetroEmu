@@ -4,14 +4,27 @@ namespace RetroEmu
 {
     namespace Core.Tests
     {
-        public class Z80Cpu_IncIndirectHL_Tests
+        public class Z80Cpu_IncDecIndirectHl_Tests
         {
-            [Fact]
-            public void IncIndirectHl_CompletesInElevenTStates_AndAdvancesPcAndR()
+            public static TheoryData<byte, byte, byte, byte> IncDecIndirectHlCases =>
+                new()
+                {
+                    { 0x34, 0xbb, 0xa9, 0xbc }, // INC (HL)
+                    { 0x35, 0xbb, 0xab, 0xba }, // DEC (HL)
+                };
+
+            [Theory]
+            [MemberData(nameof(IncDecIndirectHlCases))]
+            public void IncDecIndirectHl_CompletesInElevenTStates_AndAdvancesPcAndR(
+                byte opCode,
+                byte value,
+                byte flags,
+                byte expected
+            )
             {
                 var bus = new TestBus();
-                bus.LoadAt(0x0000, 0x34); // INC (HL)
-                bus.LoadAt(0x1233, 0xaa, 0xbb, 0xcc);
+                bus.LoadAt(0x0000, opCode);
+                bus.LoadAt(0x1233, 0xaa, value, 0xcc);
 
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.State.B = 0x11;
@@ -34,7 +47,7 @@ namespace RetroEmu
                 Assert.Equal(4, cpu.State.RequiredTStates);
                 Assert.Equal(3, cpu.State.RemainingTStates);
                 Assert.Equal(0xff, cpu.State.F);
-                Assert.Equal(0xbb, bus.ReadByte(0x1234));
+                Assert.Equal(value, bus.ReadByte(0x1234));
 
                 // 2〜3 Tステート目：Rが進む
                 for (var t = 2; t <= 3; t++)
@@ -48,7 +61,7 @@ namespace RetroEmu
                     Assert.Equal(4, cpu.State.RequiredTStates);
                     Assert.Equal(4 - t, cpu.State.RemainingTStates);
                     Assert.Equal(0xff, cpu.State.F);
-                    Assert.Equal(0xbb, bus.ReadByte(0x1234));
+                    Assert.Equal(value, bus.ReadByte(0x1234));
                 }
 
                 // 4～6 Tステート目：PCが進んでMemoryReadへ遷移
@@ -63,7 +76,7 @@ namespace RetroEmu
                     Assert.Equal(3, cpu.State.RequiredTStates);
                     Assert.Equal(3 - (t - 4), cpu.State.RemainingTStates);
                     Assert.Equal(0xff, cpu.State.F);
-                    Assert.Equal(0xbb, bus.ReadByte(0x1234));
+                    Assert.Equal(value, bus.ReadByte(0x1234));
                 }
 
                 // 7 Tステート目：Internalへ遷移
@@ -76,7 +89,7 @@ namespace RetroEmu
                 Assert.Equal(1, cpu.State.RequiredTStates);
                 Assert.Equal(1, cpu.State.RemainingTStates);
                 Assert.Equal(0xff, cpu.State.F);
-                Assert.Equal(0xbb, bus.ReadByte(0x1234));
+                Assert.Equal(value, bus.ReadByte(0x1234));
 
                 // 8～10 Tステート目：フラグレジスタの更新が完了し、MemoryWriteへ遷移
                 for (var t = 8; t <= 10; t++)
@@ -89,8 +102,8 @@ namespace RetroEmu
                     Assert.Equal(t - 8, cpu.State.ElapsedTStates);
                     Assert.Equal(3, cpu.State.RequiredTStates);
                     Assert.Equal(3 - (t - 8), cpu.State.RemainingTStates);
-                    Assert.Equal(0xa9, cpu.State.F);
-                    Assert.Equal(0xbb, bus.ReadByte(0x1234));
+                    Assert.Equal(flags, cpu.State.F);
+                    Assert.Equal(value, bus.ReadByte(0x1234));
                 }
 
                 // 11 Tステート目：メモリの書き込みが完了し、次のOpCodeFetchへ遷移
@@ -109,9 +122,9 @@ namespace RetroEmu
                 Assert.Equal(0x12, cpu.State.H);
                 Assert.Equal(0x34, cpu.State.L);
                 Assert.Equal(0x77, cpu.State.A);
-                Assert.Equal(0xa9, cpu.State.F);
+                Assert.Equal(flags, cpu.State.F);
                 Assert.Equal(0xaa, bus.ReadByte(0x1233));
-                Assert.Equal(0xbc, bus.ReadByte(0x1234));
+                Assert.Equal(expected, bus.ReadByte(0x1234));
                 Assert.Equal(0xcc, bus.ReadByte(0x1235));
             }
 
@@ -138,10 +151,43 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(IncIndirectHlFlagsCases))]
-            public void IncIndirectHl_SetsFlags(byte value, byte flags, byte expected)
+            public void IncIndirectHl_SetsFlags(byte value, byte flags, byte expected) =>
+                IncDecIndirectHl_SetsFlags(0x34, value, flags, expected);
+
+            public static TheoryData<byte, byte, byte> DecIndirectHlFlagsCases =>
+                new()
+                {
+                    { 0x00, 0x00, 0xba },
+                    { 0x00, 0xff, 0xbb },
+                    { 0x01, 0x00, 0x42 },
+                    { 0x01, 0xff, 0x43 },
+                    { 0x09, 0x00, 0x0a },
+                    { 0x0f, 0xff, 0x0b },
+                    { 0x10, 0x00, 0x1a },
+                    { 0x10, 0xff, 0x1b },
+                    { 0x20, 0x00, 0x1a },
+                    { 0x29, 0xff, 0x2b },
+                    { 0x40, 0x00, 0x3a },
+                    { 0x80, 0x00, 0x3e },
+                    { 0x80, 0xff, 0x3f },
+                    { 0x81, 0x00, 0x82 },
+                    { 0xff, 0xff, 0xab },
+                };
+
+            [Theory]
+            [MemberData(nameof(DecIndirectHlFlagsCases))]
+            public void DecIndirectHl_SetsFlags(byte value, byte flags, byte expected) =>
+                IncDecIndirectHl_SetsFlags(0x35, value, flags, expected);
+
+            private static void IncDecIndirectHl_SetsFlags(
+                byte opCode,
+                byte value,
+                byte flags,
+                byte expected
+            )
             {
                 var bus = new TestBus();
-                bus.LoadAt(0x0000, 0x34); // INC (HL)
+                bus.LoadAt(0x0000, opCode);
                 bus.LoadAt(0x1234, value);
 
                 var cpu = new Z80Cpu(bus, bus);

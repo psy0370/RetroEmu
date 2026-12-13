@@ -27,10 +27,10 @@ namespace RetroEmu
                 // NOP
                 Register(table, new OpcodeEntry(0x00, 4, static cpu => cpu.ExecuteNop()));
 
-                foreach (Register8 dstReg in Enum.GetValues<Register8>())
+                foreach (var dstReg in Enum.GetValues<Register8>())
                 {
                     // LD r, r'
-                    foreach (Register8 srcReg in Enum.GetValues<Register8>())
+                    foreach (var srcReg in Enum.GetValues<Register8>())
                     {
                         Register(
                             table,
@@ -38,7 +38,7 @@ namespace RetroEmu
                                 (byte)(0x40 | (byte)dstReg << 3 | (byte)srcReg),
                                 4,
                                 cpu =>
-                                    cpu.ExecuteWithReg(srcReg, value =>
+                                    cpu.ExecuteWithReg8(srcReg, value =>
                                         cpu._state.SetRegister(dstReg, value)
                                     )
                             )
@@ -46,7 +46,7 @@ namespace RetroEmu
                     }
                 }
 
-                foreach (Register8 register in Enum.GetValues<Register8>())
+                foreach (var register in Enum.GetValues<Register8>())
                 {
                     // LD r, n
                     Register(
@@ -78,7 +78,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0x80 | (byte)register), 4, cpu =>
-                            cpu.ExecuteWithReg(register, cpu.ApplyAddA)
+                            cpu.ExecuteWithReg8(register, cpu.ApplyAddA)
                         )
                     );
 
@@ -86,7 +86,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0x88 | (byte)register), 4, cpu =>
-                            cpu.ExecuteWithReg(register, cpu.ApplyAdcA)
+                            cpu.ExecuteWithReg8(register, cpu.ApplyAdcA)
                         )
                     );
 
@@ -94,7 +94,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0x90 | (byte)register), 4, cpu =>
-                            cpu.ExecuteWithReg(register, cpu.ApplySubA)
+                            cpu.ExecuteWithReg8(register, cpu.ApplySubA)
                         )
                     );
 
@@ -102,7 +102,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0x98 | (byte)register), 4, cpu =>
-                            cpu.ExecuteWithReg(register, cpu.ApplySbcA)
+                            cpu.ExecuteWithReg8(register, cpu.ApplySbcA)
                         )
                     );
 
@@ -110,7 +110,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0xa0 | (byte)register), 4, cpu =>
-                            cpu.ExecuteWithReg(register, cpu.ApplyAndA)
+                            cpu.ExecuteWithReg8(register, cpu.ApplyAndA)
                         )
                     );
 
@@ -118,7 +118,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0xb0 | (byte)register), 4, cpu =>
-                            cpu.ExecuteWithReg(register, cpu.ApplyOrA)
+                            cpu.ExecuteWithReg8(register, cpu.ApplyOrA)
                         )
                     );
 
@@ -126,7 +126,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0xa8 | (byte)register), 4, cpu =>
-                            cpu.ExecuteWithReg(register, cpu.ApplyXorA)
+                            cpu.ExecuteWithReg8(register, cpu.ApplyXorA)
                         )
                     );
 
@@ -134,7 +134,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0xb8 | (byte)register), 4, cpu =>
-                            cpu.ExecuteWithReg(register, cpu.ApplyCpA)
+                            cpu.ExecuteWithReg8(register, cpu.ApplyCpA)
                         )
                     );
 
@@ -142,9 +142,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0x04 | (byte)register << 3), 4, cpu =>
-                            cpu.ExecuteWithReg(register, value =>
-                                cpu._state.SetRegister(register, cpu.ApplyInc(value))
-                            )
+                            cpu.ExecuteModifyReg8(register, cpu.ApplyInc8)
                         )
                     );
 
@@ -152,9 +150,26 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0x05 | (byte)register << 3), 4, cpu =>
-                            cpu.ExecuteWithReg(register, value =>
-                                cpu._state.SetRegister(register, cpu.ApplyDec(value))
-                            )
+                            cpu.ExecuteModifyReg8(register, cpu.ApplyDec8)
+                        )
+                    );
+                }
+
+                foreach (var register in Enum.GetValues<Register16>())
+                {
+                    // INC ss
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x03 | (byte)register << 4), 4, cpu =>
+                            cpu.BeginModifyReg16(register, cpu.Increment16)
+                        )
+                    );
+
+                    // DEC ss
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x0b | (byte)register << 4), 4, cpu =>
+                            cpu.BeginModifyReg16(register, cpu.Decrement16)
                         )
                     );
                 }
@@ -166,82 +181,112 @@ namespace RetroEmu
                 );
 
                 // ADD A, n
-                Register(table, new OpcodeEntry(0xc6, 4, cpu => cpu.BeginWithImm8(cpu.ApplyAddA)));
+                Register(
+                    table,
+                    new OpcodeEntry(0xc6, 4, static cpu => cpu.BeginWithImm8(cpu.ApplyAddA))
+                );
 
                 // ADC A, n
-                Register(table, new OpcodeEntry(0xce, 4, cpu => cpu.BeginWithImm8(cpu.ApplyAdcA)));
+                Register(
+                    table,
+                    new OpcodeEntry(0xce, 4, static cpu => cpu.BeginWithImm8(cpu.ApplyAdcA))
+                );
 
                 // SUB n
-                Register(table, new OpcodeEntry(0xd6, 4, cpu => cpu.BeginWithImm8(cpu.ApplySubA)));
+                Register(
+                    table,
+                    new OpcodeEntry(0xd6, 4, static cpu => cpu.BeginWithImm8(cpu.ApplySubA))
+                );
 
                 // SBC A, n
-                Register(table, new OpcodeEntry(0xde, 4, cpu => cpu.BeginWithImm8(cpu.ApplySbcA)));
+                Register(
+                    table,
+                    new OpcodeEntry(0xde, 4, static cpu => cpu.BeginWithImm8(cpu.ApplySbcA))
+                );
 
                 // AND n
-                Register(table, new OpcodeEntry(0xe6, 4, cpu => cpu.BeginWithImm8(cpu.ApplyAndA)));
+                Register(
+                    table,
+                    new OpcodeEntry(0xe6, 4, static cpu => cpu.BeginWithImm8(cpu.ApplyAndA))
+                );
 
                 // OR n
-                Register(table, new OpcodeEntry(0xf6, 4, cpu => cpu.BeginWithImm8(cpu.ApplyOrA)));
+                Register(
+                    table,
+                    new OpcodeEntry(0xf6, 4, static cpu => cpu.BeginWithImm8(cpu.ApplyOrA))
+                );
 
                 // XOR n
-                Register(table, new OpcodeEntry(0xee, 4, cpu => cpu.BeginWithImm8(cpu.ApplyXorA)));
+                Register(
+                    table,
+                    new OpcodeEntry(0xee, 4, static cpu => cpu.BeginWithImm8(cpu.ApplyXorA))
+                );
 
                 // CP n
-                Register(table, new OpcodeEntry(0xfe, 4, cpu => cpu.BeginWithImm8(cpu.ApplyCpA)));
+                Register(
+                    table,
+                    new OpcodeEntry(0xfe, 4, static cpu => cpu.BeginWithImm8(cpu.ApplyCpA))
+                );
 
                 // ADD A, (HL)
                 Register(
                     table,
-                    new OpcodeEntry(0x86, 4, cpu => cpu.BeginWithIndirectHl(cpu.ApplyAddA))
+                    new OpcodeEntry(0x86, 4, static cpu => cpu.BeginWithIndirectHl(cpu.ApplyAddA))
                 );
 
                 // ADC A, (HL)
                 Register(
                     table,
-                    new OpcodeEntry(0x8e, 4, cpu => cpu.BeginWithIndirectHl(cpu.ApplyAdcA))
+                    new OpcodeEntry(0x8e, 4, static cpu => cpu.BeginWithIndirectHl(cpu.ApplyAdcA))
                 );
 
                 // SUB (HL)
                 Register(
                     table,
-                    new OpcodeEntry(0x96, 4, cpu => cpu.BeginWithIndirectHl(cpu.ApplySubA))
+                    new OpcodeEntry(0x96, 4, static cpu => cpu.BeginWithIndirectHl(cpu.ApplySubA))
                 );
 
                 // SBC A, (HL)
                 Register(
                     table,
-                    new OpcodeEntry(0x9e, 4, cpu => cpu.BeginWithIndirectHl(cpu.ApplySbcA))
+                    new OpcodeEntry(0x9e, 4, static cpu => cpu.BeginWithIndirectHl(cpu.ApplySbcA))
                 );
 
                 // AND (HL)
                 Register(
                     table,
-                    new OpcodeEntry(0xa6, 4, cpu => cpu.BeginWithIndirectHl(cpu.ApplyAndA))
+                    new OpcodeEntry(0xa6, 4, static cpu => cpu.BeginWithIndirectHl(cpu.ApplyAndA))
                 );
 
                 // OR (HL)
                 Register(
                     table,
-                    new OpcodeEntry(0xb6, 4, cpu => cpu.BeginWithIndirectHl(cpu.ApplyOrA))
+                    new OpcodeEntry(0xb6, 4, static cpu => cpu.BeginWithIndirectHl(cpu.ApplyOrA))
                 );
 
                 // XOR (HL)
                 Register(
                     table,
-                    new OpcodeEntry(0xae, 4, cpu => cpu.BeginWithIndirectHl(cpu.ApplyXorA))
+                    new OpcodeEntry(0xae, 4, static cpu => cpu.BeginWithIndirectHl(cpu.ApplyXorA))
                 );
 
                 // CP (HL)
                 Register(
                     table,
-                    new OpcodeEntry(0xbe, 4, cpu => cpu.BeginWithIndirectHl(cpu.ApplyCpA))
+                    new OpcodeEntry(0xbe, 4, static cpu => cpu.BeginWithIndirectHl(cpu.ApplyCpA))
                 );
 
                 // INC (HL)
-                Register(table, new OpcodeEntry(0x34, 4, static cpu => cpu.BeginIncIndirectHl()));
+                Register(
+                    table,
+                    new OpcodeEntry(0x34, 4, static cpu => cpu.BeginModifyIndirectHl(cpu.ApplyInc8))
+                );
 
                 // DEC (HL)
-                Register(table, new OpcodeEntry(0x35, 4, static cpu => cpu.BeginDecIndirectHl()));
+                Register(
+                    table,
+                    new OpcodeEntry(0x35, 4, static cpu => cpu.BeginModifyIndirectHl(cpu.ApplyDec8))
+                );
 
                 return table;
             }

@@ -63,7 +63,7 @@ namespace RetroEmu
                 return (byte)result;
             }
 
-            private byte ApplyInc(byte value)
+            private byte ApplyInc8(byte value)
             {
                 var result = (byte)(value + 1);
                 SetValueBasedFlags(result);
@@ -72,13 +72,23 @@ namespace RetroEmu
                 return result;
             }
 
-            private byte ApplyDec(byte value)
+            private byte ApplyDec8(byte value)
             {
                 var result = (byte)(value - 1);
                 SetValueBasedFlags(result);
                 SetDecResultFlags(value);
 
                 return result;
+            }
+
+            private ushort Increment16(ushort value)
+            {
+                return (ushort)(value + 1);
+            }
+
+            private ushort Decrement16(ushort value)
+            {
+                return (ushort)(value - 1);
             }
 
             private void SetValueBasedFlags(byte value, byte? undocumentedSource = null)

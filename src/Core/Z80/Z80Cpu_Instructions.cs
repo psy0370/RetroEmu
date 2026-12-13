@@ -9,7 +9,7 @@ namespace RetroEmu
                 BeginOpCodeFetch();
             }
 
-            private void ExecuteWithReg(Register8 srcReg, Action<byte> operation)
+            private void ExecuteWithReg8(Register8 srcReg, Action<byte> operation)
             {
                 operation(_state.GetRegister(srcReg));
                 BeginOpCodeFetch();
@@ -34,6 +34,33 @@ namespace RetroEmu
                 });
             }
 
+            private void ExecuteModifyReg8(Register8 dstReg, Func<byte, byte> operation)
+            {
+                _state.SetRegister(dstReg, operation(_state.GetRegister(dstReg)));
+                BeginOpCodeFetch();
+            }
+
+            private void BeginModifyIndirectHl(Func<byte, byte> operation)
+            {
+                BeginMemoryRead(_state.HL, 3, value =>
+                {
+                    BeginInternal(1, () =>
+                    {
+                        var result = operation(value);
+                        BeginMemoryWrite(_state.HL, result, 3, BeginOpCodeFetch);
+                    });
+                });
+            }
+
+            private void BeginModifyReg16(Register16 dstReg, Func<ushort, ushort> operation)
+            {
+                BeginInternal(2, () =>
+                {
+                    _state.SetRegister(dstReg, operation(_state.GetRegister(dstReg)));
+                    BeginOpCodeFetch();
+                });
+            }
+
             private void BeginLdIndirectHlReg(Register8 srcReg)
             {
                 BeginMemoryWrite(_state.HL, _state.GetRegister(srcReg), 3, BeginOpCodeFetch);
@@ -45,30 +72,6 @@ namespace RetroEmu
                 {
                     _state.PC++;
                     BeginMemoryWrite(_state.HL, value, 3, BeginOpCodeFetch);
-                });
-            }
-
-            private void BeginIncIndirectHl()
-            {
-                BeginMemoryRead(_state.HL, 3, value =>
-                {
-                    BeginInternal(1, () =>
-                    {
-                        var result = ApplyInc(value);
-                        BeginMemoryWrite(_state.HL, result, 3, BeginOpCodeFetch);
-                    });
-                });
-            }
-
-            private void BeginDecIndirectHl()
-            {
-                BeginMemoryRead(_state.HL, 3, value =>
-                {
-                    BeginInternal(1, () =>
-                    {
-                        var result = ApplyDec(value);
-                        BeginMemoryWrite(_state.HL, result, 3, BeginOpCodeFetch);
-                    });
                 });
             }
 
