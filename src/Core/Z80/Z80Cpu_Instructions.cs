@@ -93,6 +93,26 @@ namespace RetroEmu
                 });
             }
 
+            private void ExecuteExDeHl()
+            {
+                (_state.DE, _state.HL) = (_state.HL, _state.DE);
+                BeginOpCodeFetch();
+            }
+
+            private void ExecuteExAfAltAf()
+            {
+                (_state.AF, _state.AltAF) = (_state.AltAF, _state.AF);
+                BeginOpCodeFetch();
+            }
+
+            private void ExecuteExx()
+            {
+                (_state.BC, _state.AltBC) = (_state.AltBC, _state.BC);
+                (_state.DE, _state.AltDE) = (_state.AltDE, _state.DE);
+                (_state.HL, _state.AltHL) = (_state.AltHL, _state.HL);
+                BeginOpCodeFetch();
+            }
+
             private void BeginAddHl(Register16 srcReg)
             {
                 BeginInternal(4, () =>

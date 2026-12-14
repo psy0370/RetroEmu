@@ -226,6 +226,15 @@ namespace RetroEmu
                     )
                 );
 
+                // EX DE, HL
+                Register(table, new OpcodeEntry(0xeb, 4, static cpu => cpu.ExecuteExDeHl()));
+
+                // EX AF, AF'
+                Register(table, new OpcodeEntry(0x08, 4, static cpu => cpu.ExecuteExAfAltAf()));
+
+                // EXX
+                Register(table, new OpcodeEntry(0xd9, 4, static cpu => cpu.ExecuteExx()));
+
                 // ADD A, n
                 Register(
                     table,
