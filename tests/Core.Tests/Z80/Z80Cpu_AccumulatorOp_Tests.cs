@@ -4,11 +4,23 @@ namespace RetroEmu
 {
     namespace Core.Tests
     {
-        public class Z80Cpu_Rotate_Tests
+        public class Z80Cpu_AccumulatorOp_Tests
         {
-            public static TheoryData<byte, byte, byte, byte, byte> RotateCases =>
+            public static TheoryData<byte, byte, byte, byte, byte> AccumulatorOpCases =>
                 new()
                 {
+                    { 0x2f, 0x00, 0x00, 0xff, 0x3a }, // CPL
+                    { 0x2f, 0x00, 0xff, 0xff, 0xff },
+                    { 0x2f, 0xff, 0x00, 0x00, 0x12 },
+                    { 0x2f, 0xff, 0xff, 0x00, 0xd7 },
+                    { 0x3f, 0x00, 0x00, 0x00, 0x01 }, // CCF
+                    { 0x3f, 0x00, 0xff, 0x00, 0xd4 },
+                    { 0x3f, 0xff, 0x00, 0xff, 0x29 },
+                    { 0x3f, 0xff, 0xff, 0xff, 0xfc },
+                    { 0x37, 0x00, 0x00, 0x00, 0x01 }, // SCF
+                    { 0x37, 0x00, 0xff, 0x00, 0xc5 },
+                    { 0x37, 0xff, 0x00, 0xff, 0x29 },
+                    { 0x37, 0xff, 0xff, 0xff, 0xed },
                     { 0x07, 0x00, 0xff, 0x00, 0xc4 }, // RLCA
                     { 0x07, 0x55, 0x00, 0xaa, 0x28 },
                     { 0x07, 0x80, 0x00, 0x01, 0x01 },
@@ -28,8 +40,8 @@ namespace RetroEmu
                 };
 
             [Theory]
-            [MemberData(nameof(RotateCases))]
-            public void Rotate_CompletesInFourTStates_AndAdvancesPcAndR(
+            [MemberData(nameof(AccumulatorOpCases))]
+            public void AccumulatorOp_CompletesInFourTStates_AndAdvancesPcAndR(
                 byte opCode,
                 byte value,
                 byte flags,
@@ -72,7 +84,7 @@ namespace RetroEmu
                     Assert.Equal(flags, cpu.State.F);
                 }
 
-                // 4 Tステート目：レジスタの回転が完了し、PCが進んで次のOpCodeFetchへ遷移
+                // 4 Tステート目：演算が完了し、PCが進んで次のOpCodeFetchへ遷移
                 cpu.Tick();
 
                 Assert.Equal(0x0001, cpu.State.PC);

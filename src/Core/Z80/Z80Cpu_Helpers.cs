@@ -81,6 +81,30 @@ namespace RetroEmu
                 return result;
             }
 
+            private void ApplyCpl()
+            {
+                _state.A = (byte)~_state.A;
+                _state.HalfCarry = true;
+                _state.Negative = true;
+                ApplyUndocumentedFlag(_state.A);
+            }
+
+            private void ApplyCcf()
+            {
+                _state.HalfCarry = _state.Carry;
+                _state.Negative = false;
+                _state.Carry = !_state.Carry;
+                ApplyUndocumentedFlag(_state.A); // 現時点でQは未対応（ビット3・5はAのコピーからセット）
+            }
+
+            private void ApplyScf()
+            {
+                _state.HalfCarry = false;
+                _state.Negative = false;
+                _state.Carry = true;
+                ApplyUndocumentedFlag(_state.A); // 現時点でQは未対応（ビット3・5はAのコピーからセット）
+            }
+
             private void ApplyRlcA()
             {
                 var a = _state.A;
@@ -116,11 +140,10 @@ namespace RetroEmu
             private byte ApplyAddHigh(byte a, byte b, bool carry)
             {
                 var sum = a + b + (carry ? 1 : 0);
-                _state.Undocumented3 = (sum & 0x08) != 0;
-                _state.Undocumented5 = (sum & 0x20) != 0;
                 _state.HalfCarry = ((a ^ b ^ sum) & 0x10) != 0;
                 _state.Negative = false;
                 _state.Carry = (sum & 0x100) != 0;
+                ApplyUndocumentedFlag((byte)sum);
 
                 return (byte)sum;
             }
@@ -139,8 +162,7 @@ namespace RetroEmu
             {
                 _state.Sign = (value & 0x80) != 0x00;
                 _state.Zero = value == 0x00;
-                _state.Undocumented3 = ((undocumentedSource ?? value) & 0x08) != 0;
-                _state.Undocumented5 = ((undocumentedSource ?? value) & 0x20) != 0;
+                ApplyUndocumentedFlag(undocumentedSource ?? value);
             }
 
             private void SetAddOrAdcResultFlags(byte a, byte value, int result)
@@ -184,11 +206,16 @@ namespace RetroEmu
             private void ApplyRotateA(int result, bool carry)
             {
                 _state.A = (byte)result;
-                _state.Undocumented3 = (result & 0x08) != 0;
-                _state.Undocumented5 = (result & 0x20) != 0;
                 _state.HalfCarry = false;
                 _state.Negative = false;
                 _state.Carry = carry;
+                ApplyUndocumentedFlag((byte)result);
+            }
+
+            private void ApplyUndocumentedFlag(byte value)
+            {
+                _state.Undocumented3 = (value & 0x08) != 0;
+                _state.Undocumented5 = (value & 0x20) != 0;
             }
         }
     }

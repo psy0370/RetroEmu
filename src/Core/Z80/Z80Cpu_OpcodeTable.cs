@@ -337,6 +337,24 @@ namespace RetroEmu
                     new OpcodeEntry(0x35, 4, static cpu => cpu.BeginModifyIndirectHl(cpu.ApplyDec8))
                 );
 
+                // CPL
+                Register(
+                    table,
+                    new OpcodeEntry(0x2f, 4, static cpu => cpu.ExecuteAccumulatorOp(cpu.ApplyCpl))
+                );
+
+                // CCF
+                Register(
+                    table,
+                    new OpcodeEntry(0x3f, 4, static cpu => cpu.ExecuteAccumulatorOp(cpu.ApplyCcf))
+                );
+
+                // SCF
+                Register(
+                    table,
+                    new OpcodeEntry(0x37, 4, static cpu => cpu.ExecuteAccumulatorOp(cpu.ApplyScf))
+                );
+
                 // RLCA
                 Register(
                     table,
