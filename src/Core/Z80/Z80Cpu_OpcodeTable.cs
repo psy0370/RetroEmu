@@ -68,16 +68,7 @@ namespace RetroEmu
                         new OpcodeEntry(
                             (byte)(0x06 | (byte)register << 3),
                             4,
-                            [
-                                Read(
-                                    static c => c._state.PC,
-                                    c =>
-                                    {
-                                        c._state.PC++;
-                                        c._state.SetRegister(register, c._data);
-                                    }
-                                ),
-                            ]
+                            [ReadImmediate(c => c._state.SetRegister(register, c._data))]
                         )
                     );
 
@@ -103,70 +94,6 @@ namespace RetroEmu
                             (byte)(0x70 | (byte)register),
                             4,
                             [Write(static c => c._state.HL, c => c._state.GetRegister(register))]
-                        )
-                    );
-
-                    // ADD A, r
-                    Register(
-                        table,
-                        new OpcodeEntry((byte)(0x80 | (byte)register), 4, [], c =>
-                            c.ApplyAddA(c._state.GetRegister(register))
-                        )
-                    );
-
-                    // ADC A, r
-                    Register(
-                        table,
-                        new OpcodeEntry((byte)(0x88 | (byte)register), 4, [], c =>
-                            c.ApplyAdcA(c._state.GetRegister(register))
-                        )
-                    );
-
-                    // SUB r
-                    Register(
-                        table,
-                        new OpcodeEntry((byte)(0x90 | (byte)register), 4, [], c =>
-                            c.ApplySubA(c._state.GetRegister(register))
-                        )
-                    );
-
-                    // SBC A, r
-                    Register(
-                        table,
-                        new OpcodeEntry((byte)(0x98 | (byte)register), 4, [], c =>
-                            c.ApplySbcA(c._state.GetRegister(register))
-                        )
-                    );
-
-                    // AND r
-                    Register(
-                        table,
-                        new OpcodeEntry((byte)(0xa0 | (byte)register), 4, [], c =>
-                            c.ApplyAndA(c._state.GetRegister(register))
-                        )
-                    );
-
-                    // OR r
-                    Register(
-                        table,
-                        new OpcodeEntry((byte)(0xb0 | (byte)register), 4, [], c =>
-                            c.ApplyOrA(c._state.GetRegister(register))
-                        )
-                    );
-
-                    // XOR r
-                    Register(
-                        table,
-                        new OpcodeEntry((byte)(0xa8 | (byte)register), 4, [], c =>
-                            c.ApplyXorA(c._state.GetRegister(register))
-                        )
-                    );
-
-                    // CP r
-                    Register(
-                        table,
-                        new OpcodeEntry((byte)(0xb8 | (byte)register), 4, [], c =>
-                            c.ApplyCpA(c._state.GetRegister(register))
                         )
                     );
 
@@ -202,22 +129,8 @@ namespace RetroEmu
                             (byte)(0x01 | (byte)register << 4),
                             4,
                             [
-                                Read(
-                                    static c => c._state.PC,
-                                    c =>
-                                    {
-                                        c._state.PC++;
-                                        c._state.SetRegisterLow(register, c._data);
-                                    }
-                                ),
-                                Read(
-                                    static c => c._state.PC,
-                                    c =>
-                                    {
-                                        c._state.PC++;
-                                        c._state.SetRegisterHigh(register, c._data);
-                                    }
-                                ),
+                                ReadImmediate(c => c._state.SetRegisterLow(register, c._data)),
+                                ReadImmediate(c => c._state.SetRegisterHigh(register, c._data)),
                             ]
                         )
                     );
@@ -322,14 +235,7 @@ namespace RetroEmu
                 // LD (HL), n
                 Register(
                     table,
-                    new OpcodeEntry(
-                        0x36,
-                        4,
-                        [
-                            Read(static c => c._state.PC, c => c._state.PC++),
-                            Write(static c => c._state.HL),
-                        ]
-                    )
+                    new OpcodeEntry(0x36, 4, [ReadImmediate(), Write(static c => c._state.HL)])
                 );
 
                 // LD SP, HL
@@ -362,237 +268,45 @@ namespace RetroEmu
                         (c._state.HL, c._state.AltHL) = (c._state.AltHL, c._state.HL);
                     }));
 
+                // ADD A, r
                 // ADD A, n
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xc6,
-                        4,
-                        [
-                            Read(
-                                static c => c._state.PC,
-                                c =>
-                                {
-                                    c._state.PC++;
-                                    c.ApplyAddA(c._data);
-                                }
-                            ),
-                        ]
-                    )
-                );
-
-                // ADC A, n
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xce,
-                        4,
-                        [
-                            Read(
-                                static c => c._state.PC,
-                                c =>
-                                {
-                                    c._state.PC++;
-                                    c.ApplyAdcA(c._data);
-                                }
-                            ),
-                        ]
-                    )
-                );
-
-                // SUB n
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xd6,
-                        4,
-                        [
-                            Read(
-                                static c => c._state.PC,
-                                c =>
-                                {
-                                    c._state.PC++;
-                                    c.ApplySubA(c._data);
-                                }
-                            ),
-                        ]
-                    )
-                );
-
-                // SBC A, n
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xde,
-                        4,
-                        [
-                            Read(
-                                static c => c._state.PC,
-                                c =>
-                                {
-                                    c._state.PC++;
-                                    c.ApplySbcA(c._data);
-                                }
-                            ),
-                        ]
-                    )
-                );
-
-                // AND n
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xe6,
-                        4,
-                        [
-                            Read(
-                                static c => c._state.PC,
-                                c =>
-                                {
-                                    c._state.PC++;
-                                    c.ApplyAndA(c._data);
-                                }
-                            ),
-                        ]
-                    )
-                );
-
-                // OR n
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xf6,
-                        4,
-                        [
-                            Read(
-                                static c => c._state.PC,
-                                c =>
-                                {
-                                    c._state.PC++;
-                                    c.ApplyOrA(c._data);
-                                }
-                            ),
-                        ]
-                    )
-                );
-
-                // XOR n
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xee,
-                        4,
-                        [
-                            Read(
-                                static c => c._state.PC,
-                                c =>
-                                {
-                                    c._state.PC++;
-                                    c.ApplyXorA(c._data);
-                                }
-                            ),
-                        ]
-                    )
-                );
-
-                // CP n
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xfe,
-                        4,
-                        [
-                            Read(
-                                static c => c._state.PC,
-                                c =>
-                                {
-                                    c._state.PC++;
-                                    c.ApplyCpA(c._data);
-                                }
-                            ),
-                        ]
-                    )
-                );
-
                 // ADD A, (HL)
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0x86,
-                        4,
-                        [Read(static c => c._state.HL, c => c.ApplyAddA(c._data))]
-                    )
-                );
+                RegisterAlu(table, 0, static (c, v) => c.ApplyAddA(v));
 
+                // ADC A, r
+                // ADC A, n
                 // ADC A, (HL)
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0x8e,
-                        4,
-                        [Read(static c => c._state.HL, c => c.ApplyAdcA(c._data))]
-                    )
-                );
+                RegisterAlu(table, 1, static (c, v) => c.ApplyAdcA(v));
 
+                // SUB r
+                // SUB n
                 // SUB (HL)
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0x96,
-                        4,
-                        [Read(static c => c._state.HL, c => c.ApplySubA(c._data))]
-                    )
-                );
+                RegisterAlu(table, 2, static (c, v) => c.ApplySubA(v));
 
+                // SBC A, r
+                // SBC A, n
                 // SBC A, (HL)
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0x9e,
-                        4,
-                        [Read(static c => c._state.HL, c => c.ApplySbcA(c._data))]
-                    )
-                );
+                RegisterAlu(table, 3, static (c, v) => c.ApplySbcA(v));
 
+                // AND r
+                // AND n
                 // AND (HL)
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xa6,
-                        4,
-                        [Read(static c => c._state.HL, c => c.ApplyAndA(c._data))]
-                    )
-                );
+                RegisterAlu(table, 4, static (c, v) => c.ApplyAndA(v));
 
+                // OR r
+                // OR n
                 // OR (HL)
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xb6,
-                        4,
-                        [Read(static c => c._state.HL, c => c.ApplyOrA(c._data))]
-                    )
-                );
+                RegisterAlu(table, 6, static (c, v) => c.ApplyOrA(v));
 
+                // XOR r
+                // XOR n
                 // XOR (HL)
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xae,
-                        4,
-                        [Read(static c => c._state.HL, c => c.ApplyXorA(c._data))]
-                    )
-                );
+                RegisterAlu(table, 5, static (c, v) => c.ApplyXorA(v));
 
+                // CP r
+                // CP n
                 // CP (HL)
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        0xbe,
-                        4,
-                        [Read(static c => c._state.HL, c => c.ApplyCpA(c._data))]
-                    )
-                );
+                RegisterAlu(table, 7, static (c, v) => c.ApplyCpA(v));
 
                 // INC (HL)
                 Register(
@@ -660,6 +374,35 @@ namespace RetroEmu
                 }
 
                 return table;
+            }
+
+            private static void RegisterAlu(OpcodeEntry[] table, int op, Action<Z80Cpu, byte> apply)
+            {
+                var row = op << 3;
+
+                foreach (var register in Enum.GetValues<Register8>())
+                {
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x80 | row | (byte)register), 4, [], c =>
+                            apply(c, c._state.GetRegister(register))
+                        )
+                    );
+                }
+
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        (byte)(0x86 | row),
+                        4,
+                        [Read(static c => c._state.HL, c => apply(c, c._data))]
+                    )
+                );
+
+                Register(
+                    table,
+                    new OpcodeEntry((byte)(0xc6 | row), 4, [ReadImmediate(c => apply(c, c._data))])
+                );
             }
 
             private static void Register(OpcodeEntry[] table, OpcodeEntry entry)

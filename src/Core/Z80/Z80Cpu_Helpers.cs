@@ -6,6 +6,16 @@ namespace RetroEmu
     {
         public partial class Z80Cpu
         {
+            private static MicroCycle ReadImmediate(Action<Z80Cpu>? done = null) =>
+                Read(
+                    static c => c._state.PC,
+                    c =>
+                    {
+                        c._state.PC++;
+                        done?.Invoke(c);
+                    }
+                );
+
             private void ApplyAddA(byte value) => _state.A = ApplyAddOrAdc(_state.A, value);
 
             private void ApplyAdcA(byte value) => _state.A = ApplyAddOrAdc(_state.A, value, true);
