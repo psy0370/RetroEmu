@@ -90,6 +90,18 @@ namespace RetroEmu
             Sign = 0x80,
         }
 
+        public enum Condition : byte
+        {
+            NonZero = 0,
+            Zero = 1,
+            NoCarry = 2,
+            Carry = 3,
+            ParityOdd = 4,
+            ParityEven = 5,
+            SignPositive = 6,
+            SignNegative = 7,
+        }
+
         /// <summary>
         /// Z80の状態を保持するクラス
         /// </summary>

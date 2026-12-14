@@ -154,6 +154,16 @@ namespace RetroEmu
                 ApplyRotateA((a >> 1) | (_state.Carry ? 0x80 : 0), (a & 0x01) != 0);
             }
 
+            private void ApplyJump(Condition? condition = null)
+            {
+                _wz |= (ushort)(_data << 8);
+
+                if (condition is not { } cc || CheckCondition(cc))
+                {
+                    _state.PC = _wz;
+                }
+            }
+
             private static byte ApplyAddLow(byte a, byte b, out bool carry)
             {
                 var sum = a + b;
@@ -246,6 +256,22 @@ namespace RetroEmu
             private void ApplyParityFlag(byte value)
             {
                 _state.ParityOverflow = (BitOperations.PopCount(value) & 0x01) == 0;
+            }
+
+            private bool CheckCondition(Condition condition)
+            {
+                return condition switch
+                {
+                    Condition.NonZero => !_state.Zero,
+                    Condition.Zero => _state.Zero,
+                    Condition.NoCarry => !_state.Carry,
+                    Condition.Carry => _state.Carry,
+                    Condition.ParityOdd => !_state.ParityOverflow,
+                    Condition.ParityEven => _state.ParityOverflow,
+                    Condition.SignPositive => !_state.Sign,
+                    Condition.SignNegative => _state.Sign,
+                    _ => throw new ArgumentException($"未定義の条件: {condition}"),
+                };
             }
         }
     }

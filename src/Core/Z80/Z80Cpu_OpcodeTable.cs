@@ -360,6 +360,36 @@ namespace RetroEmu
                 // RRA
                 Register(table, new OpcodeEntry(0x1f, 4, [], static c => c.ApplyRrA()));
 
+                // JP nn
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0xc3,
+                        4,
+                        [
+                            ReadImmediate(static c => c._wz = c._data),
+                            ReadImmediate(static c => c.ApplyJump()),
+                        ]
+                    )
+                );
+
+                foreach (var condition in Enum.GetValues<Condition>())
+                {
+                    // JP cc, nn
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0xc2 | (byte)condition << 3),
+                            4,
+                            [
+                                ReadImmediate(static c => c._wz = c._data),
+                                ReadImmediate(c => c.ApplyJump(condition)),
+                            ]
+                        )
+                    );
+                }
+
+                // 未定義部分に未実装例外
                 for (var i = 0; i < table.Length; i++)
                 {
                     if (table[i].MicroCycles is not null)

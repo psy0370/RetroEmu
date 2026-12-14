@@ -19,6 +19,7 @@ namespace RetroEmu
             private MicroCycle _current;
             private ushort _address;
             private byte _data;
+            private ushort _wz;
             private bool _carry;
 
             /// <summary>現在のCPUの状態を取得します。</summary>
