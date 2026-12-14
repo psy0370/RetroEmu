@@ -106,6 +106,34 @@ namespace RetroEmu
                 });
             }
 
+            private void BeginPushStack(StackRegister16 register)
+            {
+                BeginMemoryWrite(--_state.SP, _state.GetRegisterHigh(register), 3, () =>
+                {
+                    BeginMemoryWrite(
+                        --_state.SP,
+                        _state.GetRegisterLow(register),
+                        3,
+                        BeginOpCodeFetch
+                    );
+                });
+            }
+
+            private void BeginPopStack(StackRegister16 register)
+            {
+                BeginMemoryRead(_state.SP, 3, lowValue =>
+                {
+                    _state.SP++;
+                    _state.SetRegisterLow(register, lowValue);
+                    BeginMemoryRead(_state.SP, 3, highValue =>
+                    {
+                        _state.SP++;
+                        _state.SetRegisterHigh(register, highValue);
+                        BeginOpCodeFetch();
+                    });
+                });
+            }
+
             private void HandleUnimplementedOpcode(byte opcode)
             {
                 throw new NotSupportedException($"未対応のオペコード 0x{opcode:X2}");

@@ -193,6 +193,25 @@ namespace RetroEmu
                     );
                 }
 
+                foreach (var register in Enum.GetValues<StackRegister16>())
+                {
+                    // PUSH qq
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0xc5 | (byte)register << 4), 5, cpu =>
+                            cpu.BeginPushStack(register)
+                        )
+                    );
+
+                    // POP qq
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0xc1 | (byte)register << 4), 4, cpu =>
+                            cpu.BeginPopStack(register)
+                        )
+                    );
+                }
+
                 // LD (HL), n
                 Register(
                     table,
