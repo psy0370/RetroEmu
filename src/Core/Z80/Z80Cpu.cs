@@ -12,13 +12,14 @@ namespace RetroEmu
             private readonly IMemoryBus _memory;
             private readonly IIoBus _io;
             private readonly Z80State _state = new();
-            private ushort _memoryReadAddress;
-            private Action<byte>? _afterMemoryRead;
-            private ushort _memoryWriteAddress;
-            private byte _memoryWriteValue;
-            private Action? _afterMemoryWrite;
-            private Action? _afterInternal;
+
             private OpcodeEntry _currentEntry;
+            private MicroCycle[] _cycles = [];
+            private int _step;
+            private MicroCycle _current;
+            private ushort _address;
+            private byte _data;
+            private bool _carry;
 
             /// <summary>現在のCPUの状態を取得します。</summary>
             public Z80State State => _state;
@@ -47,13 +48,6 @@ namespace RetroEmu
                 _state.IFF2 = false;
                 _state.IM = InterruptMode.IM0;
                 _state.Halted = false;
-
-                _memoryReadAddress = 0x0000;
-                _afterMemoryRead = null;
-                _memoryWriteAddress = 0x0000;
-                _memoryWriteValue = 0x00;
-                _afterMemoryWrite = null;
-                _afterInternal = null;
 
                 BeginOpCodeFetch();
             }
@@ -91,31 +85,22 @@ namespace RetroEmu
                 _state.ElapsedTStates = 0;
             }
 
-            private void BeginMemoryRead(ushort address, int tStates, Action<byte> onRead)
+            private void BeginNextCycle()
             {
-                _memoryReadAddress = address;
-                _afterMemoryRead = onRead;
-                _state.MachineCycle = MachineCycleKind.MemoryRead;
-                _state.RequiredTStates = tStates;
-                _state.ElapsedTStates = 0;
-            }
+                if (_step >= _cycles.Length)
+                {
+                    BeginOpCodeFetch();
+                    return;
+                }
 
-            private void BeginMemoryWrite(ushort address, byte value, int tStates, Action onWrite)
-            {
-                _memoryWriteAddress = address;
-                _memoryWriteValue = value;
-                _afterMemoryWrite = onWrite;
-                _state.MachineCycle = MachineCycleKind.MemoryWrite;
-                _state.RequiredTStates = tStates;
+                _current = _cycles[_step++];
+                _state.MachineCycle = _current.Kind;
+                _state.RequiredTStates = _current.TStates;
                 _state.ElapsedTStates = 0;
-            }
-
-            private void BeginInternal(int tStates, Action onComplete)
-            {
-                _afterInternal = onComplete;
-                _state.MachineCycle = MachineCycleKind.Internal;
-                _state.RequiredTStates = tStates;
-                _state.ElapsedTStates = 0;
+                if (_current.Address is not null)
+                    _address = _current.Address(this);
+                if (_current.Value is not null)
+                    _data = _current.Value(this);
             }
 
             private void CompleteCurrentCycle()
@@ -124,25 +109,21 @@ namespace RetroEmu
                 {
                     case MachineCycleKind.OpCodeFetch:
                         ExecuteOpCodeFetch();
-                        break;
-
+                        return;
                     case MachineCycleKind.MemoryRead:
-                        ExecuteMemoryRead();
+                        _data = _memory.ReadByte(_address);
                         break;
-
                     case MachineCycleKind.MemoryWrite:
-                        ExecuteMemoryWrite();
+                        _memory.WriteByte(_address, _data);
                         break;
-
                     case MachineCycleKind.Internal:
-                        ExecuteInternal();
                         break;
-
                     default:
-                        throw new NotSupportedException(
-                            $"未対応のマシンサイクルです: {_state.MachineCycle}"
-                        );
+                        throw new NotSupportedException();
                 }
+
+                _current.Complete?.Invoke(this);
+                BeginNextCycle();
             }
 
             private void ExecuteOpCodeFetch()
@@ -158,35 +139,10 @@ namespace RetroEmu
                     }
                 }
 
-                _currentEntry.Execute(this);
-            }
-
-            private void ExecuteMemoryRead()
-            {
-                var address = _memoryReadAddress;
-                var value = _memory.ReadByte(address);
-                var callback = _afterMemoryRead;
-                _afterMemoryRead = null;
-
-                callback?.Invoke(value);
-            }
-
-            private void ExecuteMemoryWrite()
-            {
-                var address = _memoryWriteAddress;
-                _memory.WriteByte(address, _memoryWriteValue);
-                var callback = _afterMemoryWrite;
-                _afterMemoryWrite = null;
-
-                callback?.Invoke();
-            }
-
-            private void ExecuteInternal()
-            {
-                var callback = _afterInternal;
-                _afterInternal = null;
-
-                callback?.Invoke();
+                _cycles = _currentEntry.MicroCycles;
+                _step = 0;
+                _currentEntry.OnFetch?.Invoke(this);
+                BeginNextCycle();
             }
 
             private void IncrementRefreshRegister()
