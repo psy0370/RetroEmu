@@ -81,6 +81,21 @@ namespace RetroEmu
                 return result;
             }
 
+            private void ApplyDaa()
+            {
+                var correction =
+                    ((_state.Carry || _state.A > 0x99) ? 0x60 : 0)
+                    | ((_state.HalfCarry || (_state.A & 0x0f) > 0x09) ? 0x06 : 0);
+                var result = (byte)(
+                    _state.Negative ? _state.A - correction : _state.A + correction
+                );
+                _state.HalfCarry = ((_state.A ^ result) & 0x10) != 0;
+                _state.Carry = _state.Carry || _state.A > 0x99;
+                _state.A = result;
+                SetValueBasedFlags(result);
+                ApplyParityFlag(result);
+            }
+
             private void ApplyCpl()
             {
                 _state.A = (byte)~_state.A;
@@ -184,9 +199,9 @@ namespace RetroEmu
             private void SetLogOpResultFlags(byte result, bool halfCarry)
             {
                 _state.HalfCarry = halfCarry;
-                _state.ParityOverflow = (BitOperations.PopCount(result) & 0x01) == 0;
                 _state.Negative = false;
                 _state.Carry = false;
+                ApplyParityFlag(result);
             }
 
             private void SetIncResultFlags(byte oldValue)
@@ -216,6 +231,11 @@ namespace RetroEmu
             {
                 _state.Undocumented3 = (value & 0x08) != 0;
                 _state.Undocumented5 = (value & 0x20) != 0;
+            }
+
+            private void ApplyParityFlag(byte value)
+            {
+                _state.ParityOverflow = (BitOperations.PopCount(value) & 0x01) == 0;
             }
         }
     }

@@ -337,6 +337,12 @@ namespace RetroEmu
                     new OpcodeEntry(0x35, 4, static cpu => cpu.BeginModifyIndirectHl(cpu.ApplyDec8))
                 );
 
+                // DAA
+                Register(
+                    table,
+                    new OpcodeEntry(0x27, 4, static cpu => cpu.ExecuteAccumulatorOp(cpu.ApplyDaa))
+                );
+
                 // CPL
                 Register(
                     table,

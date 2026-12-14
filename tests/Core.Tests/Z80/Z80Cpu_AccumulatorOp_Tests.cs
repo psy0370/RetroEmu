@@ -96,6 +96,93 @@ namespace RetroEmu
                 Assert.Equal(expectedValue, cpu.State.A);
                 Assert.Equal(expectedFlags, cpu.State.F);
             }
+
+            public static TheoryData<byte[], byte, byte, byte, byte> DaaCases =>
+                new()
+                {
+                    { [0x3e, 0x15, 0xc6, 0x27], 0x3c, 0x28, 0x42, 0x14 },
+                    { [0x3e, 0x99, 0xc6, 0x01], 0x9a, 0x88, 0x00, 0x55 },
+                    { [0x3e, 0x12, 0xc6, 0x34], 0x46, 0x00, 0x46, 0x00 },
+                    { [0x3e, 0x09, 0xc6, 0x08], 0x11, 0x10, 0x17, 0x04 },
+                    { [0x3e, 0x90, 0xc6, 0x10], 0xa0, 0xa0, 0x00, 0x45 },
+                    { [0x3e, 0x90, 0xc6, 0x80], 0x10, 0x05, 0x70, 0x21 },
+                    { [0x3e, 0x90, 0xc6, 0x09], 0x99, 0x88, 0x99, 0x8c },
+                    { [0x3e, 0x42, 0xd6, 0x15], 0x2d, 0x3a, 0x27, 0x26 },
+                    { [0x3e, 0x10, 0xd6, 0x20], 0xf0, 0xa3, 0x90, 0x87 },
+                    { [0x3e, 0x00, 0xd6, 0x01], 0xff, 0xbb, 0x99, 0x8f },
+                    { [0x3e, 0x10, 0xd6, 0x09], 0x07, 0x12, 0x01, 0x02 },
+                    { [0x3e, 0x10, 0xd6, 0x0f], 0x01, 0x12, 0xfb, 0xba },
+                };
+
+            [Theory]
+            [MemberData(nameof(DaaCases))]
+            public void Daa_CompletesInFourTStates_AndAdvancesPcAndR(
+                byte[] preProcess,
+                byte value,
+                byte flags,
+                byte expectedValue,
+                byte expectedFlags
+            )
+            {
+                var expectedR = 0x02; // 命令数2固定のため
+                var daaAddress = (ushort)preProcess.Length;
+
+                var bus = new TestBus();
+
+                bus.LoadAt(0x0000, preProcess);
+                bus.LoadAt(daaAddress, 0x27); // DAA
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+
+                // プリプロセスを実行
+                do
+                {
+                    cpu.Tick();
+                } while (
+                    cpu.State.MachineCycle != MachineCycleKind.OpCodeFetch
+                    || cpu.State.PC < preProcess.Length
+                );
+
+                // 1 Tステート目：完了しない
+                cpu.Tick();
+
+                Assert.Equal(preProcess.Length, cpu.State.PC);
+                Assert.Equal(expectedR, cpu.State.R);
+                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
+                Assert.Equal(1, cpu.State.ElapsedTStates);
+                Assert.Equal(4, cpu.State.RequiredTStates);
+                Assert.Equal(3, cpu.State.RemainingTStates);
+                Assert.Equal(value, cpu.State.A);
+                Assert.Equal(flags, cpu.State.F);
+
+                // 2〜3 Tステート目：Rが進む
+                for (var t = 2; t <= 3; t++)
+                {
+                    cpu.Tick();
+
+                    Assert.Equal(preProcess.Length, cpu.State.PC);
+                    Assert.Equal(expectedR + 1, cpu.State.R);
+                    Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
+                    Assert.Equal(t, cpu.State.ElapsedTStates);
+                    Assert.Equal(4, cpu.State.RequiredTStates);
+                    Assert.Equal(4 - t, cpu.State.RemainingTStates);
+                    Assert.Equal(value, cpu.State.A);
+                    Assert.Equal(flags, cpu.State.F);
+                }
+
+                // 4 Tステート目：BCD変換が完了し、PCが進んで次のOpCodeFetchへ遷移
+                cpu.Tick();
+
+                Assert.Equal(preProcess.Length + 1, cpu.State.PC);
+                Assert.Equal(expectedR + 1, cpu.State.R);
+                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
+                Assert.Equal(0, cpu.State.ElapsedTStates);
+                Assert.Equal(4, cpu.State.RequiredTStates);
+                Assert.Equal(4, cpu.State.RemainingTStates);
+                Assert.Equal(expectedValue, cpu.State.A);
+                Assert.Equal(expectedFlags, cpu.State.F);
+            }
         }
     }
 }
