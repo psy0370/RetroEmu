@@ -18,6 +18,7 @@ namespace RetroEmu
             private byte _memoryWriteValue;
             private Action? _afterMemoryWrite;
             private Action? _afterInternal;
+            private OpcodeEntry _currentEntry;
 
             /// <summary>現在のCPUの状態を取得します。</summary>
             public Z80State State => _state;
@@ -146,10 +147,18 @@ namespace RetroEmu
 
             private void ExecuteOpCodeFetch()
             {
-                var opcode = _memory.ReadByte(_state.PC++);
+                if (_state.ElapsedTStates == 4)
+                {
+                    var opcode = _memory.ReadByte(_state.PC++);
+                    _currentEntry = MainOpcodeTable[opcode];
+                    if (_currentEntry.FetchTStates > 4)
+                    {
+                        _state.RequiredTStates = _currentEntry.FetchTStates;
+                        return;
+                    }
+                }
 
-                var entry = MainOpcodeTable[opcode];
-                entry.Execute(this);
+                _currentEntry.Execute(this);
             }
 
             private void ExecuteMemoryRead()

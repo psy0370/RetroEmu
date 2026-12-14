@@ -34,6 +34,12 @@ namespace RetroEmu
                 });
             }
 
+            private void ExecuteWithReg16(Register16 srcReg, Action<ushort> operation)
+            {
+                operation(_state.GetRegister(srcReg));
+                BeginOpCodeFetch();
+            }
+
             private void BeginWithImm16(Action<byte> onLow, Action<byte> onHigh)
             {
                 BeginMemoryRead(_state.PC, 3, lowValue =>
@@ -67,13 +73,10 @@ namespace RetroEmu
                 });
             }
 
-            private void BeginModifyReg16(Register16 dstReg, Func<ushort, ushort> operation)
+            private void ExecuteModifyReg16(Register16 dstReg, Func<ushort, ushort> operation)
             {
-                BeginInternal(2, () =>
-                {
-                    _state.SetRegister(dstReg, operation(_state.GetRegister(dstReg)));
-                    BeginOpCodeFetch();
-                });
+                _state.SetRegister(dstReg, operation(_state.GetRegister(dstReg)));
+                BeginOpCodeFetch();
             }
 
             private void BeginLdIndirectHlReg(Register8 srcReg)
@@ -100,15 +103,6 @@ namespace RetroEmu
                         _state.H = ApplyAddHigh(_state.H, _state.GetRegisterHigh(srcReg), carry);
                         BeginOpCodeFetch();
                     });
-                });
-            }
-
-            private void BeginWithInternal(int tStates, Action operation)
-            {
-                BeginInternal(tStates, () =>
-                {
-                    operation();
-                    BeginOpCodeFetch();
                 });
             }
 

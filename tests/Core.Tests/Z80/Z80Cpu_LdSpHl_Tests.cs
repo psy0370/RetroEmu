@@ -50,17 +50,17 @@ namespace RetroEmu
                     Assert.Equal(0xdef0, cpu.State.SP);
                 }
 
-                // 4～5 Tステート目：PCが進んでInternalへ遷移
+                // 4～5 Tステート目：PCが進んで必要Tステート数が延長される
                 for (var t = 4; t <= 5; t++)
                 {
                     cpu.Tick();
 
                     Assert.Equal(0x0001, cpu.State.PC);
                     Assert.Equal(0x01, cpu.State.R);
-                    Assert.Equal(MachineCycleKind.Internal, cpu.State.MachineCycle);
-                    Assert.Equal(t - 4, cpu.State.ElapsedTStates);
-                    Assert.Equal(2, cpu.State.RequiredTStates);
-                    Assert.Equal(2 - (t - 4), cpu.State.RemainingTStates);
+                    Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
+                    Assert.Equal(t, cpu.State.ElapsedTStates);
+                    Assert.Equal(6, cpu.State.RequiredTStates);
+                    Assert.Equal(6 - t, cpu.State.RemainingTStates);
                     Assert.Equal(0x1234, cpu.State.BC);
                     Assert.Equal(0x5678, cpu.State.DE);
                     Assert.Equal(0x9abc, cpu.State.HL);

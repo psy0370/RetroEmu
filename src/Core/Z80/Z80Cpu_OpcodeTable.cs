@@ -179,16 +179,16 @@ namespace RetroEmu
                     // INC ss
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x03 | (byte)register << 4), 4, cpu =>
-                            cpu.BeginModifyReg16(register, cpu.Increment16)
+                        new OpcodeEntry((byte)(0x03 | (byte)register << 4), 6, cpu =>
+                            cpu.ExecuteModifyReg16(register, cpu.Increment16)
                         )
                     );
 
                     // DEC ss
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x0b | (byte)register << 4), 4, cpu =>
-                            cpu.BeginModifyReg16(register, cpu.Decrement16)
+                        new OpcodeEntry((byte)(0x0b | (byte)register << 4), 6, cpu =>
+                            cpu.ExecuteModifyReg16(register, cpu.Decrement16)
                         )
                     );
                 }
@@ -202,10 +202,8 @@ namespace RetroEmu
                 // LD SP, HL
                 Register(
                     table,
-                    new OpcodeEntry(0xf9, 4, static cpu =>
-                        cpu.BeginWithInternal(2, () =>
-                            cpu._state.SetRegister(Register16.SP, cpu._state.HL)
-                        )
+                    new OpcodeEntry(0xf9, 6, static cpu =>
+                        cpu.ExecuteWithReg16(Register16.HL, value => cpu._state.SP = value)
                     )
                 );
 
