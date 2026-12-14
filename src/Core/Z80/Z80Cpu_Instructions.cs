@@ -9,13 +9,19 @@ namespace RetroEmu
                 BeginOpCodeFetch();
             }
 
-            private void ExecuteWithReg8(Register8 srcReg, Action<byte> operation)
+            private void ExecuteAccumulatorOp(Action operation)
+            {
+                operation();
+                BeginOpCodeFetch();
+            }
+
+            private void ExecuteWithRegister8(Register8 srcReg, Action<byte> operation)
             {
                 operation(_state.GetRegister(srcReg));
                 BeginOpCodeFetch();
             }
 
-            private void BeginWithImm8(Action<byte> operation)
+            private void BeginWithImmediate8(Action<byte> operation)
             {
                 BeginMemoryRead(_state.PC, 3, value =>
                 {
@@ -34,13 +40,13 @@ namespace RetroEmu
                 });
             }
 
-            private void ExecuteWithReg16(Register16 srcReg, Action<ushort> operation)
+            private void ExecuteWithRegister16(Register16 srcReg, Action<ushort> operation)
             {
                 operation(_state.GetRegister(srcReg));
                 BeginOpCodeFetch();
             }
 
-            private void BeginWithImm16(Action<byte> onLow, Action<byte> onHigh)
+            private void BeginWithImmediate16(Action<byte> onLow, Action<byte> onHigh)
             {
                 BeginMemoryRead(_state.PC, 3, lowValue =>
                 {
@@ -55,7 +61,7 @@ namespace RetroEmu
                 });
             }
 
-            private void ExecuteModifyReg8(Register8 dstReg, Func<byte, byte> operation)
+            private void ExecuteModifyRegister8(Register8 dstReg, Func<byte, byte> operation)
             {
                 _state.SetRegister(dstReg, operation(_state.GetRegister(dstReg)));
                 BeginOpCodeFetch();
@@ -73,18 +79,18 @@ namespace RetroEmu
                 });
             }
 
-            private void ExecuteModifyReg16(Register16 dstReg, Func<ushort, ushort> operation)
+            private void ExecuteModifyRegister16(Register16 dstReg, Func<ushort, ushort> operation)
             {
                 _state.SetRegister(dstReg, operation(_state.GetRegister(dstReg)));
                 BeginOpCodeFetch();
             }
 
-            private void BeginLdIndirectHlReg(Register8 srcReg)
+            private void BeginLdIndirectHlRegister(Register8 srcReg)
             {
                 BeginMemoryWrite(_state.HL, _state.GetRegister(srcReg), 3, BeginOpCodeFetch);
             }
 
-            private void BeginLdIndirectHlImm8()
+            private void BeginLdIndirectHlImmediate8()
             {
                 BeginMemoryRead(_state.PC, 3, value =>
                 {

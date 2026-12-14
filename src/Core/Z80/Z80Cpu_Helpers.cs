@@ -81,6 +81,30 @@ namespace RetroEmu
                 return result;
             }
 
+            private void ApplyRlcA()
+            {
+                var a = _state.A;
+                ApplyRotateA((a << 1) | (a >> 7), (a & 0x80) != 0);
+            }
+
+            private void ApplyRlA()
+            {
+                var a = _state.A;
+                ApplyRotateA((a << 1) | (_state.Carry ? 0x01 : 0), (a & 0x80) != 0);
+            }
+
+            private void ApplyRrcA()
+            {
+                var a = _state.A;
+                ApplyRotateA((a >> 1) | (a << 7), (a & 0x01) != 0);
+            }
+
+            private void ApplyRrA()
+            {
+                var a = _state.A;
+                ApplyRotateA((a >> 1) | (_state.Carry ? 0x80 : 0), (a & 0x01) != 0);
+            }
+
             private static byte ApplyAddLow(byte a, byte b, out bool carry)
             {
                 var sum = a + b;
@@ -155,6 +179,16 @@ namespace RetroEmu
                 _state.HalfCarry = (oldValue & 0x0f) == 0;
                 _state.ParityOverflow = oldValue == 0x80;
                 _state.Negative = true;
+            }
+
+            private void ApplyRotateA(int result, bool carry)
+            {
+                _state.A = (byte)result;
+                _state.Undocumented3 = (result & 0x08) != 0;
+                _state.Undocumented5 = (result & 0x20) != 0;
+                _state.HalfCarry = false;
+                _state.Negative = false;
+                _state.Carry = carry;
             }
         }
     }
