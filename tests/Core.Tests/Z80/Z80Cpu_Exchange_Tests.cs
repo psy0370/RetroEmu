@@ -4,10 +4,10 @@ namespace RetroEmu
 {
     namespace Core.Tests
     {
-        public class Z80Cpu_Exchg_Tests
+        public class Z80Cpu_Exchange_Tests
         {
             [Fact]
-            public void ExDeHl_CompletesInFourTStates_AndAdvancesPcAndR()
+            public void ExchangeDeHl_CompletesInFourTStates_AndAdvancesPcAndR()
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, 0xeb); // EX DE, HL
@@ -66,7 +66,7 @@ namespace RetroEmu
             }
 
             [Fact]
-            public void ExAfAltAf_CompletesInFourTStates_AndAdvancesPcAndR()
+            public void ExchangeAfAltAf_CompletesInFourTStates_AndAdvancesPcAndR()
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, 0x08); // EX AF, AF'
@@ -141,7 +141,7 @@ namespace RetroEmu
             }
 
             [Fact]
-            public void Exx_CompletesInFourTStates_AndAdvancesPcAndR()
+            public void ExchangeExx_CompletesInFourTStates_AndAdvancesPcAndR()
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, 0xd9); // EXX

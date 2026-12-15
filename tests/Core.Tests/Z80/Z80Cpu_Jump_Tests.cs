@@ -6,6 +6,13 @@ namespace RetroEmu
     {
         public class Z80Cpu_Jump_Tests
         {
+            public enum JumpKind
+            {
+                Always,
+                Taken,
+                NotTaken,
+            }
+
             public static TheoryData<byte, ushort, byte, ushort> JumpCases =>
                 new()
                 {
@@ -112,29 +119,29 @@ namespace RetroEmu
                 Assert.Equal(jumpAddress, cpu.State.WZ);
             }
 
-            public static TheoryData<byte, byte, byte, ushort, bool> JumpRelativeCases =>
+            public static TheoryData<byte, byte, byte, ushort, JumpKind> JumpRelativeCases =>
                 new()
                 {
-                    { 0x18, 0x7f, 0x00, 0x0081, false }, // JR e
-                    { 0x18, 0x80, 0x00, 0xff82, false },
-                    { 0x18, 0x7f, 0xff, 0x0081, false },
-                    { 0x18, 0x80, 0xff, 0xff82, false },
-                    { 0x20, 0x7f, 0x00, 0x0081, false }, // JR NZ, e
-                    { 0x20, 0x80, 0x00, 0xff82, false },
-                    { 0x20, 0x7f, 0x40, 0x0002, true },
-                    { 0x20, 0x80, 0x40, 0x0002, true },
-                    { 0x28, 0x7f, 0x00, 0x0002, true }, // JR Z, e
-                    { 0x28, 0x80, 0x00, 0x0002, true },
-                    { 0x28, 0x7f, 0x40, 0x0081, false },
-                    { 0x28, 0x80, 0x40, 0xff82, false },
-                    { 0x30, 0x7f, 0x00, 0x0081, false }, // JR NC, e
-                    { 0x30, 0x80, 0x00, 0xff82, false },
-                    { 0x30, 0x7f, 0x01, 0x0002, true },
-                    { 0x30, 0x80, 0x01, 0x0002, true },
-                    { 0x38, 0x7f, 0x00, 0x0002, true }, // JR C, e
-                    { 0x38, 0x80, 0x00, 0x0002, true },
-                    { 0x38, 0x7f, 0x01, 0x0081, false },
-                    { 0x38, 0x80, 0x01, 0xff82, false },
+                    { 0x18, 0x7f, 0x00, 0x0081, JumpKind.Always }, // JR e
+                    { 0x18, 0x80, 0x00, 0xff82, JumpKind.Always },
+                    { 0x18, 0x7f, 0xff, 0x0081, JumpKind.Always },
+                    { 0x18, 0x80, 0xff, 0xff82, JumpKind.Always },
+                    { 0x20, 0x7f, 0x00, 0x0081, JumpKind.Taken }, // JR NZ, e
+                    { 0x20, 0x80, 0x00, 0xff82, JumpKind.Taken },
+                    { 0x20, 0x7f, 0x40, 0x0002, JumpKind.NotTaken },
+                    { 0x20, 0x80, 0x40, 0x0002, JumpKind.NotTaken },
+                    { 0x28, 0x7f, 0x00, 0x0002, JumpKind.NotTaken }, // JR Z, e
+                    { 0x28, 0x80, 0x00, 0x0002, JumpKind.NotTaken },
+                    { 0x28, 0x7f, 0x40, 0x0081, JumpKind.Taken },
+                    { 0x28, 0x80, 0x40, 0xff82, JumpKind.Taken },
+                    { 0x30, 0x7f, 0x00, 0x0081, JumpKind.Taken }, // JR NC, e
+                    { 0x30, 0x80, 0x00, 0xff82, JumpKind.Taken },
+                    { 0x30, 0x7f, 0x01, 0x0002, JumpKind.NotTaken },
+                    { 0x30, 0x80, 0x01, 0x0002, JumpKind.NotTaken },
+                    { 0x38, 0x7f, 0x00, 0x0002, JumpKind.NotTaken }, // JR C, e
+                    { 0x38, 0x80, 0x00, 0x0002, JumpKind.NotTaken },
+                    { 0x38, 0x7f, 0x01, 0x0081, JumpKind.Taken },
+                    { 0x38, 0x80, 0x01, 0xff82, JumpKind.Taken },
                 };
 
             [Theory]
@@ -144,7 +151,7 @@ namespace RetroEmu
                 byte displacement,
                 byte flags,
                 ushort expectedAddress,
-                bool skipInternal
+                JumpKind jumpKind
             )
             {
                 var bus = new TestBus();
@@ -194,7 +201,7 @@ namespace RetroEmu
                     Assert.Equal(0xa5a5, cpu.State.WZ);
                 }
 
-                if (skipInternal)
+                if (jumpKind == JumpKind.NotTaken)
                 {
                     // 7 Tステート目：条件不成立でInternalをスキップし、次のOpCodeFetchへ遷移
                     cpu.Tick();
@@ -236,15 +243,15 @@ namespace RetroEmu
                 }
             }
 
-            public static TheoryData<byte, byte, byte, byte, ushort, bool> DjnzCases =>
+            public static TheoryData<byte, byte, byte, byte, ushort, JumpKind> DjnzCases =>
                 new()
                 {
-                    { 0x01, 0x7f, 0x00, 0x00, 0x0002, true },
-                    { 0x01, 0x80, 0xff, 0x00, 0x0002, true },
-                    { 0x02, 0x7f, 0x00, 0x01, 0x0081, false },
-                    { 0x02, 0x80, 0xff, 0x01, 0xff82, false },
-                    { 0x00, 0x7f, 0x00, 0xff, 0x0081, false },
-                    { 0x00, 0x80, 0xff, 0xff, 0xff82, false },
+                    { 0x01, 0x7f, 0x00, 0x00, 0x0002, JumpKind.NotTaken },
+                    { 0x01, 0x80, 0xff, 0x00, 0x0002, JumpKind.NotTaken },
+                    { 0x02, 0x7f, 0x00, 0x01, 0x0081, JumpKind.Taken },
+                    { 0x02, 0x80, 0xff, 0x01, 0xff82, JumpKind.Taken },
+                    { 0x00, 0x7f, 0x00, 0xff, 0x0081, JumpKind.Taken },
+                    { 0x00, 0x80, 0xff, 0xff, 0xff82, JumpKind.Taken },
                 };
 
             [Theory]
@@ -255,7 +262,7 @@ namespace RetroEmu
                 byte flags,
                 byte expectedB,
                 ushort expectedAddress,
-                bool skipInternal
+                JumpKind jumpKind
             )
             {
                 var bus = new TestBus();
@@ -325,7 +332,7 @@ namespace RetroEmu
                     Assert.Equal(0xa5a5, cpu.State.WZ);
                 }
 
-                if (skipInternal)
+                if (jumpKind == JumpKind.NotTaken)
                 {
                     // 8 Tステート目：条件不成立でInternalをスキップし、次のOpCodeFetchへ遷移
                     cpu.Tick();
