@@ -28,8 +28,16 @@ namespace RetroEmu
             private static MicroCycle Write(
                 Func<Z80Cpu, ushort> address,
                 Func<Z80Cpu, byte>? value = null,
+                Action<Z80Cpu>? done = null,
                 int t = 3
-            ) => new(MachineCycleKind.MemoryWrite, t, Address: address, Value: value);
+            ) =>
+                new(
+                    MachineCycleKind.MemoryWrite,
+                    t,
+                    Address: address,
+                    Value: value,
+                    Complete: done
+                );
 
             private static MicroCycle Internal(int t, Action<Z80Cpu>? done = null) =>
                 new(MachineCycleKind.Internal, t, Complete: done);
@@ -180,12 +188,8 @@ namespace RetroEmu
                             (byte)(0xc5 | (byte)register << 4),
                             5,
                             [
-                                Write(
-                                    static c => --c._state.SP,
-                                    c => c._state.GetRegisterHigh(register)
-                                ),
-                                Write(
-                                    static c => --c._state.SP,
+                                .. Push(
+                                    c => c._state.GetRegisterHigh(register),
                                     c => c._state.GetRegisterLow(register)
                                 ),
                             ]
@@ -199,20 +203,108 @@ namespace RetroEmu
                             (byte)(0xc1 | (byte)register << 4),
                             4,
                             [
-                                Read(
-                                    static c => c._state.SP,
-                                    c =>
+                                .. Pop(
+                                    c => c._state.SetRegisterLow(register, c._data),
+                                    c => c._state.SetRegisterHigh(register, c._data)
+                                ),
+                            ]
+                        )
+                    );
+                }
+
+                foreach (var condition in Enum.GetValues<Condition>())
+                {
+                    // JP cc, nn
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0xc2 | (byte)condition << 3),
+                            4,
+                            [
+                                ReadImmediate(static c => c._state.Z = c._data),
+                                ReadImmediate(c => c.ApplyJump(condition)),
+                            ]
+                        )
+                    );
+
+                    // JR cc, e
+                    if (condition <= Condition.Carry)
+                    {
+                        Register(
+                            table,
+                            new OpcodeEntry(
+                                (byte)(0x20 | (byte)condition << 3),
+                                4,
+                                [
+                                    ReadImmediate(c => c.FinishUnless(condition)),
+                                    Internal(5, static c => c.ApplyJumpRelative()),
+                                ]
+                            )
+                        );
+                    }
+
+                    // CALL cc, nn
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0xc4 | (byte)condition << 3),
+                            4,
+                            [
+                                ReadImmediate(static c => c._state.Z = c._data),
+                                ReadImmediate(c =>
+                                {
+                                    c._state.W = c._data;
+                                    c.FinishUnless(condition);
+                                }),
+                                Internal(1),
+                                .. Push(
+                                    static c => c._state.PCH,
+                                    static c => c._state.PCL,
+                                    static c => c._state.PC = c._state.WZ
+                                ),
+                            ]
+                        )
+                    );
+
+                    // RET cc
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0xc0 | (byte)condition << 3),
+                            5,
+                            [
+                                .. Pop(
+                                    static c => c._state.Z = c._data,
+                                    static c =>
                                     {
-                                        c._state.SP++;
-                                        c._state.SetRegisterLow(register, c._data);
+                                        c._state.W = c._data;
+                                        c._state.PC = c._state.WZ;
                                     }
                                 ),
-                                Read(
-                                    static c => c._state.SP,
+                            ],
+                            c => c.FinishUnless(condition)
+                        )
+                    );
+                }
+
+                for (var t = 0; t <= 7; t++)
+                {
+                    var p = t << 3;
+
+                    // RST p
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0xc7 | p),
+                            5,
+                            [
+                                .. Push(
+                                    static c => c._state.PCH,
+                                    static c => c._state.PCL,
                                     c =>
                                     {
-                                        c._state.SP++;
-                                        c._state.SetRegisterHigh(register, c._data);
+                                        c._state.WZ = (ushort)p;
+                                        c._state.PC = c._state.WZ;
                                     }
                                 ),
                             ]
@@ -397,37 +489,43 @@ namespace RetroEmu
                     )
                 );
 
-                foreach (var condition in Enum.GetValues<Condition>())
-                {
-                    // JP cc, nn
-                    Register(
-                        table,
-                        new OpcodeEntry(
-                            (byte)(0xc2 | (byte)condition << 3),
-                            4,
-                            [
-                                ReadImmediate(static c => c._state.Z = c._data),
-                                ReadImmediate(c => c.ApplyJump(condition)),
-                            ]
-                        )
-                    );
+                // CALL nn
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0xcd,
+                        4,
+                        [
+                            ReadImmediate(static c => c._state.Z = c._data),
+                            ReadImmediate(static c => c._state.W = c._data, 4),
+                            .. Push(
+                                static c => c._state.PCH,
+                                static c => c._state.PCL,
+                                static c => c._state.PC = c._state.WZ
+                            ),
+                        ]
+                    )
+                );
 
-                    // JR cc, e
-                    if (condition <= Condition.Carry)
-                    {
-                        Register(
-                            table,
-                            new OpcodeEntry(
-                                (byte)(0x20 | (byte)condition << 3),
-                                4,
-                                [
-                                    ReadImmediate(c => c.FinishUnless(condition)),
-                                    Internal(5, static c => c.ApplyJumpRelative()),
-                                ]
-                            )
-                        );
-                    }
-                }
+                // RET
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0xc9,
+                        4,
+                        [
+                            .. Pop(
+                                static c => c._state.Z = c._data,
+                                static c =>
+                                {
+                                    c._state.W = c._data;
+                                    c._state.PC = c._state.WZ;
+                                }
+                            ),
+                        ]
+                    )
+                );
+
                 // 未定義部分に未実装例外
                 for (var i = 0; i < table.Length; i++)
                 {
@@ -473,6 +571,36 @@ namespace RetroEmu
                     new OpcodeEntry((byte)(0xc6 | row), 4, [ReadImmediate(c => apply(c, c._data))])
                 );
             }
+
+            private static MicroCycle[] Push(
+                Func<Z80Cpu, byte> getHigh,
+                Func<Z80Cpu, byte> getLow,
+                Action<Z80Cpu>? done = null
+            ) =>
+                [
+                    Write(static c => --c._state.SP, getHigh),
+                    Write(static c => --c._state.SP, getLow, done),
+                ];
+
+            private static MicroCycle[] Pop(Action<Z80Cpu> setLow, Action<Z80Cpu> setHigh) =>
+                [
+                    Read(
+                        static c => c._state.SP,
+                        c =>
+                        {
+                            c._state.SP++;
+                            setLow(c);
+                        }
+                    ),
+                    Read(
+                        static c => c._state.SP,
+                        c =>
+                        {
+                            c._state.SP++;
+                            setHigh(c);
+                        }
+                    ),
+                ];
 
             private static void Register(OpcodeEntry[] table, OpcodeEntry entry)
             {

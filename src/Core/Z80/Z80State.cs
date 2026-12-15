@@ -260,6 +260,20 @@ namespace RetroEmu
                 set => IY = SetLow(IY, value);
             }
 
+            /// <summary>プログラムカウンタ 上位8ビット</summary>
+            public byte PCH
+            {
+                get => GetHigh(PC);
+                set => PC = SetHigh(PC, value);
+            }
+
+            /// <summary>プログラムカウンタ 下位8ビット</summary>
+            public byte PCL
+            {
+                get => GetLow(PC);
+                set => PC = SetLow(PC, value);
+            }
+
             /// <summary>内部一時レジスタ WZ（MEMPTR） 上位8ビット</summary>
             public byte W
             {

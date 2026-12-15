@@ -6,14 +6,15 @@ namespace RetroEmu
     {
         public partial class Z80Cpu
         {
-            private static MicroCycle ReadImmediate(Action<Z80Cpu>? done = null) =>
+            private static MicroCycle ReadImmediate(Action<Z80Cpu>? done = null, int t = 3) =>
                 Read(
                     static c => c._state.PC,
                     c =>
                     {
                         c._state.PC++;
                         done?.Invoke(c);
-                    }
+                    },
+                    t
                 );
 
             private void FinishUnless(Condition condition)
