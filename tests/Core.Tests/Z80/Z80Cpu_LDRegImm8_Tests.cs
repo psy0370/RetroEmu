@@ -1,4 +1,4 @@
-﻿using RetroEmu.Core.Z80;
+using RetroEmu.Core.Z80;
 
 namespace RetroEmu
 {

@@ -1,4 +1,4 @@
-﻿using RetroEmu.Core.Abstraction.Interface;
+using RetroEmu.Core.Abstraction.Interface;
 
 namespace RetroEmu
 {
