@@ -142,20 +142,8 @@ namespace RetroEmu
                             (byte)(0x09 | (byte)register << 4),
                             4,
                             [
-                                Internal(4, c =>
-                                    c._state.L = ApplyAddLow(
-                                        c._state.L,
-                                        c._state.GetRegisterLow(register),
-                                        out c._carry
-                                    )
-                                ),
-                                Internal(3, c =>
-                                    c._state.H = c.ApplyAddHigh(
-                                        c._state.H,
-                                        c._state.GetRegisterHigh(register),
-                                        c._carry
-                                    )
-                                ),
+                                Internal(4, c => c.ApplyAddHlLow(register)),
+                                Internal(3, c => c.ApplyAddHlHigh(register)),
                             ]
                         )
                     );
@@ -166,7 +154,7 @@ namespace RetroEmu
                         new OpcodeEntry((byte)(0x03 | (byte)register << 4), 6, [], c =>
                             c._state.SetRegister(
                                 register,
-                                c.Increment16(c._state.GetRegister(register))
+                                Increment16(c._state.GetRegister(register))
                             )
                         )
                     );
@@ -177,7 +165,7 @@ namespace RetroEmu
                         new OpcodeEntry((byte)(0x0b | (byte)register << 4), 6, [], c =>
                             c._state.SetRegister(
                                 register,
-                                c.Decrement16(c._state.GetRegister(register))
+                                Decrement16(c._state.GetRegister(register))
                             )
                         )
                     );
@@ -367,9 +355,45 @@ namespace RetroEmu
                         0xc3,
                         4,
                         [
-                            ReadImmediate(static c => c._wz = c._data),
+                            ReadImmediate(static c => c._state.Z = c._data),
                             ReadImmediate(static c => c.ApplyJump()),
                         ]
+                    )
+                );
+
+                // JR e
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x18,
+                        4,
+                        [ReadImmediate(), Internal(5, static c => c.ApplyJumpRelative())]
+                    )
+                );
+
+                // JP (HL)
+                Register(
+                    table,
+                    new OpcodeEntry(0xe9, 4, [], static c => c._state.PC = c._state.HL)
+                );
+
+                // DJNZ e
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x10,
+                        5,
+                        [
+                            ReadImmediate(static c =>
+                            {
+                                if (c._state.B == 0)
+                                {
+                                    c.FinishInstruction();
+                                }
+                            }),
+                            Internal(5, static c => c.ApplyJumpRelative()),
+                        ],
+                        static c => c._state.B--
                     )
                 );
 
@@ -382,13 +406,28 @@ namespace RetroEmu
                             (byte)(0xc2 | (byte)condition << 3),
                             4,
                             [
-                                ReadImmediate(static c => c._wz = c._data),
+                                ReadImmediate(static c => c._state.Z = c._data),
                                 ReadImmediate(c => c.ApplyJump(condition)),
                             ]
                         )
                     );
-                }
 
+                    // JR cc, e
+                    if (condition <= Condition.Carry)
+                    {
+                        Register(
+                            table,
+                            new OpcodeEntry(
+                                (byte)(0x20 | (byte)condition << 3),
+                                4,
+                                [
+                                    ReadImmediate(c => c.FinishUnless(condition)),
+                                    Internal(5, static c => c.ApplyJumpRelative()),
+                                ]
+                            )
+                        );
+                    }
+                }
                 // 未定義部分に未実装例外
                 for (var i = 0; i < table.Length; i++)
                 {

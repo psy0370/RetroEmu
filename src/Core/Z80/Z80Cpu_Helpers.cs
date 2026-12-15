@@ -16,6 +16,16 @@ namespace RetroEmu
                     }
                 );
 
+            private void FinishUnless(Condition condition)
+            {
+                if (!CheckCondition(condition))
+                {
+                    FinishInstruction();
+                }
+            }
+
+            private void FinishInstruction() => _step = _cycles.Length;
+
             private void ApplyAddA(byte value) => _state.A = ApplyAddOrAdc(_state.A, value);
 
             private void ApplyAdcA(byte value) => _state.A = ApplyAddOrAdc(_state.A, value, true);
@@ -91,6 +101,17 @@ namespace RetroEmu
                 return result;
             }
 
+            private void ApplyAddHlLow(Register16 source)
+            {
+                _state.WZ = (ushort)(_state.HL + 1);
+                _state.L = ApplyAddLow(_state.L, _state.GetRegisterLow(source), out _carry);
+            }
+
+            private void ApplyAddHlHigh(Register16 source)
+            {
+                _state.H = ApplyAddHigh(_state.H, _state.GetRegisterHigh(source), _carry);
+            }
+
             private void ApplyDaa()
             {
                 var correction =
@@ -156,12 +177,18 @@ namespace RetroEmu
 
             private void ApplyJump(Condition? condition = null)
             {
-                _wz |= (ushort)(_data << 8);
+                _state.W = _data;
 
                 if (condition is not { } cc || CheckCondition(cc))
                 {
-                    _state.PC = _wz;
+                    _state.PC = _state.WZ;
                 }
+            }
+
+            private void ApplyJumpRelative()
+            {
+                _state.WZ = (ushort)(_state.PC + (sbyte)_data);
+                _state.PC = _state.WZ;
             }
 
             private static byte ApplyAddLow(byte a, byte b, out bool carry)
@@ -183,12 +210,12 @@ namespace RetroEmu
                 return (byte)sum;
             }
 
-            private ushort Increment16(ushort value)
+            private static ushort Increment16(ushort value)
             {
                 return (ushort)(value + 1);
             }
 
-            private ushort Decrement16(ushort value)
+            private static ushort Decrement16(ushort value)
             {
                 return (ushort)(value - 1);
             }

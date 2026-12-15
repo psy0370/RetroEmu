@@ -149,6 +149,9 @@ namespace RetroEmu
             /// <summary>リフレッシュレジスタ</summary>
             public byte R;
 
+            /// <summary>内部一時レジスタ WZ（MEMPTR）</summary>
+            public ushort WZ;
+
             /// <summary>マスク可能割り込み（INT）の有効状態</summary>
             public bool IFF1;
 
@@ -255,6 +258,20 @@ namespace RetroEmu
             {
                 get => GetLow(IY);
                 set => IY = SetLow(IY, value);
+            }
+
+            /// <summary>内部一時レジスタ WZ（MEMPTR） 上位8ビット</summary>
+            public byte W
+            {
+                get => GetHigh(WZ);
+                set => WZ = SetHigh(WZ, value);
+            }
+
+            /// <summary>内部一時レジスタ WZ（MEMPTR） 下位8ビット</summary>
+            public byte Z
+            {
+                get => GetLow(WZ);
+                set => WZ = SetLow(WZ, value);
             }
 
             private static byte GetHigh(ushort register) => (byte)(register >> 8);
