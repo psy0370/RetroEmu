@@ -6,6 +6,20 @@ namespace RetroEmu
         {
             private static void RegisterLoad8(OpcodeEntry[] table)
             {
+                foreach (var dstReg in Enum.GetValues<Register8>())
+                {
+                    // LD r, r'
+                    foreach (var srcReg in Enum.GetValues<Register8>())
+                    {
+                        Register(
+                            table,
+                            new OpcodeEntry((byte)(0x40 | (byte)dstReg << 3 | (byte)srcReg), 4, [], c =>
+                                c._state.SetRegister(dstReg, c._state.GetRegister(srcReg))
+                            )
+                        );
+                    }
+                }
+
                 foreach (var register in Enum.GetValues<Register8>())
                 {
                     // LD r, n

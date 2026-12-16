@@ -93,6 +93,28 @@ namespace RetroEmu
                     )
                 );
             }
+
+            private static void RegisterAlu(OpcodeEntry[] table, int op, Action<Z80Cpu, byte> apply)
+            {
+                var row = op << 3;
+
+                foreach (var register in Enum.GetValues<Register8>())
+                {
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(0x80 | row | (byte)register), 4, [], c =>
+                            apply(c, c._state.GetRegister(register))
+                        )
+                    );
+                }
+
+                Register(
+                    table,
+                    new OpcodeEntry((byte)(0x86 | row), 4, [Read(static c => c._state.HL, c => apply(c, c._data))])
+                );
+
+                Register(table, new OpcodeEntry((byte)(0xc6 | row), 4, [ReadImmediate(c => apply(c, c._data))]));
+            }
         }
     }
 }
