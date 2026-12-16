@@ -426,6 +426,26 @@ namespace RetroEmu
                         (c._state.HL, c._state.AltHL) = (c._state.AltHL, c._state.HL);
                     }));
 
+                // EX (SP), HL
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0xe3,
+                        4,
+                        [
+                            Read(static c => c._state.SP, static c => c._state.Z = c._data),
+                            Read(static c => (ushort)(c._state.SP + 1), static c => c._state.W = c._data, 4),
+                            Write(static c => (ushort)(c._state.SP + 1), static c => c._state.H),
+                            Write(
+                                static c => c._state.SP,
+                                static c => c._state.L,
+                                static c => c._state.HL = c._state.WZ,
+                                5
+                            ),
+                        ]
+                    )
+                );
+
                 // ADD A, r
                 // ADD A, n
                 // ADD A, (HL)
