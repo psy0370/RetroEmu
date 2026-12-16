@@ -113,6 +113,12 @@ namespace RetroEmu
                     case MachineCycleKind.MemoryWrite:
                         _memory.WriteByte(_address, _data);
                         break;
+                    case MachineCycleKind.IORead:
+                        _data = _io.ReadIo(_address);
+                        break;
+                    case MachineCycleKind.IOWrite:
+                        _io.WriteIo(_address, _data);
+                        break;
                     case MachineCycleKind.Internal:
                         break;
                     default:

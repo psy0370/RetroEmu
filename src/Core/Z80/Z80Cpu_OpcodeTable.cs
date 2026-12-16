@@ -29,6 +29,16 @@ namespace RetroEmu
                 int t = 3
             ) => new(MachineCycleKind.MemoryWrite, t, Address: address, Value: value, Complete: done);
 
+            private static MicroCycle In(Func<Z80Cpu, ushort> port, Action<Z80Cpu>? done = null, int t = 4) =>
+                new(MachineCycleKind.IORead, t, Address: port, Complete: done);
+
+            private static MicroCycle Out(
+                Func<Z80Cpu, ushort> port,
+                Func<Z80Cpu, byte>? value = null,
+                Action<Z80Cpu>? done = null,
+                int t = 4
+            ) => new(MachineCycleKind.IOWrite, t, Address: port, Value: value, Complete: done);
+
             private static MicroCycle Internal(int t, Action<Z80Cpu>? done = null) =>
                 new(MachineCycleKind.Internal, t, Complete: done);
 
@@ -67,6 +77,9 @@ namespace RetroEmu
 
                 // Call and Return Group
                 RegisterCallReturn(table);
+
+                // Input and Output Group
+                RegisterInputOutput(table);
 
                 // 未定義部分に未実装例外
                 for (var i = 0; i < table.Length; i++)

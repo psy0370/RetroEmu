@@ -8,8 +8,7 @@ namespace RetroEmu
         {
             private readonly byte[] _memory = new byte[ushort.MaxValue + 1];
 
-            public byte DefaultIoReadValue { get; set; } = 0xFF;
-            public List<(ushort Port, byte Value)> IoWrites { get; } = [];
+            private readonly byte[] _io = [.. Enumerable.Repeat<byte>(0xff, ushort.MaxValue + 1)];
 
             public void LoadAt(ushort address, params byte[] bytes)
             {
@@ -24,9 +23,9 @@ namespace RetroEmu
 
             public void WriteByte(ushort address, byte value) => _memory[address] = value;
 
-            public byte ReadIo(ushort port) => DefaultIoReadValue;
+            public byte ReadIo(ushort port) => _io[port];
 
-            public void WriteIo(ushort port, byte value) => IoWrites.Add((port, value));
+            public void WriteIo(ushort port, byte value) => _io[port] = value;
         }
     }
 }
