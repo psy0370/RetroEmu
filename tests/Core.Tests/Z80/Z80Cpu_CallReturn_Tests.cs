@@ -437,10 +437,7 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(RestartCases))]
-            public void Restart_CompletesInElevenTStates_AndAdvancesPcAndR(
-                byte opCode,
-                ushort address
-            )
+            public void Restart_CompletesInElevenTStates_AndAdvancesPcAndR(byte opCode, ushort address)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x12fe, opCode);

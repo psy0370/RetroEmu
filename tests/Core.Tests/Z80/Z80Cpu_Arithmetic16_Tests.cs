@@ -6,16 +6,7 @@ namespace RetroEmu
     {
         public class Z80Cpu_Arithmetic16_Tests
         {
-            public static TheoryData<
-                byte,
-                Register16,
-                ushort,
-                ushort,
-                byte,
-                ushort,
-                byte,
-                byte
-            > AddHlReg16Cases =>
+            public static TheoryData<byte, Register16, ushort, ushort, byte, ushort, byte, byte> AddHlReg16Cases =>
                 new()
                 {
                     { 0x09, Register16.BC, 0x0fff, 0x0001, 0x00, 0x1000, 0x00, 0x10 }, // ADD HL, BC

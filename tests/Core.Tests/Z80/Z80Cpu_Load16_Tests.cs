@@ -17,10 +17,7 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(LoadRegImm16Cases))]
-            public void LoadRegImm16_CompletesInTenTStates_AndAdvancesPcAndR(
-                byte opCode,
-                Register16 dstReg
-            )
+            public void LoadRegImm16_CompletesInTenTStates_AndAdvancesPcAndR(byte opCode, Register16 dstReg)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode, 0x10, 0xfe);

@@ -19,25 +19,15 @@ namespace RetroEmu
                 Action<Z80Cpu>? Complete = null
             );
 
-            private static MicroCycle Read(
-                Func<Z80Cpu, ushort> address,
-                Action<Z80Cpu>? done = null,
-                int t = 3
-            ) => new(MachineCycleKind.MemoryRead, t, Address: address, Complete: done);
+            private static MicroCycle Read(Func<Z80Cpu, ushort> address, Action<Z80Cpu>? done = null, int t = 3) =>
+                new(MachineCycleKind.MemoryRead, t, Address: address, Complete: done);
 
             private static MicroCycle Write(
                 Func<Z80Cpu, ushort> address,
                 Func<Z80Cpu, byte>? value = null,
                 Action<Z80Cpu>? done = null,
                 int t = 3
-            ) =>
-                new(
-                    MachineCycleKind.MemoryWrite,
-                    t,
-                    Address: address,
-                    Value: value,
-                    Complete: done
-                );
+            ) => new(MachineCycleKind.MemoryWrite, t, Address: address, Value: value, Complete: done);
 
             private static MicroCycle Internal(int t, Action<Z80Cpu>? done = null) =>
                 new(MachineCycleKind.Internal, t, Complete: done);
@@ -58,11 +48,8 @@ namespace RetroEmu
                     {
                         Register(
                             table,
-                            new OpcodeEntry(
-                                (byte)(0x40 | (byte)dstReg << 3 | (byte)srcReg),
-                                4,
-                                [],
-                                c => c._state.SetRegister(dstReg, c._state.GetRegister(srcReg))
+                            new OpcodeEntry((byte)(0x40 | (byte)dstReg << 3 | (byte)srcReg), 4, [], c =>
+                                c._state.SetRegister(dstReg, c._state.GetRegister(srcReg))
                             )
                         );
                     }
@@ -86,12 +73,7 @@ namespace RetroEmu
                         new OpcodeEntry(
                             (byte)(0x46 | (byte)register << 3),
                             4,
-                            [
-                                Read(
-                                    static c => c._state.HL,
-                                    c => c._state.SetRegister(register, c._data)
-                                ),
-                            ]
+                            [Read(static c => c._state.HL, c => c._state.SetRegister(register, c._data))]
                         )
                     );
 
@@ -109,10 +91,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0x04 | (byte)register << 3), 4, [], c =>
-                            c._state.SetRegister(
-                                register,
-                                c.ApplyInc8(c._state.GetRegister(register))
-                            )
+                            c._state.SetRegister(register, c.ApplyInc8(c._state.GetRegister(register)))
                         )
                     );
 
@@ -120,10 +99,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0x05 | (byte)register << 3), 4, [], c =>
-                            c._state.SetRegister(
-                                register,
-                                c.ApplyDec8(c._state.GetRegister(register))
-                            )
+                            c._state.SetRegister(register, c.ApplyDec8(c._state.GetRegister(register)))
                         )
                     );
                 }
@@ -149,10 +125,7 @@ namespace RetroEmu
                         new OpcodeEntry(
                             (byte)(0x09 | (byte)register << 4),
                             4,
-                            [
-                                Internal(4, c => c.ApplyAddHlLow(register)),
-                                Internal(3, c => c.ApplyAddHlHigh(register)),
-                            ]
+                            [Internal(4, c => c.ApplyAddHlLow(register)), Internal(3, c => c.ApplyAddHlHigh(register))]
                         )
                     );
 
@@ -160,10 +133,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0x03 | (byte)register << 4), 6, [], c =>
-                            c._state.SetRegister(
-                                register,
-                                Increment16(c._state.GetRegister(register))
-                            )
+                            c._state.SetRegister(register, Increment16(c._state.GetRegister(register)))
                         )
                     );
 
@@ -171,10 +141,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry((byte)(0x0b | (byte)register << 4), 6, [], c =>
-                            c._state.SetRegister(
-                                register,
-                                Decrement16(c._state.GetRegister(register))
-                            )
+                            c._state.SetRegister(register, Decrement16(c._state.GetRegister(register)))
                         )
                     );
                 }
@@ -187,12 +154,7 @@ namespace RetroEmu
                         new OpcodeEntry(
                             (byte)(0xc5 | (byte)register << 4),
                             5,
-                            [
-                                .. Push(
-                                    c => c._state.GetRegisterHigh(register),
-                                    c => c._state.GetRegisterLow(register)
-                                ),
-                            ]
+                            [.. Push(c => c._state.GetRegisterHigh(register), c => c._state.GetRegisterLow(register))]
                         )
                     );
 
@@ -313,23 +275,15 @@ namespace RetroEmu
                 }
 
                 // LD (HL), n
-                Register(
-                    table,
-                    new OpcodeEntry(0x36, 4, [ReadImmediate(), Write(static c => c._state.HL)])
-                );
+                Register(table, new OpcodeEntry(0x36, 4, [ReadImmediate(), Write(static c => c._state.HL)]));
 
                 // LD SP, HL
-                Register(
-                    table,
-                    new OpcodeEntry(0xf9, 6, [], static c => c._state.SP = c._state.HL)
-                );
+                Register(table, new OpcodeEntry(0xf9, 6, [], static c => c._state.SP = c._state.HL));
 
                 // EX DE, HL
                 Register(
                     table,
-                    new OpcodeEntry(0xeb, 4, [], static c =>
-                        (c._state.DE, c._state.HL) = (c._state.HL, c._state.DE)
-                    )
+                    new OpcodeEntry(0xeb, 4, [], static c => (c._state.DE, c._state.HL) = (c._state.HL, c._state.DE))
                 );
 
                 // EX AF, AF'
@@ -446,28 +400,18 @@ namespace RetroEmu
                     new OpcodeEntry(
                         0xc3,
                         4,
-                        [
-                            ReadImmediate(static c => c._state.Z = c._data),
-                            ReadImmediate(static c => c.ApplyJump()),
-                        ]
+                        [ReadImmediate(static c => c._state.Z = c._data), ReadImmediate(static c => c.ApplyJump())]
                     )
                 );
 
                 // JR e
                 Register(
                     table,
-                    new OpcodeEntry(
-                        0x18,
-                        4,
-                        [ReadImmediate(), Internal(5, static c => c.ApplyJumpRelative())]
-                    )
+                    new OpcodeEntry(0x18, 4, [ReadImmediate(), Internal(5, static c => c.ApplyJumpRelative())])
                 );
 
                 // JP (HL)
-                Register(
-                    table,
-                    new OpcodeEntry(0xe9, 4, [], static c => c._state.PC = c._state.HL)
-                );
+                Register(table, new OpcodeEntry(0xe9, 4, [], static c => c._state.PC = c._state.HL));
 
                 // DJNZ e
                 Register(
@@ -559,28 +503,17 @@ namespace RetroEmu
 
                 Register(
                     table,
-                    new OpcodeEntry(
-                        (byte)(0x86 | row),
-                        4,
-                        [Read(static c => c._state.HL, c => apply(c, c._data))]
-                    )
+                    new OpcodeEntry((byte)(0x86 | row), 4, [Read(static c => c._state.HL, c => apply(c, c._data))])
                 );
 
-                Register(
-                    table,
-                    new OpcodeEntry((byte)(0xc6 | row), 4, [ReadImmediate(c => apply(c, c._data))])
-                );
+                Register(table, new OpcodeEntry((byte)(0xc6 | row), 4, [ReadImmediate(c => apply(c, c._data))]));
             }
 
             private static MicroCycle[] Push(
                 Func<Z80Cpu, byte> getHigh,
                 Func<Z80Cpu, byte> getLow,
                 Action<Z80Cpu>? done = null
-            ) =>
-                [
-                    Write(static c => --c._state.SP, getHigh),
-                    Write(static c => --c._state.SP, getLow, done),
-                ];
+            ) => [Write(static c => --c._state.SP, getHigh), Write(static c => --c._state.SP, getLow, done)];
 
             private static MicroCycle[] Pop(Action<Z80Cpu> setLow, Action<Z80Cpu> setHigh) =>
                 [

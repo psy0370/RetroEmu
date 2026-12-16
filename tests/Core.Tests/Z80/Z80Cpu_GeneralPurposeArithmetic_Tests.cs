@@ -123,10 +123,7 @@ namespace RetroEmu
                 do
                 {
                     cpu.Tick();
-                } while (
-                    cpu.State.MachineCycle != MachineCycleKind.OpCodeFetch
-                    || cpu.State.PC < preProcess.Length
-                );
+                } while (cpu.State.MachineCycle != MachineCycleKind.OpCodeFetch || cpu.State.PC < preProcess.Length);
 
                 // 1 Tステート目：完了しない
                 cpu.Tick();

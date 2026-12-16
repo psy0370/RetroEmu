@@ -118,9 +118,7 @@ namespace RetroEmu
                 var correction =
                     ((_state.Carry || _state.A > 0x99) ? 0x60 : 0)
                     | ((_state.HalfCarry || (_state.A & 0x0f) > 0x09) ? 0x06 : 0);
-                var result = (byte)(
-                    _state.Negative ? _state.A - correction : _state.A + correction
-                );
+                var result = (byte)(_state.Negative ? _state.A - correction : _state.A + correction);
                 _state.HalfCarry = ((_state.A ^ result) & 0x10) != 0;
                 _state.Carry = _state.Carry || _state.A > 0x99;
                 _state.A = result;

@@ -62,11 +62,7 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(Arithmetic8RegCases))]
-            public void Arithmetic8Reg_CompletesInFourTStates_AndAdvancesPcAndR(
-                byte opCode,
-                byte a,
-                byte expected
-            )
+            public void Arithmetic8Reg_CompletesInFourTStates_AndAdvancesPcAndR(byte opCode, byte a, byte expected)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode);
@@ -155,10 +151,7 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(CpRegCases))]
-            public void CpReg_CompletesInFourTStates_AndAdvancesPcAndR(
-                byte opCode,
-                Register8 srcReg
-            )
+            public void CpReg_CompletesInFourTStates_AndAdvancesPcAndR(byte opCode, Register8 srcReg)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode); // CP r
@@ -473,13 +466,8 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(AddRegFlagsCases))]
-            public void AddReg_SetsFlags(
-                byte a,
-                byte value,
-                byte result,
-                byte flags,
-                byte expected
-            ) => AluReg_SetsFlags(0x80, a, value, result, flags, expected);
+            public void AddReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
+                AluReg_SetsFlags(0x80, a, value, result, flags, expected);
 
             public static TheoryData<byte, byte, byte, byte, byte> AdcRegFlagsCases =>
                 new()
@@ -502,13 +490,8 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(AdcRegFlagsCases))]
-            public void AdcReg_SetsFlags(
-                byte a,
-                byte value,
-                byte result,
-                byte flags,
-                byte expected
-            ) => AluReg_SetsFlags(0x88, a, value, result, flags, expected);
+            public void AdcReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
+                AluReg_SetsFlags(0x88, a, value, result, flags, expected);
 
             public static TheoryData<byte, byte, byte, byte, byte> SubRegFlagsCases =>
                 new()
@@ -527,13 +510,8 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(SubRegFlagsCases))]
-            public void SubReg_SetsFlags(
-                byte a,
-                byte value,
-                byte result,
-                byte flags,
-                byte expected
-            ) => AluReg_SetsFlags(0x90, a, value, result, flags, expected);
+            public void SubReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
+                AluReg_SetsFlags(0x90, a, value, result, flags, expected);
 
             public static TheoryData<byte, byte, byte, byte, byte> SbcRegFlagsCases =>
                 new()
@@ -557,13 +535,8 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(SbcRegFlagsCases))]
-            public void SbcReg_SetsFlags(
-                byte a,
-                byte value,
-                byte result,
-                byte flags,
-                byte expected
-            ) => AluReg_SetsFlags(0x98, a, value, result, flags, expected);
+            public void SbcReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
+                AluReg_SetsFlags(0x98, a, value, result, flags, expected);
 
             public static TheoryData<byte, byte, byte, byte, byte> AndRegFlagsCases =>
                 new()
@@ -578,13 +551,8 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(AndRegFlagsCases))]
-            public void AndReg_SetsFlags(
-                byte a,
-                byte value,
-                byte result,
-                byte flags,
-                byte expected
-            ) => AluReg_SetsFlags(0xa0, a, value, result, flags, expected);
+            public void AndReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
+                AluReg_SetsFlags(0xa0, a, value, result, flags, expected);
 
             public static TheoryData<byte, byte, byte, byte, byte> OrRegFlagsCases =>
                 new()
@@ -599,13 +567,8 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(OrRegFlagsCases))]
-            public void OrReg_SetsFlags(
-                byte a,
-                byte value,
-                byte result,
-                byte flags,
-                byte expected
-            ) => AluReg_SetsFlags(0xb0, a, value, result, flags, expected);
+            public void OrReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
+                AluReg_SetsFlags(0xb0, a, value, result, flags, expected);
 
             public static TheoryData<byte, byte, byte, byte, byte> XorRegFlagsCases =>
                 new()
@@ -620,13 +583,8 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(XorRegFlagsCases))]
-            public void XorReg_SetsFlags(
-                byte a,
-                byte value,
-                byte result,
-                byte flags,
-                byte expected
-            ) => AluReg_SetsFlags(0xa8, a, value, result, flags, expected);
+            public void XorReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
+                AluReg_SetsFlags(0xa8, a, value, result, flags, expected);
 
             public static TheoryData<byte, byte, byte, byte, byte> CpRegFlagsCases =>
                 new()
@@ -643,13 +601,8 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(CpRegFlagsCases))]
-            public void CpReg_SetsFlags(
-                byte a,
-                byte value,
-                byte result,
-                byte flags,
-                byte expected
-            ) => AluReg_SetsFlags(0xb8, a, value, result, flags, expected);
+            public void CpReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
+                AluReg_SetsFlags(0xb8, a, value, result, flags, expected);
 
             private static void AluReg_SetsFlags(
                 byte opCode,
@@ -824,12 +777,7 @@ namespace RetroEmu
             public void DecReg_SetsFlags(byte value, byte flags, byte expected) =>
                 IncDecReg_SetsFlags(0x05, value, flags, expected);
 
-            private static void IncDecReg_SetsFlags(
-                byte opCode,
-                byte value,
-                byte flags,
-                byte expected
-            )
+            private static void IncDecReg_SetsFlags(byte opCode, byte value, byte flags, byte expected)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode);
@@ -1020,12 +968,7 @@ namespace RetroEmu
             public void DecIndirectHl_SetsFlags(byte value, byte flags, byte expected) =>
                 IncDecIndirectHl_SetsFlags(0x35, value, flags, expected);
 
-            private static void IncDecIndirectHl_SetsFlags(
-                byte opCode,
-                byte value,
-                byte flags,
-                byte expected
-            )
+            private static void IncDecIndirectHl_SetsFlags(byte opCode, byte value, byte flags, byte expected)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode);

@@ -151,10 +151,7 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(LoadRegImm8Cases))]
-            public void LoadRegImm8_CompletesInSevenTStates_AndAdvancesPcAndR(
-                byte opCode,
-                Register8 dstReg
-            )
+            public void LoadRegImm8_CompletesInSevenTStates_AndAdvancesPcAndR(byte opCode, Register8 dstReg)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode, 0xff);
@@ -258,10 +255,7 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(LoadRegIndirectHlCases))]
-            public void LoadRegIndirectHl_CompletesInSevenTStates_AndAdvancesPcAndR(
-                byte opCode,
-                Register8 dstReg
-            )
+            public void LoadRegIndirectHl_CompletesInSevenTStates_AndAdvancesPcAndR(byte opCode, Register8 dstReg)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode);
@@ -366,10 +360,7 @@ namespace RetroEmu
 
             [Theory]
             [MemberData(nameof(LoadIndirectHlRegCases))]
-            public void LoadIndirectHlReg_CompletesInSevenTStates_AndAdvancesPcAndR(
-                byte opCode,
-                Register8 srcReg
-            )
+            public void LoadIndirectHlReg_CompletesInSevenTStates_AndAdvancesPcAndR(byte opCode, Register8 srcReg)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode); // LD (HL), r

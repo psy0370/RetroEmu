@@ -292,11 +292,9 @@ namespace RetroEmu
 
             private static byte GetLow(ushort register) => (byte)register;
 
-            private static ushort SetHigh(ushort register, byte value) =>
-                (ushort)((register & 0x00FF) | (value << 8));
+            private static ushort SetHigh(ushort register, byte value) => (ushort)((register & 0x00FF) | (value << 8));
 
-            private static ushort SetLow(ushort register, byte value) =>
-                (ushort)((register & 0xFF00) | value);
+            private static ushort SetLow(ushort register, byte value) => (ushort)((register & 0xFF00) | value);
 
             public byte GetRegister(Register8 register) =>
                 register switch

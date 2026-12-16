@@ -380,15 +380,11 @@ namespace RetroEmu
                 }
             }
 
-            public static TheoryData<ushort, byte> JumpHlCases =>
-                new() { { 0x1234, 0x00 }, { 0xffff, 0xff } };
+            public static TheoryData<ushort, byte> JumpHlCases => new() { { 0x1234, 0x00 }, { 0xffff, 0xff } };
 
             [Theory]
             [MemberData(nameof(JumpHlCases))]
-            public void JumpHl_CompletesInFourTStates_AndLoadsPcFromHl_WithoutAffectingFlagsOrWz(
-                ushort hl,
-                byte flags
-            )
+            public void JumpHl_CompletesInFourTStates_AndLoadsPcFromHl_WithoutAffectingFlagsOrWz(ushort hl, byte flags)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, 0xe9); // JP (HL)

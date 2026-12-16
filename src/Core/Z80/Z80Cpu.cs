@@ -62,10 +62,7 @@ namespace RetroEmu
 
                 _state.ElapsedTStates++;
 
-                if (
-                    _state.MachineCycle == MachineCycleKind.OpCodeFetch
-                    && _state.ElapsedTStates == 2
-                )
+                if (_state.MachineCycle == MachineCycleKind.OpCodeFetch && _state.ElapsedTStates == 2)
                 {
                     IncrementRefreshRegister();
                 }
