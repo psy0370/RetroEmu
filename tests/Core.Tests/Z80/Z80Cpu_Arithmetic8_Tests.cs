@@ -79,14 +79,7 @@ namespace RetroEmu
                 cpu.Reset();
 
                 // 1 Tステート目：完了しない
-                cpu.Tick();
-
-                Assert.Equal(0x0000, cpu.State.PC);
-                Assert.Equal(0x00, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(1, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(3, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
                 Assert.Equal(0x11, cpu.State.B);
                 Assert.Equal(0x22, cpu.State.C);
                 Assert.Equal(0x33, cpu.State.D);
@@ -98,14 +91,7 @@ namespace RetroEmu
                 // 2〜3 Tステート目：Rが進む
                 for (var t = 2; t <= 3; t++)
                 {
-                    cpu.Tick();
-
-                    Assert.Equal(0x0000, cpu.State.PC);
-                    Assert.Equal(0x01, cpu.State.R);
-                    Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                    Assert.Equal(t, cpu.State.ElapsedTStates);
-                    Assert.Equal(4, cpu.State.RequiredTStates);
-                    Assert.Equal(4 - t, cpu.State.RemainingTStates);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
                     Assert.Equal(0x11, cpu.State.B);
                     Assert.Equal(0x22, cpu.State.C);
                     Assert.Equal(0x33, cpu.State.D);
@@ -116,14 +102,7 @@ namespace RetroEmu
                 }
 
                 // 4 Tステート目：レジスタからALU演算が完了し、PCが進んで次のOpCodeFetchへ遷移
-                cpu.Tick();
-
-                Assert.Equal(0x0001, cpu.State.PC);
-                Assert.Equal(0x01, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(0, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(4, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
                 Assert.Equal(0x11, cpu.State.B);
                 Assert.Equal(0x22, cpu.State.C);
                 Assert.Equal(0x33, cpu.State.D);
@@ -167,14 +146,7 @@ namespace RetroEmu
                 cpu.Reset();
 
                 // 1 Tステート目：完了しない
-                cpu.Tick();
-
-                Assert.Equal(0x0000, cpu.State.PC);
-                Assert.Equal(0x00, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(1, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(3, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
                 Assert.Equal(srcReg == Register8.B ? 0x77 : 0x11, cpu.State.B);
                 Assert.Equal(srcReg == Register8.C ? 0x77 : 0x22, cpu.State.C);
                 Assert.Equal(srcReg == Register8.D ? 0x77 : 0x33, cpu.State.D);
@@ -186,14 +158,7 @@ namespace RetroEmu
                 // 2〜3 Tステート目：Rが進む
                 for (var t = 2; t <= 3; t++)
                 {
-                    cpu.Tick();
-
-                    Assert.Equal(0x0000, cpu.State.PC);
-                    Assert.Equal(0x01, cpu.State.R);
-                    Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                    Assert.Equal(t, cpu.State.ElapsedTStates);
-                    Assert.Equal(4, cpu.State.RequiredTStates);
-                    Assert.Equal(4 - t, cpu.State.RemainingTStates);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
                     Assert.Equal(srcReg == Register8.B ? 0x77 : 0x11, cpu.State.B);
                     Assert.Equal(srcReg == Register8.C ? 0x77 : 0x22, cpu.State.C);
                     Assert.Equal(srcReg == Register8.D ? 0x77 : 0x33, cpu.State.D);
@@ -204,14 +169,7 @@ namespace RetroEmu
                 }
 
                 // 4 Tステート目：レジスタの比較が完了し、PCが進んで次のOpCodeFetchへ遷移
-                cpu.Tick();
-
-                Assert.Equal(0x0001, cpu.State.PC);
-                Assert.Equal(0x01, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(0, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(4, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
                 Assert.Equal(srcReg == Register8.B ? 0x77 : 0x11, cpu.State.B);
                 Assert.Equal(srcReg == Register8.C ? 0x77 : 0x22, cpu.State.C);
                 Assert.Equal(srcReg == Register8.D ? 0x77 : 0x33, cpu.State.D);
@@ -260,14 +218,7 @@ namespace RetroEmu
                 cpu.Reset();
 
                 // 1 Tステート目：完了しない
-                cpu.Tick();
-
-                Assert.Equal(0x0000, cpu.State.PC);
-                Assert.Equal(0x00, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(1, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(3, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
                 Assert.Equal(0x11, cpu.State.B);
                 Assert.Equal(0x22, cpu.State.C);
                 Assert.Equal(0x33, cpu.State.D);
@@ -279,14 +230,7 @@ namespace RetroEmu
                 // 2〜3 Tステート目：Rが進む
                 for (var t = 2; t <= 3; t++)
                 {
-                    cpu.Tick();
-
-                    Assert.Equal(0x0000, cpu.State.PC);
-                    Assert.Equal(0x01, cpu.State.R);
-                    Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                    Assert.Equal(t, cpu.State.ElapsedTStates);
-                    Assert.Equal(4, cpu.State.RequiredTStates);
-                    Assert.Equal(4 - t, cpu.State.RemainingTStates);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
                     Assert.Equal(0x11, cpu.State.B);
                     Assert.Equal(0x22, cpu.State.C);
                     Assert.Equal(0x33, cpu.State.D);
@@ -299,14 +243,7 @@ namespace RetroEmu
                 // 4～6 Tステート目：PCが進んでMemoryReadへ遷移
                 for (var t = 4; t <= 6; t++)
                 {
-                    cpu.Tick();
-
-                    Assert.Equal(0x0001, cpu.State.PC);
-                    Assert.Equal(0x01, cpu.State.R);
-                    Assert.Equal(MachineCycleKind.MemoryRead, cpu.State.MachineCycle);
-                    Assert.Equal(t - 4, cpu.State.ElapsedTStates);
-                    Assert.Equal(3, cpu.State.RequiredTStates);
-                    Assert.Equal(3 - (t - 4), cpu.State.RemainingTStates);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 4, 3, pc: 0x0001, r: 0x01);
                     Assert.Equal(0x11, cpu.State.B);
                     Assert.Equal(0x22, cpu.State.C);
                     Assert.Equal(0x33, cpu.State.D);
@@ -317,14 +254,7 @@ namespace RetroEmu
                 }
 
                 // 7 Tステート目：即値からALU演算が完了し、PCが進んで次のOpCodeFetchへ遷移
-                cpu.Tick();
-
-                Assert.Equal(0x0002, cpu.State.PC);
-                Assert.Equal(0x01, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(0, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(4, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x01);
                 Assert.Equal(0x11, cpu.State.B);
                 Assert.Equal(0x22, cpu.State.C);
                 Assert.Equal(0x33, cpu.State.D);
@@ -374,14 +304,7 @@ namespace RetroEmu
                 cpu.Reset();
 
                 // 1 Tステート目：完了しない
-                cpu.Tick();
-
-                Assert.Equal(0x0000, cpu.State.PC);
-                Assert.Equal(0x00, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(1, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(3, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
                 Assert.Equal(0x11, cpu.State.B);
                 Assert.Equal(0x22, cpu.State.C);
                 Assert.Equal(0x33, cpu.State.D);
@@ -393,14 +316,7 @@ namespace RetroEmu
                 // 2〜3 Tステート目：Rが進む
                 for (var t = 2; t <= 3; t++)
                 {
-                    cpu.Tick();
-
-                    Assert.Equal(0x0000, cpu.State.PC);
-                    Assert.Equal(0x01, cpu.State.R);
-                    Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                    Assert.Equal(t, cpu.State.ElapsedTStates);
-                    Assert.Equal(4, cpu.State.RequiredTStates);
-                    Assert.Equal(4 - t, cpu.State.RemainingTStates);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
                     Assert.Equal(0x11, cpu.State.B);
                     Assert.Equal(0x22, cpu.State.C);
                     Assert.Equal(0x33, cpu.State.D);
@@ -413,14 +329,7 @@ namespace RetroEmu
                 // 4～6 Tステート目：PCが進んでMemoryReadへ遷移
                 for (var t = 4; t <= 6; t++)
                 {
-                    cpu.Tick();
-
-                    Assert.Equal(0x0001, cpu.State.PC);
-                    Assert.Equal(0x01, cpu.State.R);
-                    Assert.Equal(MachineCycleKind.MemoryRead, cpu.State.MachineCycle);
-                    Assert.Equal(t - 4, cpu.State.ElapsedTStates);
-                    Assert.Equal(3, cpu.State.RequiredTStates);
-                    Assert.Equal(3 - (t - 4), cpu.State.RemainingTStates);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 4, 3, pc: 0x0001, r: 0x01);
                     Assert.Equal(0x11, cpu.State.B);
                     Assert.Equal(0x22, cpu.State.C);
                     Assert.Equal(0x33, cpu.State.D);
@@ -431,14 +340,7 @@ namespace RetroEmu
                 }
 
                 // 7 Tステート目：(HL)の値からALU演算が完了し、次のOpCodeFetchへ遷移
-                cpu.Tick();
-
-                Assert.Equal(0x0001, cpu.State.PC);
-                Assert.Equal(0x01, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(0, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(4, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
                 Assert.Equal(0x11, cpu.State.B);
                 Assert.Equal(0x22, cpu.State.C);
                 Assert.Equal(0x33, cpu.State.D);
@@ -622,11 +524,7 @@ namespace RetroEmu
                 cpu.State.F = flags;
                 cpu.Reset();
 
-                for (var i = 0; i < 4; i++)
-                {
-                    cpu.Tick();
-                }
-
+                TestHelper.SkipTick(cpu, 4);
                 Assert.Equal(result, cpu.State.A);
                 Assert.Equal(expected, cpu.State.F);
             }
@@ -672,14 +570,7 @@ namespace RetroEmu
                 cpu.Reset();
 
                 // 1 Tステート目：完了しない
-                cpu.Tick();
-
-                Assert.Equal(0x0000, cpu.State.PC);
-                Assert.Equal(0x00, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(1, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(3, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
                 Assert.Equal(0x11, cpu.State.B);
                 Assert.Equal(0x22, cpu.State.C);
                 Assert.Equal(0x33, cpu.State.D);
@@ -691,14 +582,7 @@ namespace RetroEmu
                 // 2〜3 Tステート目：Rが進む
                 for (var t = 2; t <= 3; t++)
                 {
-                    cpu.Tick();
-
-                    Assert.Equal(0x0000, cpu.State.PC);
-                    Assert.Equal(0x01, cpu.State.R);
-                    Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                    Assert.Equal(t, cpu.State.ElapsedTStates);
-                    Assert.Equal(4, cpu.State.RequiredTStates);
-                    Assert.Equal(4 - t, cpu.State.RemainingTStates);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
                     Assert.Equal(0x11, cpu.State.B);
                     Assert.Equal(0x22, cpu.State.C);
                     Assert.Equal(0x33, cpu.State.D);
@@ -709,14 +593,7 @@ namespace RetroEmu
                 }
 
                 // 4 Tステート目：レジスタの増減が完了し、PCが進んで次のOpCodeFetchへ遷移
-                cpu.Tick();
-
-                Assert.Equal(0x0001, cpu.State.PC);
-                Assert.Equal(0x01, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(0, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(4, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
                 Assert.Equal(register == Register8.B ? expected : 0x11, cpu.State.B);
                 Assert.Equal(register == Register8.C ? expected : 0x22, cpu.State.C);
                 Assert.Equal(register == Register8.D ? expected : 0x33, cpu.State.D);
@@ -787,11 +664,7 @@ namespace RetroEmu
                 cpu.State.F = flags;
                 cpu.Reset();
 
-                for (var i = 0; i < 4; i++)
-                {
-                    cpu.Tick();
-                }
-
+                TestHelper.SkipTick(cpu, 4);
                 Assert.Equal(expected, cpu.State.F);
             }
 
@@ -827,28 +700,14 @@ namespace RetroEmu
                 cpu.Reset();
 
                 // 1 Tステート目：完了しない
-                cpu.Tick();
-
-                Assert.Equal(0x0000, cpu.State.PC);
-                Assert.Equal(0x00, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(1, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(3, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
                 Assert.Equal(0xff, cpu.State.F);
                 Assert.Equal(value, bus.ReadByte(0x1234));
 
                 // 2〜3 Tステート目：Rが進む
                 for (var t = 2; t <= 3; t++)
                 {
-                    cpu.Tick();
-
-                    Assert.Equal(0x0000, cpu.State.PC);
-                    Assert.Equal(0x01, cpu.State.R);
-                    Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                    Assert.Equal(t, cpu.State.ElapsedTStates);
-                    Assert.Equal(4, cpu.State.RequiredTStates);
-                    Assert.Equal(4 - t, cpu.State.RemainingTStates);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
                     Assert.Equal(0xff, cpu.State.F);
                     Assert.Equal(value, bus.ReadByte(0x1234));
                 }
@@ -856,54 +715,26 @@ namespace RetroEmu
                 // 4～6 Tステート目：PCが進んでMemoryReadへ遷移
                 for (var t = 4; t <= 6; t++)
                 {
-                    cpu.Tick();
-
-                    Assert.Equal(0x0001, cpu.State.PC);
-                    Assert.Equal(0x01, cpu.State.R);
-                    Assert.Equal(MachineCycleKind.MemoryRead, cpu.State.MachineCycle);
-                    Assert.Equal(t - 4, cpu.State.ElapsedTStates);
-                    Assert.Equal(3, cpu.State.RequiredTStates);
-                    Assert.Equal(3 - (t - 4), cpu.State.RemainingTStates);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 4, 3, pc: 0x0001, r: 0x01);
                     Assert.Equal(0xff, cpu.State.F);
                     Assert.Equal(value, bus.ReadByte(0x1234));
                 }
 
                 // 7 Tステート目：Internalへ遷移
-                cpu.Tick();
-
-                Assert.Equal(0x0001, cpu.State.PC);
-                Assert.Equal(0x01, cpu.State.R);
-                Assert.Equal(MachineCycleKind.Internal, cpu.State.MachineCycle);
-                Assert.Equal(0, cpu.State.ElapsedTStates);
-                Assert.Equal(1, cpu.State.RequiredTStates);
-                Assert.Equal(1, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.Internal, 0, 1, pc: 0x0001, r: 0x01);
                 Assert.Equal(0xff, cpu.State.F);
                 Assert.Equal(value, bus.ReadByte(0x1234));
 
                 // 8～10 Tステート目：フラグレジスタの更新が完了し、MemoryWriteへ遷移
                 for (var t = 8; t <= 10; t++)
                 {
-                    cpu.Tick();
-
-                    Assert.Equal(0x0001, cpu.State.PC);
-                    Assert.Equal(0x01, cpu.State.R);
-                    Assert.Equal(MachineCycleKind.MemoryWrite, cpu.State.MachineCycle);
-                    Assert.Equal(t - 8, cpu.State.ElapsedTStates);
-                    Assert.Equal(3, cpu.State.RequiredTStates);
-                    Assert.Equal(3 - (t - 8), cpu.State.RemainingTStates);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 8, 3, pc: 0x0001, r: 0x01);
                     Assert.Equal(flags, cpu.State.F);
                     Assert.Equal(value, bus.ReadByte(0x1234));
                 }
 
                 // 11 Tステート目：メモリの書き込みが完了し、次のOpCodeFetchへ遷移
-                cpu.Tick();
-
-                Assert.Equal(0x0001, cpu.State.PC);
-                Assert.Equal(0x01, cpu.State.R);
-                Assert.Equal(MachineCycleKind.OpCodeFetch, cpu.State.MachineCycle);
-                Assert.Equal(0, cpu.State.ElapsedTStates);
-                Assert.Equal(4, cpu.State.RequiredTStates);
-                Assert.Equal(4, cpu.State.RemainingTStates);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
                 Assert.Equal(0x11, cpu.State.B);
                 Assert.Equal(0x22, cpu.State.C);
                 Assert.Equal(0x33, cpu.State.D);
@@ -979,11 +810,7 @@ namespace RetroEmu
                 cpu.State.F = flags;
                 cpu.Reset();
 
-                for (var i = 0; i < 11; i++)
-                {
-                    cpu.Tick();
-                }
-
+                TestHelper.SkipTick(cpu, 11);
                 Assert.Equal(expected, cpu.State.F);
             }
         }
