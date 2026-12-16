@@ -4,7 +4,7 @@ namespace RetroEmu
 {
     namespace Core.Tests
     {
-        public class Z80Cpu_Exchange_Tests
+        public class Z80Cpu_ExchangeBlockTransferSearch_Tests
         {
             [Fact]
             public void ExchangeDeHl_CompletesInFourTStates_AndAdvancesPcAndR()

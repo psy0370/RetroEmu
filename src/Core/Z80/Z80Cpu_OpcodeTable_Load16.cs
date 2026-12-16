@@ -1,0 +1,95 @@
+namespace RetroEmu
+{
+    namespace Core.Z80
+    {
+        public partial class Z80Cpu
+        {
+            private static void RegisterLoad16(OpcodeEntry[] table)
+            {
+                foreach (var register in Enum.GetValues<Register16>())
+                {
+                    // LD dd, nn
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0x01 | (byte)register << 4),
+                            4,
+                            [
+                                ReadImmediate(c => c._state.SetRegisterLow(register, c._data)),
+                                ReadImmediate(c => c._state.SetRegisterHigh(register, c._data)),
+                            ]
+                        )
+                    );
+                }
+
+                foreach (var register in Enum.GetValues<StackRegister16>())
+                {
+                    // PUSH qq
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0xc5 | (byte)register << 4),
+                            5,
+                            [.. Push(c => c._state.GetRegisterHigh(register), c => c._state.GetRegisterLow(register))]
+                        )
+                    );
+
+                    // POP qq
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0xc1 | (byte)register << 4),
+                            4,
+                            [
+                                .. Pop(
+                                    c => c._state.SetRegisterLow(register, c._data),
+                                    c => c._state.SetRegisterHigh(register, c._data)
+                                ),
+                            ]
+                        )
+                    );
+                }
+
+                // LD HL, (nn)
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x2a,
+                        4,
+                        [
+                            ReadImmediate(static c => c._state.Z = c._data),
+                            ReadImmediate(static c => c._state.W = c._data),
+                            Read(
+                                static c => c._state.WZ,
+                                static c =>
+                                {
+                                    c._state.L = c._data;
+                                    c._state.WZ++;
+                                }
+                            ),
+                            Read(static c => c._state.WZ, static c => c._state.H = c._data),
+                        ]
+                    )
+                );
+
+                // LD (nn), HL
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x22,
+                        4,
+                        [
+                            ReadImmediate(static c => c._state.Z = c._data),
+                            ReadImmediate(static c => c._state.W = c._data),
+                            Write(static c => c._state.WZ, static c => c._state.L, static c => c._state.WZ++),
+                            Write(static c => c._state.WZ, static c => c._state.H),
+                        ]
+                    )
+                );
+
+                // LD SP, HL
+                Register(table, new OpcodeEntry(0xf9, 6, [], static c => c._state.SP = c._state.HL));
+            }
+        }
+    }
+}
