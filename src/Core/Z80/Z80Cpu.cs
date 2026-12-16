@@ -127,7 +127,15 @@ namespace RetroEmu
             {
                 if (_state.ElapsedTStates == 4)
                 {
-                    var opcode = _memory.ReadByte(_state.PC++);
+                    var opcode = _memory.ReadByte(_state.PC);
+                    if (_state.Halted)
+                    {
+                        opcode = 0x00;
+                    }
+                    else
+                    {
+                        _state.PC++;
+                    }
                     _currentEntry = MainOpcodeTable[opcode];
                     if (_currentEntry.FetchTStates > 4)
                     {

@@ -21,6 +21,9 @@ namespace RetroEmu
                 // SCF
                 Register(table, new OpcodeEntry(0x37, 4, [], static c => c.ApplyScf()));
 
+                // HALT
+                Register(table, new OpcodeEntry(0x76, 4, [], static c => c._state.Halted = true));
+
                 // DI
                 Register(table, new OpcodeEntry(0xf3, 4, [], static c =>
                     {

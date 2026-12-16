@@ -159,6 +159,59 @@ namespace RetroEmu
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
             }
 
+            [Fact]
+            public void Halt_CompletesInFourTStates_AndAdvancesPcAndR()
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, 0x76, 0x3c); // HALT + INC A
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.A = 0x01;
+
+                // 1 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
+                Assert.False(cpu.State.Halted);
+
+                // 2〜3 Tステート目：Rが進む
+                for (var t = 2; t <= 3; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
+                }
+
+                // 4 Tステート目：完了し、PCが進んで次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
+                Assert.True(cpu.State.Halted);
+
+                // 10回ループを回して、PCが一定で INC A が実行されないこと
+                var r = (byte)0x01;
+                for (var i = 0; i < 10; i++)
+                {
+                    // 1 Tステート目：完了しない
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: r++);
+                    Assert.Equal(0x01, cpu.State.A);
+
+                    // 2〜3 Tステート目：Rが進む
+                    for (var t = 2; t <= 3; t++)
+                    {
+                        TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0001, r: r);
+                    }
+
+                    // 4 Tステート目：完了し、次のOpCodeFetchへ遷移
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: r);
+                    Assert.Equal(0x01, cpu.State.A);
+                }
+
+                // CPUリセットでPCと停止フラグが初期化される
+                cpu.Reset();
+                Assert.Equal(0x0000, cpu.State.PC);
+                Assert.False(cpu.State.Halted);
+
+                // 4 Tステート経過でPCが進む
+                TestHelper.SkipTick(cpu, 4);
+                Assert.Equal(0x0001, cpu.State.PC);
+            }
+
             public static TheoryData<bool, bool, byte> DiEiCases =>
                 new()
                 {
