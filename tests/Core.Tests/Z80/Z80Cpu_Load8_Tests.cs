@@ -539,7 +539,7 @@ namespace RetroEmu
                 new()
                 {
                     { 0x1234 },
-                    { 0x12FF },
+                    { 0x12ff },
                     { 0xffff },
                 };
 
@@ -622,7 +622,7 @@ namespace RetroEmu
             }
 
             public static TheoryData<ushort, ushort> LoadDirectRegCases =>
-                new() { { 0x1234, 0x7735 }, { 0x12FF, 0x7700 } };
+                new() { { 0x1234, 0x7735 }, { 0x12ff, 0x7700 } };
 
             [Theory]
             [MemberData(nameof(LoadDirectRegCases))]

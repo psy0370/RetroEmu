@@ -332,7 +332,7 @@ namespace RetroEmu
                             ReadImmediate(static c => c._state.W = c._data),
                             Read(
                                 static c => c._state.WZ,
-                                c =>
+                                static c =>
                                 {
                                     c._state.A = c._data;
                                     c._state.WZ++;
@@ -354,12 +354,49 @@ namespace RetroEmu
                             Write(
                                 static c => c._state.WZ,
                                 static c => c._state.A,
-                                c =>
+                                static c =>
                                 {
                                     c._state.Z = (byte)(c._state.WZ + 1);
                                     c._state.W = c._state.A;
                                 }
                             ),
+                        ]
+                    )
+                );
+
+                // LD HL, (nn)
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x2a,
+                        4,
+                        [
+                            ReadImmediate(static c => c._state.Z = c._data),
+                            ReadImmediate(static c => c._state.W = c._data),
+                            Read(
+                                static c => c._state.WZ,
+                                static c =>
+                                {
+                                    c._state.L = c._data;
+                                    c._state.WZ++;
+                                }
+                            ),
+                            Read(static c => c._state.WZ, static c => c._state.H = c._data),
+                        ]
+                    )
+                );
+
+                // LD (nn), HL
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x22,
+                        4,
+                        [
+                            ReadImmediate(static c => c._state.Z = c._data),
+                            ReadImmediate(static c => c._state.W = c._data),
+                            Write(static c => c._state.WZ, static c => c._state.L, static c => c._state.WZ++),
+                            Write(static c => c._state.WZ, static c => c._state.H),
                         ]
                     )
                 );

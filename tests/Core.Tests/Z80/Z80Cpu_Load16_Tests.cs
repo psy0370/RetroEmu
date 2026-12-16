@@ -74,6 +74,179 @@ namespace RetroEmu
                 Assert.Equal(dstReg == Register16.SP ? 0xfe10 : 0xdef0, cpu.State.SP);
             }
 
+            public static TheoryData<ushort> LoadReg16DirectCases =>
+                new()
+                {
+                    { 0x1234 },
+                    { 0x12ff },
+                    { 0xffff },
+                };
+
+            [Theory]
+            [MemberData(nameof(LoadReg16DirectCases))]
+            public void LoadReg16Direct_CompletesInSixteenTStates_AndAdvancesPcAndR(ushort address)
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0100, 0x2a, (byte)address, (byte)(address >> 8)); // LD HL, (nn)
+                bus.LoadAt(address, 0xdc, 0xfe);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.State.BC = 0x1122;
+                cpu.State.DE = 0x3344;
+                cpu.State.HL = 0x5566;
+                cpu.State.WZ = 0xa5a5;
+                cpu.Reset();
+                cpu.State.PC = 0x0100;
+
+                // 1 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0100, r: 0x00);
+                Assert.Equal(0x1122, cpu.State.BC);
+                Assert.Equal(0x3344, cpu.State.DE);
+                Assert.Equal(0x5566, cpu.State.HL);
+                Assert.Equal(0xa5a5, cpu.State.WZ);
+
+                // 2〜3 Tステート目：Rが進む
+                for (var t = 2; t <= 3; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0100, r: 0x01);
+                    Assert.Equal(0x1122, cpu.State.BC);
+                    Assert.Equal(0x3344, cpu.State.DE);
+                    Assert.Equal(0x5566, cpu.State.HL);
+                    Assert.Equal(0xa5a5, cpu.State.WZ);
+                }
+
+                // 4～6 Tステート目：PCが進んでMemoryReadへ遷移
+                for (var t = 4; t <= 6; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 4, 3, pc: 0x0101, r: 0x01);
+                    Assert.Equal(0x1122, cpu.State.BC);
+                    Assert.Equal(0x3344, cpu.State.DE);
+                    Assert.Equal(0x5566, cpu.State.HL);
+                    Assert.Equal(0xa5a5, cpu.State.WZ);
+                }
+
+                // 7～9 Tステート目：下位アドレスの取得が完了し、PCが進んで次のMemoryReadへ遷移
+                for (var t = 7; t <= 9; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 7, 3, pc: 0x0102, r: 0x01);
+                    Assert.Equal(0x1122, cpu.State.BC);
+                    Assert.Equal(0x3344, cpu.State.DE);
+                    Assert.Equal(0x5566, cpu.State.HL);
+                    Assert.Equal(0xa5, cpu.State.W);
+                    Assert.Equal((byte)address, cpu.State.Z);
+                }
+
+                // 10～12 Tステート目：上位アドレスの取得が完了し、PCが進んで次のMemoryReadへ遷移
+                for (var t = 10; t <= 12; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 10, 3, pc: 0x0103, r: 0x01);
+                    Assert.Equal(0x1122, cpu.State.BC);
+                    Assert.Equal(0x3344, cpu.State.DE);
+                    Assert.Equal(0x5566, cpu.State.HL);
+                    Assert.Equal(address, cpu.State.WZ);
+                }
+
+                // 13～15 Tステート目：下位レジスタの代入が完了し、次のMemoryReadへ遷移
+                for (var t = 13; t <= 15; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 13, 3, pc: 0x0103, r: 0x01);
+                    Assert.Equal(0x1122, cpu.State.BC);
+                    Assert.Equal(0x3344, cpu.State.DE);
+                    Assert.Equal(0x55, cpu.State.H);
+                    Assert.Equal(0xdc, cpu.State.L);
+                    Assert.Equal((ushort)(address + 1), cpu.State.WZ);
+                }
+
+                // 16 Tステート目：上位レジスタの代入が完了し、次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0103, r: 0x01);
+                Assert.Equal(0x1122, cpu.State.BC);
+                Assert.Equal(0x3344, cpu.State.DE);
+                Assert.Equal(0xfedc, cpu.State.HL);
+                Assert.Equal((ushort)(address + 1), cpu.State.WZ);
+            }
+
+            public static TheoryData<ushort> LoadDirectReg16Cases =>
+                new()
+                {
+                    { 0x1234 },
+                    { 0x12ff },
+                    { 0xffff },
+                };
+
+            [Theory]
+            [MemberData(nameof(LoadDirectReg16Cases))]
+            public void LoadDirectReg16_CompletesInSixteenTStates_AndAdvancesPcAndR(ushort address)
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0100, 0x22, (byte)address, (byte)(address >> 8)); // LD (nn), HL
+                bus.LoadAt(address, 0xff, 0xee);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.State.HL = 0xfedc;
+                cpu.State.WZ = 0xa5a5;
+                cpu.Reset();
+                cpu.State.PC = 0x0100;
+
+                // 1 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0100, r: 0x00);
+                Assert.Equal(0xa5a5, cpu.State.WZ);
+                Assert.Equal(0xff, bus.ReadByte(address));
+                Assert.Equal(0xee, bus.ReadByte((ushort)(address + 1)));
+
+                // 2〜3 Tステート目：Rが進む
+                for (var t = 2; t <= 3; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0100, r: 0x01);
+                    Assert.Equal(0xa5a5, cpu.State.WZ);
+                    Assert.Equal(0xff, bus.ReadByte(address));
+                    Assert.Equal(0xee, bus.ReadByte((ushort)(address + 1)));
+                }
+
+                // 4～6 Tステート目：PCが進んでMemoryReadへ遷移
+                for (var t = 4; t <= 6; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 4, 3, pc: 0x0101, r: 0x01);
+                    Assert.Equal(0xa5a5, cpu.State.WZ);
+                    Assert.Equal(0xff, bus.ReadByte(address));
+                    Assert.Equal(0xee, bus.ReadByte((ushort)(address + 1)));
+                }
+
+                // 7～9 Tステート目：下位アドレスの取得が完了し、PCが進んで次のMemoryReadへ遷移
+                for (var t = 7; t <= 9; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 7, 3, pc: 0x0102, r: 0x01);
+                    Assert.Equal(0xa5, cpu.State.W);
+                    Assert.Equal((byte)address, cpu.State.Z);
+                    Assert.Equal(0xff, bus.ReadByte(address));
+                    Assert.Equal(0xee, bus.ReadByte((ushort)(address + 1)));
+                }
+
+                // 10～12 Tステート目：上位アドレスの取得が完了し、PCが進んでMemoryWriteへ遷移
+                for (var t = 10; t <= 12; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 10, 3, pc: 0x0103, r: 0x01);
+                    Assert.Equal(address, cpu.State.WZ);
+                    Assert.Equal(0xff, bus.ReadByte(address));
+                    Assert.Equal(0xee, bus.ReadByte((ushort)(address + 1)));
+                }
+
+                // 13～15 Tステート目：下位データの書き込みが完了し、次のMemoryWriteへ遷移
+                for (var t = 13; t <= 15; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 13, 3, pc: 0x0103, r: 0x01);
+                    Assert.Equal((ushort)(address + 1), cpu.State.WZ);
+                    Assert.Equal(0xdc, bus.ReadByte(address));
+                    Assert.Equal(0xee, bus.ReadByte((ushort)(address + 1)));
+                }
+
+                // 16 Tステート目：上位データの書き込みが完了し、次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0103, r: 0x01);
+                Assert.Equal(0xfedc, cpu.State.HL);
+                Assert.Equal((ushort)(address + 1), cpu.State.WZ);
+                Assert.Equal(0xdc, bus.ReadByte(address));
+                Assert.Equal(0xfe, bus.ReadByte((ushort)(address + 1)));
+            }
+
             [Fact]
             public void LoadSpHl_CompletesInSixTStates_AndAdvancesPcAndR()
             {

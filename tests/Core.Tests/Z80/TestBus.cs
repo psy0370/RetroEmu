@@ -13,7 +13,11 @@ namespace RetroEmu
 
             public void LoadAt(ushort address, params byte[] bytes)
             {
-                bytes.CopyTo(_memory, address);
+                foreach (var data in bytes)
+                {
+                    _memory[address] = data;
+                    address = (ushort)(address + 1);
+                }
             }
 
             public byte ReadByte(ushort address) => _memory[address];
