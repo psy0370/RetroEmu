@@ -141,8 +141,8 @@ namespace RetroEmu
                                         static c => c._state.A,
                                         c =>
                                         {
-                                            c._state.W = c._state.A;
                                             c._state.Z = (byte)(c._state.GetRegister(register) + 1);
+                                            c._state.W = c._state.A;
                                         }
                                     ),
                                 ]
@@ -320,6 +320,49 @@ namespace RetroEmu
 
                 // LD (HL), n
                 Register(table, new OpcodeEntry(0x36, 4, [ReadImmediate(), Write(static c => c._state.HL)]));
+
+                // LD A, (nn)
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x3a,
+                        4,
+                        [
+                            ReadImmediate(static c => c._state.Z = c._data),
+                            ReadImmediate(static c => c._state.W = c._data),
+                            Read(
+                                static c => c._state.WZ,
+                                c =>
+                                {
+                                    c._state.A = c._data;
+                                    c._state.WZ++;
+                                }
+                            ),
+                        ]
+                    )
+                );
+
+                // LD (nn), A
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x32,
+                        4,
+                        [
+                            ReadImmediate(static c => c._state.Z = c._data),
+                            ReadImmediate(static c => c._state.W = c._data),
+                            Write(
+                                static c => c._state.WZ,
+                                static c => c._state.A,
+                                c =>
+                                {
+                                    c._state.Z = (byte)(c._state.WZ + 1);
+                                    c._state.W = c._state.A;
+                                }
+                            ),
+                        ]
+                    )
+                );
 
                 // LD SP, HL
                 Register(table, new OpcodeEntry(0xf9, 6, [], static c => c._state.SP = c._state.HL));
