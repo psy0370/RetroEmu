@@ -158,6 +158,73 @@ namespace RetroEmu
                 // 4 Tステート目：完了し、PCが進んで次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
             }
+
+            public static TheoryData<bool, bool, byte> DiEiCases =>
+                new()
+                {
+                    { false, false, 0x00 },
+                    { false, true, 0xff },
+                    { true, false, 0x00 },
+                    { true, true, 0xff },
+                };
+
+            [Theory]
+            [MemberData(nameof(DiEiCases))]
+            public void Di_CompletesInFourTStates_AndAdvancesPcAndR(bool iff1, bool iff2, byte flags)
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, 0xf3); // DI
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.F = flags;
+                cpu.State.IFF1 = iff1;
+                cpu.State.IFF2 = iff2;
+
+                // 1 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
+
+                // 2〜3 Tステート目：Rが進む
+                for (var t = 2; t <= 3; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
+                }
+
+                // 4 Tステート目：完了し、PCが進んで次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
+                Assert.False(cpu.State.IFF1);
+                Assert.False(cpu.State.IFF2);
+                Assert.Equal(flags, cpu.State.F);
+            }
+
+            [Theory]
+            [MemberData(nameof(DiEiCases))]
+            public void Ei_CompletesInFourTStates_AndAdvancesPcAndR(bool iff1, bool iff2, byte flags)
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, 0xfb); // EI
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.F = flags;
+                cpu.State.IFF1 = iff1;
+                cpu.State.IFF2 = iff2;
+
+                // 1 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
+
+                // 2〜3 Tステート目：Rが進む
+                for (var t = 2; t <= 3; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
+                }
+
+                // 4 Tステート目：完了し、PCが進んで次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
+                Assert.True(cpu.State.IFF1);
+                Assert.True(cpu.State.IFF2);
+                Assert.Equal(flags, cpu.State.F);
+            }
         }
     }
 }

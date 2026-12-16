@@ -20,6 +20,20 @@ namespace RetroEmu
 
                 // SCF
                 Register(table, new OpcodeEntry(0x37, 4, [], static c => c.ApplyScf()));
+
+                // DI
+                Register(table, new OpcodeEntry(0xf3, 4, [], static c =>
+                    {
+                        c._state.IFF1 = false;
+                        c._state.IFF2 = false;
+                    }));
+
+                // EI
+                Register(table, new OpcodeEntry(0xfb, 4, [], static c =>
+                    {
+                        c._state.IFF1 = true;
+                        c._state.IFF2 = true;
+                    }));
             }
         }
     }
