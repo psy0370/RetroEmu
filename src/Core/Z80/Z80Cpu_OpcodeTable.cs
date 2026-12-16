@@ -44,6 +44,8 @@ namespace RetroEmu
 
             private static readonly OpcodeEntry[] MainOpcodeTable = BuildMainOpcodeTable();
 
+            private static readonly OpcodeEntry[] CbPrefixOpcodeTable = BuildCbPrefixOpcodeTable();
+
             private static OpcodeEntry[] BuildMainOpcodeTable()
             {
                 var table = new OpcodeEntry[256];
@@ -81,19 +83,21 @@ namespace RetroEmu
                 // Input and Output Group
                 RegisterInputOutput(table);
 
-                // 未定義部分に未実装例外
-                for (var i = 0; i < table.Length; i++)
-                {
-                    if (table[i].MicroCycles is not null)
-                    {
-                        continue;
-                    }
+                // CB Prefix
+                Register(table, new OpcodeEntry(0xcb, 4, [], static c => c._currentTable = CbPrefixOpcodeTable));
 
-                    var unimplemented = (byte)i;
-                    table[i] = new OpcodeEntry(unimplemented, 4, [], cpu =>
-                        cpu.HandleUnimplementedOpcode(unimplemented)
-                    );
-                }
+                // 未定義部分に未実装例外
+                SetUnimplementedOpcode(table);
+
+                return table;
+            }
+
+            private static OpcodeEntry[] BuildCbPrefixOpcodeTable()
+            {
+                var table = new OpcodeEntry[256];
+
+                // 未定義部分に未実装例外
+                SetUnimplementedOpcode(table);
 
                 return table;
             }
@@ -130,6 +134,22 @@ namespace RetroEmu
                     throw new InvalidOperationException($"オペコード重複 0x{entry.Opcode:X2}");
 
                 table[entry.Opcode] = entry;
+            }
+
+            private static void SetUnimplementedOpcode(OpcodeEntry[] table)
+            {
+                for (var i = 0; i < table.Length; i++)
+                {
+                    if (table[i].MicroCycles is not null)
+                    {
+                        continue;
+                    }
+
+                    var unimplemented = (byte)i;
+                    table[i] = new OpcodeEntry(unimplemented, 4, [], cpu =>
+                        cpu.HandleUnimplementedOpcode(unimplemented)
+                    );
+                }
             }
         }
     }

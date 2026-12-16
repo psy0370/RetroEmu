@@ -13,6 +13,7 @@ namespace RetroEmu
             private readonly IIoBus _io;
             private readonly Z80State _state = new();
 
+            private OpcodeEntry[] _currentTable = MainOpcodeTable;
             private OpcodeEntry _currentEntry;
             private MicroCycle[] _cycles = [];
             private int _step;
@@ -41,6 +42,8 @@ namespace RetroEmu
             /// <inheritdoc/>
             public void Reset()
             {
+                _currentTable = MainOpcodeTable;
+
                 _state.PC = 0x0000;
                 _state.I = 0x00;
                 _state.R = 0x00;
@@ -142,7 +145,8 @@ namespace RetroEmu
                     {
                         _state.PC++;
                     }
-                    _currentEntry = MainOpcodeTable[opcode];
+                    _currentEntry = _currentTable[opcode];
+                    _currentTable = MainOpcodeTable;
                     if (_currentEntry.FetchTStates > 4)
                     {
                         _state.RequiredTStates = _currentEntry.FetchTStates;
