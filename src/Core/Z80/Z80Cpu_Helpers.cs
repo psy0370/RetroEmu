@@ -174,6 +174,46 @@ namespace RetroEmu
                 ApplyRotateA((a >> 1) | (_state.Carry ? 0x80 : 0), (a & 0x01) != 0);
             }
 
+            private byte ApplyRlc(byte value)
+            {
+                return ApplyRotate((value << 1) | (value >> 7), (value & 0x80) != 0);
+            }
+
+            private byte ApplyRl(byte value)
+            {
+                return ApplyRotate((value << 1) | (_state.Carry ? 0x01 : 0), (value & 0x80) != 0);
+            }
+
+            private byte ApplyRrc(byte value)
+            {
+                return ApplyRotate((value >> 1) | (value << 7), (value & 0x01) != 0);
+            }
+
+            private byte ApplyRr(byte value)
+            {
+                return ApplyRotate((value >> 1) | (_state.Carry ? 0x80 : 0), (value & 0x01) != 0);
+            }
+
+            private byte ApplySla(byte value)
+            {
+                return ApplyRotate(value << 1, (value & 0x80) != 0);
+            }
+
+            private byte ApplySra(byte value)
+            {
+                return ApplyRotate((sbyte)value >> 1, (value & 0x01) != 0);
+            }
+
+            private byte ApplySrl(byte value)
+            {
+                return ApplyRotate(value >> 1, (value & 0x01) != 0);
+            }
+
+            private byte ApplySll(byte value)
+            {
+                return ApplyRotate(value << 1 | 0x01, (value & 0x80) != 0);
+            }
+
             private void ApplyJump(Condition? condition = null)
             {
                 _state.W = _data;
@@ -271,6 +311,17 @@ namespace RetroEmu
                 _state.Negative = false;
                 _state.Carry = carry;
                 ApplyUndocumentedFlag((byte)result);
+            }
+
+            private byte ApplyRotate(int result, bool carry)
+            {
+                _state.HalfCarry = false;
+                _state.Negative = false;
+                _state.Carry = carry;
+                SetValueBasedFlags((byte)result);
+                ApplyParityFlag((byte)result);
+
+                return (byte)result;
             }
 
             private void ApplyUndocumentedFlag(byte value)

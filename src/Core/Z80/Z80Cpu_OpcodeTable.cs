@@ -96,6 +96,9 @@ namespace RetroEmu
             {
                 var table = new OpcodeEntry[256];
 
+                // Rotate and Shift Group
+                RegisterCbPrefixRotateShift(table);
+
                 // 未定義部分に未実装例外
                 SetUnimplementedOpcode(table);
 
