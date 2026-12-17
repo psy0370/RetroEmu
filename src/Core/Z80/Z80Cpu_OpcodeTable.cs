@@ -71,9 +71,6 @@ namespace RetroEmu
                 // Rotate and Shift Group
                 RegisterRotateShift(table);
 
-                // Bit Set, Reset and Test Group
-                // RegisterBitSetResetTest(table);
-
                 // Jump Group
                 RegisterJump(table);
 
@@ -98,6 +95,9 @@ namespace RetroEmu
 
                 // Rotate and Shift Group
                 RegisterCbPrefixRotateShift(table);
+
+                // Bit Set, Reset and Test Group
+                RegisterBitSetResetTest(table);
 
                 // 未定義部分に未実装例外
                 SetUnimplementedOpcode(table);

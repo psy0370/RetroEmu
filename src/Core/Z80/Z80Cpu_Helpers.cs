@@ -214,6 +214,16 @@ namespace RetroEmu
                 return ApplyRotate(value << 1 | 0x01, (value & 0x80) != 0);
             }
 
+            private void ApplyBit(int bit, byte value, byte undocumentedSource)
+            {
+                _state.Sign = bit == 7 && (value & 0x80) != 0;
+                _state.Zero = (value & 0x01 << bit) == 0;
+                _state.HalfCarry = true;
+                _state.ParityOverflow = _state.Zero;
+                _state.Negative = false;
+                ApplyUndocumentedFlag(undocumentedSource);
+            }
+
             private void ApplyJump(Condition? condition = null)
             {
                 _state.W = _data;
