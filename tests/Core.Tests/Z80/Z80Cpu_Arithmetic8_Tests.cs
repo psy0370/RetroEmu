@@ -524,7 +524,7 @@ namespace RetroEmu
                 cpu.State.F = flags;
                 cpu.Reset();
 
-                TestHelper.SkipTick(cpu, 4);
+                TestHelper.AdvanceTicks(cpu, 4);
                 Assert.Equal(result, cpu.State.A);
                 Assert.Equal(expected, cpu.State.F);
             }
@@ -664,7 +664,7 @@ namespace RetroEmu
                 cpu.State.F = flags;
                 cpu.Reset();
 
-                TestHelper.SkipTick(cpu, 4);
+                TestHelper.AdvanceTicks(cpu, 4);
                 Assert.Equal(expected, cpu.State.F);
             }
 
@@ -810,7 +810,7 @@ namespace RetroEmu
                 cpu.State.F = flags;
                 cpu.Reset();
 
-                TestHelper.SkipTick(cpu, 11);
+                TestHelper.AdvanceTicks(cpu, 11);
                 Assert.Equal(expected, cpu.State.F);
             }
         }

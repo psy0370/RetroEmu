@@ -32,7 +32,7 @@ namespace RetroEmu
                 AssertEqualIfNotNull(r, cpu.State.R);
             }
 
-            public static void SkipTick(Z80Cpu cpu, int tickCount)
+            public static void AdvanceTicks(Z80Cpu cpu, int tickCount)
             {
                 for (var i = 0; i < tickCount; i++)
                 {

@@ -131,6 +131,28 @@ namespace RetroEmu
                     ),
                 ];
 
+            private static void RegisterModify8(OpcodeEntry[] table, byte opBase, Func<Z80Cpu, byte, byte> apply)
+            {
+                foreach (var register in Enum.GetValues<Register8>())
+                {
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(opBase | (byte)register), 4, [], c =>
+                            c._state.SetRegister(register, apply(c, c._state.GetRegister(register)))
+                        )
+                    );
+                }
+
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        (byte)(opBase | 6),
+                        4,
+                        [Read(static c => c._state.HL, t: 4), Write(static c => c._state.HL, c => apply(c, c._data))]
+                    )
+                );
+            }
+
             private static void Register(OpcodeEntry[] table, OpcodeEntry entry)
             {
                 if (table[entry.Opcode].MicroCycles is not null)

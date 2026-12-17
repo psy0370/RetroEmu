@@ -208,7 +208,7 @@ namespace RetroEmu
                 Assert.False(cpu.State.Halted);
 
                 // 4 Tステート経過でPCが進む
-                TestHelper.SkipTick(cpu, 4);
+                TestHelper.AdvanceTicks(cpu, 4);
                 Assert.Equal(0x0001, cpu.State.PC);
             }
 

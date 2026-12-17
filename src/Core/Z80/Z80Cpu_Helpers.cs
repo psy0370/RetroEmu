@@ -224,6 +224,16 @@ namespace RetroEmu
                 ApplyUndocumentedFlag(undocumentedSource);
             }
 
+            private static byte ApplySet(int bit, byte value)
+            {
+                return (byte)(value | 0x01 << bit);
+            }
+
+            private static byte ApplyReset(int bit, byte value)
+            {
+                return (byte)(value & ~(0x01 << bit));
+            }
+
             private void ApplyJump(Condition? condition = null)
             {
                 _state.W = _data;

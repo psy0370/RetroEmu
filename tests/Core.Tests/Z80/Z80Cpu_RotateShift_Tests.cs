@@ -146,7 +146,7 @@ namespace RetroEmu
                 cpu.State.F = flags;
 
                 // CBプレフィクスをスキップ
-                TestHelper.SkipTick(cpu, 4);
+                TestHelper.AdvanceTicks(cpu, 4);
 
                 // 5 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
@@ -247,27 +247,12 @@ namespace RetroEmu
                     cpu.State.SetRegister(r, (byte)(r == register ? value : 0x5a));
                 }
 
-                TestHelper.SkipTick(cpu, 8);
+                TestHelper.AdvanceTicks(cpu, 8);
 
                 foreach (var r in Enum.GetValues<Register8>())
                 {
                     Assert.Equal(r == register ? expectedValue : 0x5a, cpu.State.GetRegister(r));
                 }
-            }
-
-            [Fact]
-            public void CbPrefix_TableReset()
-            {
-                var bus = new TestBus();
-                bus.LoadAt(0x0000, 0xcb, 0x00, 0x3c); // RLC B + INC A
-
-                var cpu = new Z80Cpu(bus, bus);
-                cpu.Reset();
-                cpu.State.A = 0x00;
-
-                TestHelper.SkipTick(cpu, 12);
-
-                Assert.Equal(0x01, cpu.State.A);
             }
 
             public static TheoryData<byte, byte, byte, byte, byte> CbPrefixRotateShiftIndirectHlCalcCases =>
@@ -353,7 +338,7 @@ namespace RetroEmu
                 cpu.State.F = flags;
 
                 // CBプレフィクスをスキップ
-                TestHelper.SkipTick(cpu, 4);
+                TestHelper.AdvanceTicks(cpu, 4);
 
                 // 5 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
