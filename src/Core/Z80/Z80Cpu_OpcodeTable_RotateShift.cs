@@ -21,45 +21,57 @@ namespace RetroEmu
 
             private static void RegisterCbPrefixRotateShift(OpcodeEntry[] table)
             {
-                foreach (var register in Enum.GetValues<Register8>())
-                {
-                    // RLC r
-                    RegisterRotateShiftRegister8(table, 0x00, register, static (c, v) => c.ApplyRlc(v));
+                // RLC r
+                // RLC (HL)
+                RegisterRotateShift(table, 0x00, static (c, v) => c.ApplyRlc(v));
 
-                    // RRC r
-                    RegisterRotateShiftRegister8(table, 0x08, register, static (c, v) => c.ApplyRrc(v));
+                // RRC r
+                // RRC (HL)
+                RegisterRotateShift(table, 0x08, static (c, v) => c.ApplyRrc(v));
 
-                    // RL r
-                    RegisterRotateShiftRegister8(table, 0x10, register, static (c, v) => c.ApplyRl(v));
+                // RL r
+                // RL (HL)
+                RegisterRotateShift(table, 0x10, static (c, v) => c.ApplyRl(v));
 
-                    // RR r
-                    RegisterRotateShiftRegister8(table, 0x18, register, static (c, v) => c.ApplyRr(v));
+                // RR r
+                // RR (HL)
+                RegisterRotateShift(table, 0x18, static (c, v) => c.ApplyRr(v));
 
-                    // SLA r
-                    RegisterRotateShiftRegister8(table, 0x20, register, static (c, v) => c.ApplySla(v));
+                // SLA r
+                // SLA (HL)
+                RegisterRotateShift(table, 0x20, static (c, v) => c.ApplySla(v));
 
-                    // SRA r
-                    RegisterRotateShiftRegister8(table, 0x28, register, static (c, v) => c.ApplySra(v));
+                // SRA r
+                // SRA (HL)
+                RegisterRotateShift(table, 0x28, static (c, v) => c.ApplySra(v));
 
-                    // SLL r
-                    RegisterRotateShiftRegister8(table, 0x30, register, static (c, v) => c.ApplySll(v));
+                // SLL r
+                // SLL (HL)
+                RegisterRotateShift(table, 0x30, static (c, v) => c.ApplySll(v));
 
-                    // SRL r
-                    RegisterRotateShiftRegister8(table, 0x38, register, static (c, v) => c.ApplySrl(v));
-                }
+                // SRL r
+                // SRL (HL)
+                RegisterRotateShift(table, 0x38, static (c, v) => c.ApplySrl(v));
             }
 
-            private static void RegisterRotateShiftRegister8(
-                OpcodeEntry[] table,
-                byte opBase,
-                Register8 register,
-                Func<Z80Cpu, byte, byte> apply
-            )
+            private static void RegisterRotateShift(OpcodeEntry[] table, byte opBase, Func<Z80Cpu, byte, byte> apply)
             {
+                foreach (var register in Enum.GetValues<Register8>())
+                {
+                    Register(
+                        table,
+                        new OpcodeEntry((byte)(opBase | (byte)register), 4, [], c =>
+                            c._state.SetRegister(register, apply(c, c._state.GetRegister(register)))
+                        )
+                    );
+                }
+
                 Register(
                     table,
-                    new OpcodeEntry((byte)(opBase | (byte)register), 4, [], c =>
-                        c._state.SetRegister(register, apply(c, c._state.GetRegister(register)))
+                    new OpcodeEntry(
+                        (byte)(opBase | 6),
+                        4,
+                        [Read(static c => c._state.HL, t: 4), Write(static c => c._state.HL, c => apply(c, c._data))]
                     )
                 );
             }

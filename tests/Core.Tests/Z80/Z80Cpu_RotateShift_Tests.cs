@@ -269,6 +269,141 @@ namespace RetroEmu
 
                 Assert.Equal(0x01, cpu.State.A);
             }
+
+            public static TheoryData<byte, byte, byte, byte, byte> CbPrefixRotateShiftIndirectHlCalcCases =>
+                new()
+                {
+                    { 0x06, 0x00, 0x00, 0x00, 0x44 }, // RLC (HL)
+                    { 0x06, 0x00, 0xff, 0x00, 0x44 },
+                    { 0x06, 0x01, 0x00, 0x02, 0x00 },
+                    { 0x06, 0x01, 0xff, 0x02, 0x00 },
+                    { 0x06, 0x80, 0x00, 0x01, 0x01 },
+                    { 0x06, 0x80, 0xff, 0x01, 0x01 },
+                    { 0x06, 0x14, 0x00, 0x28, 0x2c },
+                    { 0x06, 0x94, 0x00, 0x29, 0x29 },
+                    { 0x0e, 0x00, 0x00, 0x00, 0x44 }, // RRC (HL)
+                    { 0x0e, 0x00, 0xff, 0x00, 0x44 },
+                    { 0x0e, 0x01, 0x00, 0x80, 0x81 },
+                    { 0x0e, 0x01, 0xff, 0x80, 0x81 },
+                    { 0x0e, 0x80, 0x00, 0x40, 0x00 },
+                    { 0x0e, 0x80, 0xff, 0x40, 0x00 },
+                    { 0x0e, 0x50, 0x00, 0x28, 0x2c },
+                    { 0x0e, 0x51, 0x00, 0xa8, 0xa9 },
+                    { 0x16, 0x00, 0x00, 0x00, 0x44 }, // RL (HL)
+                    { 0x16, 0x00, 0xff, 0x01, 0x00 },
+                    { 0x16, 0x01, 0x00, 0x02, 0x00 },
+                    { 0x16, 0x01, 0xff, 0x03, 0x04 },
+                    { 0x16, 0x80, 0x00, 0x00, 0x45 },
+                    { 0x16, 0x80, 0xff, 0x01, 0x01 },
+                    { 0x16, 0x14, 0x00, 0x28, 0x2c },
+                    { 0x1e, 0x00, 0x00, 0x00, 0x44 }, // RR (HL)
+                    { 0x1e, 0x00, 0xff, 0x80, 0x80 },
+                    { 0x1e, 0x01, 0x00, 0x00, 0x45 },
+                    { 0x1e, 0x01, 0xff, 0x80, 0x81 },
+                    { 0x1e, 0x80, 0x00, 0x40, 0x00 },
+                    { 0x1e, 0x80, 0xff, 0xc0, 0x84 },
+                    { 0x1e, 0x50, 0x00, 0x28, 0x2c },
+                    { 0x26, 0x00, 0x00, 0x00, 0x44 }, // SLA (HL)
+                    { 0x26, 0x00, 0xff, 0x00, 0x44 },
+                    { 0x26, 0x01, 0x00, 0x02, 0x00 },
+                    { 0x26, 0x01, 0xff, 0x02, 0x00 },
+                    { 0x26, 0x80, 0x00, 0x00, 0x45 },
+                    { 0x26, 0x80, 0xff, 0x00, 0x45 },
+                    { 0x26, 0x14, 0x00, 0x28, 0x2c },
+                    { 0x2e, 0x00, 0x00, 0x00, 0x44 }, // SRA (HL)
+                    { 0x2e, 0x00, 0xff, 0x00, 0x44 },
+                    { 0x2e, 0x01, 0x00, 0x00, 0x45 },
+                    { 0x2e, 0x01, 0xff, 0x00, 0x45 },
+                    { 0x2e, 0x80, 0x00, 0xc0, 0x84 },
+                    { 0x2e, 0x80, 0xff, 0xc0, 0x84 },
+                    { 0x2e, 0x50, 0x00, 0x28, 0x2c },
+                    { 0x36, 0x00, 0x00, 0x01, 0x00 }, // SLL (HL)
+                    { 0x36, 0x00, 0xff, 0x01, 0x00 },
+                    { 0x36, 0x01, 0x00, 0x03, 0x04 },
+                    { 0x36, 0x01, 0xff, 0x03, 0x04 },
+                    { 0x36, 0x80, 0x00, 0x01, 0x01 },
+                    { 0x36, 0x80, 0xff, 0x01, 0x01 },
+                    { 0x36, 0x14, 0xff, 0x29, 0x28 },
+                    { 0x3e, 0x00, 0x00, 0x00, 0x44 }, // SRL (HL)
+                    { 0x3e, 0x00, 0xff, 0x00, 0x44 },
+                    { 0x3e, 0x01, 0x00, 0x00, 0x45 },
+                    { 0x3e, 0x01, 0xff, 0x00, 0x45 },
+                    { 0x3e, 0x80, 0x00, 0x40, 0x00 },
+                    { 0x3e, 0x80, 0xff, 0x40, 0x00 },
+                    { 0x3e, 0x50, 0x00, 0x28, 0x2c },
+                };
+
+            [Theory]
+            [MemberData(nameof(CbPrefixRotateShiftIndirectHlCalcCases))]
+            public void CbPrefixRotateShiftIndirectHlCalc_CompletesInFifteenTStates_AndAdvancesPcAndR(
+                byte opCode,
+                byte value,
+                byte flags,
+                byte expectedValue,
+                byte expectedFlags
+            )
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, 0xcb, opCode);
+                bus.LoadAt(0x1233, 0xff, value, 0xff);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.HL = 0x1234;
+                cpu.State.F = flags;
+
+                // CBプレフィクスをスキップ
+                TestHelper.SkipTick(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
+                Assert.Equal(0x1234, cpu.State.HL);
+                Assert.Equal(flags, cpu.State.F);
+                Assert.Equal(0xff, bus.ReadByte(0x1233));
+                Assert.Equal(value, bus.ReadByte(0x1234));
+                Assert.Equal(0xff, bus.ReadByte(0x1235));
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0001, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(flags, cpu.State.F);
+                    Assert.Equal(0xff, bus.ReadByte(0x1233));
+                    Assert.Equal(value, bus.ReadByte(0x1234));
+                    Assert.Equal(0xff, bus.ReadByte(0x1235));
+                }
+
+                // 8〜11 Tステート目：PCが進んでMemoryReadへ遷移
+                for (var t = 8; t <= 11; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 8, 4, pc: 0x0002, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(flags, cpu.State.F);
+                    Assert.Equal(0xff, bus.ReadByte(0x1233));
+                    Assert.Equal(value, bus.ReadByte(0x1234));
+                    Assert.Equal(0xff, bus.ReadByte(0x1235));
+                }
+
+                // 12〜14 Tステート目：MemoryWriteへ遷移
+                for (var t = 12; t <= 14; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 12, 3, pc: 0x0002, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(expectedFlags, cpu.State.F);
+                    Assert.Equal(0xff, bus.ReadByte(0x1233));
+                    Assert.Equal(value, bus.ReadByte(0x1234));
+                    Assert.Equal(0xff, bus.ReadByte(0x1235));
+                }
+
+                // 15 Tステート目：メモリの書き込みが完了し、次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
+                Assert.Equal(0x1234, cpu.State.HL);
+                Assert.Equal(expectedFlags, cpu.State.F);
+                Assert.Equal(0xff, bus.ReadByte(0x1233));
+                Assert.Equal(expectedValue, bus.ReadByte(0x1234));
+                Assert.Equal(0xff, bus.ReadByte(0x1235));
+            }
         }
     }
 }
