@@ -24,23 +24,286 @@ namespace RetroEmu
             public static TheoryData<byte[], int, Action<Z80Cpu>?> DoesNotModifyFlagsCases =>
                 new()
                 {
+                    // Main Table
                     { new byte[] { 0x00 }, 4, null }, // NOP
-                    { new byte[] { 0xcb, 0xc0 }, 8, null }, // SET 0, B
-                    { new byte[] { 0xcb, 0xc1 }, 8, null }, // SET 0, C
-                    { new byte[] { 0xcb, 0xc2 }, 8, null }, // SET 0, D
-                    { new byte[] { 0xcb, 0xc3 }, 8, null }, // SET 0, E
-                    { new byte[] { 0xcb, 0xc4 }, 8, null }, // SET 0, H
-                    { new byte[] { 0xcb, 0xc5 }, 8, null }, // SET 0, L
-                    { new byte[] { 0xcb, 0xc6 }, 15, c => c.State.HL = 0x0100 }, // SET 0, (HL)
-                    { new byte[] { 0xcb, 0xc7 }, 8, null }, // SET 0, A
+                    { new byte[] { 0x01, 0x34, 0x12 }, 10, null }, // LD BC, nn
+                    { new byte[] { 0x02 }, 7, static c => c.State.BC = 0x0100 }, // LD (BC), A
+                    { new byte[] { 0x03 }, 6, null }, // INC BC
+                    { new byte[] { 0x06, 0xff }, 7, null }, // LD B, n
+                    { new byte[] { 0x0a }, 7, static c => c.State.BC = 0x0100 }, // LD A, (BC)
+                    { new byte[] { 0x0b }, 6, null }, // DEC BC
+                    { new byte[] { 0x0e, 0xff }, 7, null }, // LD C, n
+                    { new byte[] { 0x10, 0xfd }, 13, null }, // DJNZ e
+                    { new byte[] { 0x11, 0x34, 0x12 }, 10, null }, // LD DE, nn
+                    { new byte[] { 0x12 }, 7, static c => c.State.DE = 0x0100 }, // LD (DE), A
+                    { new byte[] { 0x13 }, 6, null }, // INC DE
+                    { new byte[] { 0x16, 0xff }, 7, null }, // LD D, n
+                    { new byte[] { 0x18, 0x7f }, 12, null }, // JR e
+                    { new byte[] { 0x1a }, 7, static c => c.State.DE = 0x0100 }, // LD A, (DE)
+                    { new byte[] { 0x1b }, 6, null }, // DEC DE
+                    { new byte[] { 0x1e, 0xff }, 7, null }, // LD E, n
+                    { new byte[] { 0x20, 0x7f }, 12, null }, // JR NZ, e
+                    { new byte[] { 0x21, 0x34, 0x12 }, 10, null }, // LD HL, nn
+                    { new byte[] { 0x22, 0x00, 0x01 }, 16, null }, // LD (nn), HL
+                    { new byte[] { 0x23 }, 6, null }, // INC HL
+                    { new byte[] { 0x26, 0xff }, 7, null }, // LD H, n
+                    { new byte[] { 0x28, 0x7f }, 12, null }, // JR Z, e
+                    { new byte[] { 0x2a, 0x00, 0x01 }, 16, null }, // LD HL, (nn)
+                    { new byte[] { 0x2b }, 6, null }, // DEC HL
+                    { new byte[] { 0x2e, 0xff }, 7, null }, // LD L, n
+                    { new byte[] { 0x30, 0x7f }, 12, null }, // JR NC, e
+                    { new byte[] { 0x31, 0x34, 0x12 }, 10, null }, // LD SP, nn
+                    { new byte[] { 0x32, 0x00, 0x01 }, 13, null }, // LD (nn), A
+                    { new byte[] { 0x33 }, 6, null }, // INC SP
+                    { new byte[] { 0x36, 0xff }, 10, static c => c.State.HL = 0x0100 }, // LD (HL), n
+                    { new byte[] { 0x38, 0x7f }, 12, null }, // JR C, e
+                    { new byte[] { 0x3a, 0x00, 0x01 }, 13, null }, // LD A, (nn)
+                    { new byte[] { 0x3b }, 6, null }, // DEC SP
+                    { new byte[] { 0x3e, 0xff }, 7, null }, // LD A, n
+                    { new byte[] { 0x40 }, 4, null }, // LD B, B
+                    { new byte[] { 0x41 }, 4, null }, // LD B, C
+                    { new byte[] { 0x42 }, 4, null }, // LD B, D
+                    { new byte[] { 0x43 }, 4, null }, // LD B, E
+                    { new byte[] { 0x44 }, 4, null }, // LD B, H
+                    { new byte[] { 0x45 }, 4, null }, // LD B, L
+                    { new byte[] { 0x46 }, 7, static c => c.State.HL = 0x0100 }, // LD B, (HL)
+                    { new byte[] { 0x47 }, 4, null }, // LD B, A
+                    { new byte[] { 0x48 }, 4, null }, // LD C, B
+                    { new byte[] { 0x49 }, 4, null }, // LD C, C
+                    { new byte[] { 0x4a }, 4, null }, // LD C, D
+                    { new byte[] { 0x4b }, 4, null }, // LD C, E
+                    { new byte[] { 0x4c }, 4, null }, // LD C, H
+                    { new byte[] { 0x4d }, 4, null }, // LD C, L
+                    { new byte[] { 0x4e }, 7, static c => c.State.HL = 0x0100 }, // LD C, (HL)
+                    { new byte[] { 0x4f }, 4, null }, // LD C, A
+                    { new byte[] { 0x50 }, 4, null }, // LD D, B
+                    { new byte[] { 0x51 }, 4, null }, // LD D, C
+                    { new byte[] { 0x52 }, 4, null }, // LD D, D
+                    { new byte[] { 0x53 }, 4, null }, // LD D, E
+                    { new byte[] { 0x54 }, 4, null }, // LD D, H
+                    { new byte[] { 0x55 }, 4, null }, // LD D, L
+                    { new byte[] { 0x56 }, 7, static c => c.State.HL = 0x0100 }, // LD D, (HL)
+                    { new byte[] { 0x57 }, 4, null }, // LD D, A
+                    { new byte[] { 0x58 }, 4, null }, // LD E, B
+                    { new byte[] { 0x59 }, 4, null }, // LD E, C
+                    { new byte[] { 0x5a }, 4, null }, // LD E, D
+                    { new byte[] { 0x5b }, 4, null }, // LD E, E
+                    { new byte[] { 0x5c }, 4, null }, // LD E, H
+                    { new byte[] { 0x5d }, 4, null }, // LD E, L
+                    { new byte[] { 0x5e }, 7, static c => c.State.HL = 0x0100 }, // LD E, (HL)
+                    { new byte[] { 0x5f }, 4, null }, // LD E, A
+                    { new byte[] { 0x60 }, 4, null }, // LD H, B
+                    { new byte[] { 0x61 }, 4, null }, // LD H, C
+                    { new byte[] { 0x62 }, 4, null }, // LD H, D
+                    { new byte[] { 0x63 }, 4, null }, // LD H, E
+                    { new byte[] { 0x64 }, 4, null }, // LD H, H
+                    { new byte[] { 0x65 }, 4, null }, // LD H, L
+                    { new byte[] { 0x66 }, 7, static c => c.State.HL = 0x0100 }, // LD H, (HL)
+                    { new byte[] { 0x67 }, 4, null }, // LD H, A
+                    { new byte[] { 0x68 }, 4, null }, // LD L, B
+                    { new byte[] { 0x69 }, 4, null }, // LD L, C
+                    { new byte[] { 0x6a }, 4, null }, // LD L, D
+                    { new byte[] { 0x6b }, 4, null }, // LD L, E
+                    { new byte[] { 0x6c }, 4, null }, // LD L, H
+                    { new byte[] { 0x6d }, 4, null }, // LD L, L
+                    { new byte[] { 0x6e }, 7, static c => c.State.HL = 0x0100 }, // LD L, (HL)
+                    { new byte[] { 0x6f }, 4, null }, // LD L, A
+                    { new byte[] { 0x70 }, 7, static c => c.State.HL = 0x0100 }, // LD (HL), B
+                    { new byte[] { 0x71 }, 7, static c => c.State.HL = 0x0100 }, // LD (HL), C
+                    { new byte[] { 0x72 }, 7, static c => c.State.HL = 0x0100 }, // LD (HL), D
+                    { new byte[] { 0x73 }, 7, static c => c.State.HL = 0x0100 }, // LD (HL), E
+                    { new byte[] { 0x74 }, 7, static c => c.State.HL = 0x0100 }, // LD (HL), H
+                    { new byte[] { 0x75 }, 7, static c => c.State.HL = 0x0100 }, // LD (HL), L
+                    { new byte[] { 0x76 }, 4, null }, // HALT
+                    { new byte[] { 0x77 }, 7, static c => c.State.HL = 0x0100 }, // LD (HL), A
+                    { new byte[] { 0x78 }, 4, null }, // LD A, B
+                    { new byte[] { 0x79 }, 4, null }, // LD A, C
+                    { new byte[] { 0x7a }, 4, null }, // LD A, D
+                    { new byte[] { 0x7b }, 4, null }, // LD A, E
+                    { new byte[] { 0x7c }, 4, null }, // LD A, H
+                    { new byte[] { 0x7d }, 4, null }, // LD A, L
+                    { new byte[] { 0x7e }, 7, static c => c.State.HL = 0x0100 }, // LD A, (HL)
+                    { new byte[] { 0x7f }, 4, null }, // LD A, A
+                    { new byte[] { 0xc0 }, 11, static c => c.State.SP = 0xfffe }, // RET NZ
+                    { new byte[] { 0xc1 }, 10, static c => c.State.SP = 0xfffe }, // POP BC
+                    { new byte[] { 0xc2, 0x00, 0x01 }, 10, null }, // JP NZ, nn
+                    { new byte[] { 0xc3, 0x00, 0x01 }, 10, null }, // JP nn
+                    { new byte[] { 0xc4, 0x00, 0x01 }, 17, static c => c.State.SP = 0xffff }, // CALL NZ, nn
+                    { new byte[] { 0xc5 }, 11, static c => c.State.SP = 0xffff }, // PUSH BC
+                    { new byte[] { 0xc7 }, 11, static c => c.State.SP = 0xffff }, // RST 00H
+                    { new byte[] { 0xc8 }, 11, static c => c.State.SP = 0xfffe }, // RET Z
+                    { new byte[] { 0xc9 }, 11, static c => c.State.SP = 0xfffe }, // RET
+                    { new byte[] { 0xca, 0x00, 0x01 }, 10, null }, // JP Z, nn
+                    { new byte[] { 0xcc, 0x00, 0x01 }, 17, static c => c.State.SP = 0xffff }, // CALL Z, nn
+                    { new byte[] { 0xcd, 0x00, 0x01 }, 17, static c => c.State.SP = 0xffff }, // CALL nn
+                    { new byte[] { 0xcf }, 11, static c => c.State.SP = 0xffff }, // RST 08H
+                    { new byte[] { 0xd0 }, 11, static c => c.State.SP = 0xfffe }, // RET NC
+                    { new byte[] { 0xd1 }, 10, static c => c.State.SP = 0xfffe }, // POP DE
+                    { new byte[] { 0xd2, 0x00, 0x01 }, 10, null }, // JP NC, nn
+                    { new byte[] { 0xd3, 0x00 }, 11, null }, // OUT (n), A
+                    { new byte[] { 0xd4, 0x00, 0x01 }, 17, static c => c.State.SP = 0xffff }, // CALL NC, nn
+                    { new byte[] { 0xd5 }, 11, static c => c.State.SP = 0xffff }, // PUSH DE
+                    { new byte[] { 0xd7 }, 11, static c => c.State.SP = 0xffff }, // RST 10H
+                    { new byte[] { 0xd8 }, 11, static c => c.State.SP = 0xfffe }, // RET C
+                    { new byte[] { 0xd9 }, 4, null }, // EXX
+                    { new byte[] { 0xda, 0x00, 0x01 }, 10, null }, // JP C, nn
+                    { new byte[] { 0xdb, 0x00 }, 11, null }, // IN A, (n)
+                    { new byte[] { 0xdc, 0x00, 0x01 }, 17, static c => c.State.SP = 0xffff }, // CALL C, nn
+                    { new byte[] { 0xdf }, 11, static c => c.State.SP = 0xffff }, // RST 18H
+                    { new byte[] { 0xe0 }, 11, static c => c.State.SP = 0xfffe }, // RET PO
+                    { new byte[] { 0xe1 }, 10, static c => c.State.SP = 0xfffe }, // POP HL
+                    { new byte[] { 0xe2, 0x00, 0x01 }, 10, null }, // JP PO, nn
+                    { new byte[] { 0xe3 }, 19, static c => c.State.SP = 0xfffe }, // EX (SP), HL
+                    { new byte[] { 0xe4, 0x00, 0x01 }, 17, static c => c.State.SP = 0xffff }, // CALL PO, nn
+                    { new byte[] { 0xe5 }, 11, static c => c.State.SP = 0xffff }, // PUSH HL
+                    { new byte[] { 0xe7 }, 11, static c => c.State.SP = 0xffff }, // RST 20H
+                    { new byte[] { 0xe8 }, 11, static c => c.State.SP = 0xfffe }, // RET PE
+                    { new byte[] { 0xe9 }, 4, static c => c.State.HL = 0x0100 }, // JP (HL)
+                    { new byte[] { 0xea, 0x00, 0x01 }, 10, null }, // JP PE, nn
+                    { new byte[] { 0xeb }, 4, null }, // EX DE, HL
+                    { new byte[] { 0xec, 0x00, 0x01 }, 17, static c => c.State.SP = 0xffff }, // CALL PE, nn
+                    { new byte[] { 0xef }, 11, static c => c.State.SP = 0xffff }, // RST 28H
+                    { new byte[] { 0xf0 }, 11, static c => c.State.SP = 0xfffe }, // RET P
+                    { new byte[] { 0xf2, 0x00, 0x01 }, 10, null }, // JP P, nn
+                    { new byte[] { 0xf3 }, 4, null }, // DI
+                    { new byte[] { 0xf4, 0x00, 0x01 }, 17, static c => c.State.SP = 0xffff }, // CALL P, nn
+                    { new byte[] { 0xf5 }, 11, static c => c.State.SP = 0xffff }, // PUSH AF
+                    { new byte[] { 0xf7 }, 11, static c => c.State.SP = 0xffff }, // RST 30H
+                    { new byte[] { 0xf8 }, 11, static c => c.State.SP = 0xfffe }, // RET N
+                    { new byte[] { 0xf9 }, 6, null }, // LD SP, HL
+                    { new byte[] { 0xfa, 0x00, 0x01 }, 10, null }, // JP N, nn
+                    { new byte[] { 0xfb }, 4, null }, // EI
+                    { new byte[] { 0xfc, 0x00, 0x01 }, 17, static c => c.State.SP = 0xffff }, // CALL N, nn
+                    { new byte[] { 0xff }, 11, static c => c.State.SP = 0xffff }, // RST 38H
+                    // CB Table
                     { new byte[] { 0xcb, 0x80 }, 8, null }, // RES 0, B
                     { new byte[] { 0xcb, 0x81 }, 8, null }, // RES 0, C
                     { new byte[] { 0xcb, 0x82 }, 8, null }, // RES 0, D
                     { new byte[] { 0xcb, 0x83 }, 8, null }, // RES 0, E
                     { new byte[] { 0xcb, 0x84 }, 8, null }, // RES 0, H
                     { new byte[] { 0xcb, 0x85 }, 8, null }, // RES 0, L
-                    { new byte[] { 0xcb, 0x86 }, 15, c => c.State.HL = 0x0100 }, // RES 0, (HL)
+                    { new byte[] { 0xcb, 0x86 }, 15, static c => c.State.HL = 0x0100 }, // RES 0, (HL)
                     { new byte[] { 0xcb, 0x87 }, 8, null }, // RES 0, A
+                    { new byte[] { 0xcb, 0x88 }, 8, null }, // RES 1, B
+                    { new byte[] { 0xcb, 0x89 }, 8, null }, // RES 1, C
+                    { new byte[] { 0xcb, 0x8a }, 8, null }, // RES 1, D
+                    { new byte[] { 0xcb, 0x8b }, 8, null }, // RES 1, E
+                    { new byte[] { 0xcb, 0x8c }, 8, null }, // RES 1, H
+                    { new byte[] { 0xcb, 0x8d }, 8, null }, // RES 1, L
+                    { new byte[] { 0xcb, 0x8e }, 15, static c => c.State.HL = 0x0100 }, // RES 1, (HL)
+                    { new byte[] { 0xcb, 0x8f }, 8, null }, // RES 1, A
+                    { new byte[] { 0xcb, 0x90 }, 8, null }, // RES 2, B
+                    { new byte[] { 0xcb, 0x91 }, 8, null }, // RES 2, C
+                    { new byte[] { 0xcb, 0x92 }, 8, null }, // RES 2, D
+                    { new byte[] { 0xcb, 0x93 }, 8, null }, // RES 2, E
+                    { new byte[] { 0xcb, 0x94 }, 8, null }, // RES 2, H
+                    { new byte[] { 0xcb, 0x95 }, 8, null }, // RES 2, L
+                    { new byte[] { 0xcb, 0x96 }, 15, static c => c.State.HL = 0x0100 }, // RES 2, (HL)
+                    { new byte[] { 0xcb, 0x97 }, 8, null }, // RES 2, A
+                    { new byte[] { 0xcb, 0x98 }, 8, null }, // RES 3, B
+                    { new byte[] { 0xcb, 0x99 }, 8, null }, // RES 3, C
+                    { new byte[] { 0xcb, 0x9a }, 8, null }, // RES 3, D
+                    { new byte[] { 0xcb, 0x9b }, 8, null }, // RES 3, E
+                    { new byte[] { 0xcb, 0x9c }, 8, null }, // RES 3, H
+                    { new byte[] { 0xcb, 0x9d }, 8, null }, // RES 3, L
+                    { new byte[] { 0xcb, 0x9e }, 15, static c => c.State.HL = 0x0100 }, // RES 3, (HL)
+                    { new byte[] { 0xcb, 0x9f }, 8, null }, // RES 3, A
+                    { new byte[] { 0xcb, 0xa0 }, 8, null }, // RES 4, B
+                    { new byte[] { 0xcb, 0xa1 }, 8, null }, // RES 4, C
+                    { new byte[] { 0xcb, 0xa2 }, 8, null }, // RES 4, D
+                    { new byte[] { 0xcb, 0xa3 }, 8, null }, // RES 4, E
+                    { new byte[] { 0xcb, 0xa4 }, 8, null }, // RES 4, H
+                    { new byte[] { 0xcb, 0xa5 }, 8, null }, // RES 4, L
+                    { new byte[] { 0xcb, 0xa6 }, 15, static c => c.State.HL = 0x0100 }, // RES 4, (HL)
+                    { new byte[] { 0xcb, 0xa7 }, 8, null }, // RES 4, A
+                    { new byte[] { 0xcb, 0xa8 }, 8, null }, // RES 5, B
+                    { new byte[] { 0xcb, 0xa9 }, 8, null }, // RES 5, C
+                    { new byte[] { 0xcb, 0xaa }, 8, null }, // RES 5, D
+                    { new byte[] { 0xcb, 0xab }, 8, null }, // RES 5, E
+                    { new byte[] { 0xcb, 0xac }, 8, null }, // RES 5, H
+                    { new byte[] { 0xcb, 0xad }, 8, null }, // RES 5, L
+                    { new byte[] { 0xcb, 0xae }, 15, static c => c.State.HL = 0x0100 }, // RES 5, (HL)
+                    { new byte[] { 0xcb, 0xaf }, 8, null }, // RES 5, A
+                    { new byte[] { 0xcb, 0xb0 }, 8, null }, // RES 6, B
+                    { new byte[] { 0xcb, 0xb1 }, 8, null }, // RES 6, C
+                    { new byte[] { 0xcb, 0xb2 }, 8, null }, // RES 6, D
+                    { new byte[] { 0xcb, 0xb3 }, 8, null }, // RES 6, E
+                    { new byte[] { 0xcb, 0xb4 }, 8, null }, // RES 6, H
+                    { new byte[] { 0xcb, 0xb5 }, 8, null }, // RES 6, L
+                    { new byte[] { 0xcb, 0xb6 }, 15, static c => c.State.HL = 0x0100 }, // RES 6, (HL)
+                    { new byte[] { 0xcb, 0xb7 }, 8, null }, // RES 6, A
+                    { new byte[] { 0xcb, 0xb8 }, 8, null }, // RES 7, B
+                    { new byte[] { 0xcb, 0xb9 }, 8, null }, // RES 7, C
+                    { new byte[] { 0xcb, 0xba }, 8, null }, // RES 7, D
+                    { new byte[] { 0xcb, 0xbb }, 8, null }, // RES 7, E
+                    { new byte[] { 0xcb, 0xbc }, 8, null }, // RES 7, H
+                    { new byte[] { 0xcb, 0xbd }, 8, null }, // RES 7, L
+                    { new byte[] { 0xcb, 0xbe }, 15, static c => c.State.HL = 0x0100 }, // RES 7, (HL)
+                    { new byte[] { 0xcb, 0xbf }, 8, null }, // RES 7, A
+                    { new byte[] { 0xcb, 0xc0 }, 8, null }, // SET 0, B
+                    { new byte[] { 0xcb, 0xc1 }, 8, null }, // SET 0, C
+                    { new byte[] { 0xcb, 0xc2 }, 8, null }, // SET 0, D
+                    { new byte[] { 0xcb, 0xc3 }, 8, null }, // SET 0, E
+                    { new byte[] { 0xcb, 0xc4 }, 8, null }, // SET 0, H
+                    { new byte[] { 0xcb, 0xc5 }, 8, null }, // SET 0, L
+                    { new byte[] { 0xcb, 0xc6 }, 15, static c => c.State.HL = 0x0100 }, // SET 0, (HL)
+                    { new byte[] { 0xcb, 0xc7 }, 8, null }, // SET 0, A
+                    { new byte[] { 0xcb, 0xc8 }, 8, null }, // SET 1, B
+                    { new byte[] { 0xcb, 0xc9 }, 8, null }, // SET 1, C
+                    { new byte[] { 0xcb, 0xca }, 8, null }, // SET 1, D
+                    { new byte[] { 0xcb, 0xcb }, 8, null }, // SET 1, E
+                    { new byte[] { 0xcb, 0xcc }, 8, null }, // SET 1, H
+                    { new byte[] { 0xcb, 0xcd }, 8, null }, // SET 1, L
+                    { new byte[] { 0xcb, 0xce }, 15, static c => c.State.HL = 0x0100 }, // SET 1, (HL)
+                    { new byte[] { 0xcb, 0xcf }, 8, null }, // SET 1, A
+                    { new byte[] { 0xcb, 0xd0 }, 8, null }, // SET 2, B
+                    { new byte[] { 0xcb, 0xd1 }, 8, null }, // SET 2, C
+                    { new byte[] { 0xcb, 0xd2 }, 8, null }, // SET 2, D
+                    { new byte[] { 0xcb, 0xd3 }, 8, null }, // SET 2, E
+                    { new byte[] { 0xcb, 0xd4 }, 8, null }, // SET 2, H
+                    { new byte[] { 0xcb, 0xd5 }, 8, null }, // SET 2, L
+                    { new byte[] { 0xcb, 0xd6 }, 15, static c => c.State.HL = 0x0100 }, // SET 2, (HL)
+                    { new byte[] { 0xcb, 0xd7 }, 8, null }, // SET 2, A
+                    { new byte[] { 0xcb, 0xd8 }, 8, null }, // SET 3, B
+                    { new byte[] { 0xcb, 0xd9 }, 8, null }, // SET 3, C
+                    { new byte[] { 0xcb, 0xda }, 8, null }, // SET 3, D
+                    { new byte[] { 0xcb, 0xdb }, 8, null }, // SET 3, E
+                    { new byte[] { 0xcb, 0xdc }, 8, null }, // SET 3, H
+                    { new byte[] { 0xcb, 0xdd }, 8, null }, // SET 3, L
+                    { new byte[] { 0xcb, 0xde }, 15, static c => c.State.HL = 0x0100 }, // SET 3, (HL)
+                    { new byte[] { 0xcb, 0xdf }, 8, null }, // SET 3, A
+                    { new byte[] { 0xcb, 0xe0 }, 8, null }, // SET 4, B
+                    { new byte[] { 0xcb, 0xe1 }, 8, null }, // SET 4, C
+                    { new byte[] { 0xcb, 0xe2 }, 8, null }, // SET 4, D
+                    { new byte[] { 0xcb, 0xe3 }, 8, null }, // SET 4, E
+                    { new byte[] { 0xcb, 0xe4 }, 8, null }, // SET 4, H
+                    { new byte[] { 0xcb, 0xe5 }, 8, null }, // SET 4, L
+                    { new byte[] { 0xcb, 0xe6 }, 15, static c => c.State.HL = 0x0100 }, // SET 4, (HL)
+                    { new byte[] { 0xcb, 0xe7 }, 8, null }, // SET 4, A
+                    { new byte[] { 0xcb, 0xe8 }, 8, null }, // SET 5, B
+                    { new byte[] { 0xcb, 0xe9 }, 8, null }, // SET 5, C
+                    { new byte[] { 0xcb, 0xea }, 8, null }, // SET 5, D
+                    { new byte[] { 0xcb, 0xeb }, 8, null }, // SET 5, E
+                    { new byte[] { 0xcb, 0xec }, 8, null }, // SET 5, H
+                    { new byte[] { 0xcb, 0xed }, 8, null }, // SET 5, L
+                    { new byte[] { 0xcb, 0xee }, 15, static c => c.State.HL = 0x0100 }, // SET 5, (HL)
+                    { new byte[] { 0xcb, 0xef }, 8, null }, // SET 5, A
+                    { new byte[] { 0xcb, 0xf0 }, 8, null }, // SET 6, B
+                    { new byte[] { 0xcb, 0xf1 }, 8, null }, // SET 6, C
+                    { new byte[] { 0xcb, 0xf2 }, 8, null }, // SET 6, D
+                    { new byte[] { 0xcb, 0xf3 }, 8, null }, // SET 6, E
+                    { new byte[] { 0xcb, 0xf4 }, 8, null }, // SET 6, H
+                    { new byte[] { 0xcb, 0xf5 }, 8, null }, // SET 6, L
+                    { new byte[] { 0xcb, 0xf6 }, 15, static c => c.State.HL = 0x0100 }, // SET 6, (HL)
+                    { new byte[] { 0xcb, 0xf7 }, 8, null }, // SET 6, A
+                    { new byte[] { 0xcb, 0xf8 }, 8, null }, // SET 7, B
+                    { new byte[] { 0xcb, 0xf9 }, 8, null }, // SET 7, C
+                    { new byte[] { 0xcb, 0xfa }, 8, null }, // SET 7, D
+                    { new byte[] { 0xcb, 0xfb }, 8, null }, // SET 7, E
+                    { new byte[] { 0xcb, 0xfc }, 8, null }, // SET 7, H
+                    { new byte[] { 0xcb, 0xfd }, 8, null }, // SET 7, L
+                    { new byte[] { 0xcb, 0xfe }, 15, static c => c.State.HL = 0x0100 }, // SET 7, (HL)
+                    { new byte[] { 0xcb, 0xff }, 8, null }, // SET 7, A
                 };
 
             [Theory]
@@ -51,15 +314,20 @@ namespace RetroEmu
                 bus.LoadAt(0x0000, code);
 
                 var cpu = new Z80Cpu(bus, bus);
-                initialize?.Invoke(cpu);
 
                 for (var i = 0; i <= 255; i++)
                 {
                     cpu.Reset();
+                    initialize?.Invoke(cpu);
                     cpu.State.F = (byte)i;
 
                     TestHelper.AdvanceTicks(cpu, tStates);
                     Assert.Equal(i, cpu.State.F);
+                }
+
+                for (ushort i = 0; i < code.Length; i++)
+                {
+                    Assert.Equal(code[i], bus.ReadByte(i));
                 }
             }
         }
