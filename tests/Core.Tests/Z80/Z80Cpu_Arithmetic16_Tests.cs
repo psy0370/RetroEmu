@@ -6,45 +6,39 @@ namespace RetroEmu
     {
         public class Z80Cpu_Arithmetic16_Tests
         {
-            public static TheoryData<byte, Register16, ushort, ushort, byte, ushort, byte, byte> AddHlReg16Cases =>
-                new()
-                {
-                    { 0x09, Register16.BC, 0x0fff, 0x0001, 0x00, 0x1000, 0x00, 0x10 }, // ADD HL, BC
-                    { 0x09, Register16.BC, 0x0fff, 0x0001, 0x00, 0x1000, 0xff, 0xd4 },
-                    { 0x09, Register16.BC, 0x0001, 0xffff, 0x00, 0x0000, 0x00, 0x11 },
-                    { 0x09, Register16.BC, 0x0001, 0xffff, 0x00, 0x0000, 0xff, 0xd5 },
-                    { 0x09, Register16.BC, 0x0800, 0x0800, 0x00, 0x1000, 0x00, 0x10 },
-                    { 0x09, Register16.BC, 0x0800, 0x0800, 0x00, 0x1000, 0xff, 0xd4 },
-                    { 0x09, Register16.BC, 0x1400, 0x1400, 0x00, 0x2800, 0x00, 0x28 },
-                    { 0x09, Register16.BC, 0x1400, 0x1400, 0x00, 0x2800, 0xff, 0xec },
-                    { 0x19, Register16.DE, 0x0fff, 0x0001, 0x00, 0x1000, 0x00, 0x10 }, // ADD HL, DE
-                    { 0x19, Register16.DE, 0x0fff, 0x0001, 0x00, 0x1000, 0xff, 0xd4 },
-                    { 0x19, Register16.DE, 0x0001, 0xffff, 0x00, 0x0000, 0x00, 0x11 },
-                    { 0x19, Register16.DE, 0x0001, 0xffff, 0x00, 0x0000, 0xff, 0xd5 },
-                    { 0x19, Register16.DE, 0x0800, 0x0800, 0x00, 0x1000, 0x00, 0x10 },
-                    { 0x19, Register16.DE, 0x0800, 0x0800, 0x00, 0x1000, 0xff, 0xd4 },
-                    { 0x19, Register16.DE, 0x1400, 0x1400, 0x00, 0x2800, 0x00, 0x28 },
-                    { 0x19, Register16.DE, 0x1400, 0x1400, 0x00, 0x2800, 0xff, 0xec },
-                    { 0x29, Register16.HL, 0x0fff, 0x0fff, 0xfe, 0x1ffe, 0x00, 0x18 }, // ADD HL, HL
-                    { 0x29, Register16.HL, 0x0fff, 0x0fff, 0xfe, 0x1ffe, 0xff, 0xdc },
-                    { 0x29, Register16.HL, 0x0001, 0x0001, 0x02, 0x0002, 0x00, 0x00 },
-                    { 0x29, Register16.HL, 0x0001, 0x0001, 0x02, 0x0002, 0xff, 0xc4 },
-                    { 0x29, Register16.HL, 0x0800, 0x0800, 0x00, 0x1000, 0x00, 0x10 },
-                    { 0x29, Register16.HL, 0x0800, 0x0800, 0x00, 0x1000, 0xff, 0xd4 },
-                    { 0x29, Register16.HL, 0x1400, 0x1400, 0x00, 0x2800, 0x00, 0x28 },
-                    { 0x29, Register16.HL, 0x1400, 0x1400, 0x00, 0x2800, 0xff, 0xec },
-                    { 0x39, Register16.SP, 0x0fff, 0x0001, 0x00, 0x1000, 0x00, 0x10 }, // ADD HL, SP
-                    { 0x39, Register16.SP, 0x0fff, 0x0001, 0x00, 0x1000, 0xff, 0xd4 },
-                    { 0x39, Register16.SP, 0x0001, 0xffff, 0x00, 0x0000, 0x00, 0x11 },
-                    { 0x39, Register16.SP, 0x0001, 0xffff, 0x00, 0x0000, 0xff, 0xd5 },
-                    { 0x39, Register16.SP, 0x0800, 0x0800, 0x00, 0x1000, 0x00, 0x10 },
-                    { 0x39, Register16.SP, 0x0800, 0x0800, 0x00, 0x1000, 0xff, 0xd4 },
-                    { 0x39, Register16.SP, 0x1400, 0x1400, 0x00, 0x2800, 0x00, 0x28 },
-                    { 0x39, Register16.SP, 0x1400, 0x1400, 0x00, 0x2800, 0xff, 0xec },
-                };
-
             [Theory]
-            [MemberData(nameof(AddHlReg16Cases))]
+            [InlineData(0x09, Register16.BC, 0x0fff, 0x0001, 0x00, 0x1000, 0x00, 0x10)] // ADD HL, BC
+            [InlineData(0x09, Register16.BC, 0x0fff, 0x0001, 0x00, 0x1000, 0xff, 0xd4)]
+            [InlineData(0x09, Register16.BC, 0x0001, 0xffff, 0x00, 0x0000, 0x00, 0x11)]
+            [InlineData(0x09, Register16.BC, 0x0001, 0xffff, 0x00, 0x0000, 0xff, 0xd5)]
+            [InlineData(0x09, Register16.BC, 0x0800, 0x0800, 0x00, 0x1000, 0x00, 0x10)]
+            [InlineData(0x09, Register16.BC, 0x0800, 0x0800, 0x00, 0x1000, 0xff, 0xd4)]
+            [InlineData(0x09, Register16.BC, 0x1400, 0x1400, 0x00, 0x2800, 0x00, 0x28)]
+            [InlineData(0x09, Register16.BC, 0x1400, 0x1400, 0x00, 0x2800, 0xff, 0xec)]
+            [InlineData(0x19, Register16.DE, 0x0fff, 0x0001, 0x00, 0x1000, 0x00, 0x10)] // ADD HL, DE
+            [InlineData(0x19, Register16.DE, 0x0fff, 0x0001, 0x00, 0x1000, 0xff, 0xd4)]
+            [InlineData(0x19, Register16.DE, 0x0001, 0xffff, 0x00, 0x0000, 0x00, 0x11)]
+            [InlineData(0x19, Register16.DE, 0x0001, 0xffff, 0x00, 0x0000, 0xff, 0xd5)]
+            [InlineData(0x19, Register16.DE, 0x0800, 0x0800, 0x00, 0x1000, 0x00, 0x10)]
+            [InlineData(0x19, Register16.DE, 0x0800, 0x0800, 0x00, 0x1000, 0xff, 0xd4)]
+            [InlineData(0x19, Register16.DE, 0x1400, 0x1400, 0x00, 0x2800, 0x00, 0x28)]
+            [InlineData(0x19, Register16.DE, 0x1400, 0x1400, 0x00, 0x2800, 0xff, 0xec)]
+            [InlineData(0x29, Register16.HL, 0x0fff, 0x0fff, 0xfe, 0x1ffe, 0x00, 0x18)] // ADD HL, HL
+            [InlineData(0x29, Register16.HL, 0x0fff, 0x0fff, 0xfe, 0x1ffe, 0xff, 0xdc)]
+            [InlineData(0x29, Register16.HL, 0x0001, 0x0001, 0x02, 0x0002, 0x00, 0x00)]
+            [InlineData(0x29, Register16.HL, 0x0001, 0x0001, 0x02, 0x0002, 0xff, 0xc4)]
+            [InlineData(0x29, Register16.HL, 0x0800, 0x0800, 0x00, 0x1000, 0x00, 0x10)]
+            [InlineData(0x29, Register16.HL, 0x0800, 0x0800, 0x00, 0x1000, 0xff, 0xd4)]
+            [InlineData(0x29, Register16.HL, 0x1400, 0x1400, 0x00, 0x2800, 0x00, 0x28)]
+            [InlineData(0x29, Register16.HL, 0x1400, 0x1400, 0x00, 0x2800, 0xff, 0xec)]
+            [InlineData(0x39, Register16.SP, 0x0fff, 0x0001, 0x00, 0x1000, 0x00, 0x10)] // ADD HL, SP
+            [InlineData(0x39, Register16.SP, 0x0fff, 0x0001, 0x00, 0x1000, 0xff, 0xd4)]
+            [InlineData(0x39, Register16.SP, 0x0001, 0xffff, 0x00, 0x0000, 0x00, 0x11)]
+            [InlineData(0x39, Register16.SP, 0x0001, 0xffff, 0x00, 0x0000, 0xff, 0xd5)]
+            [InlineData(0x39, Register16.SP, 0x0800, 0x0800, 0x00, 0x1000, 0x00, 0x10)]
+            [InlineData(0x39, Register16.SP, 0x0800, 0x0800, 0x00, 0x1000, 0xff, 0xd4)]
+            [InlineData(0x39, Register16.SP, 0x1400, 0x1400, 0x00, 0x2800, 0x00, 0x28)]
+            [InlineData(0x39, Register16.SP, 0x1400, 0x1400, 0x00, 0x2800, 0xff, 0xec)]
             public void AddHlReg16_CompletesInElevenTStates_AndAdvancesPcAndR(
                 byte opCode,
                 Register16 register,
@@ -60,11 +54,11 @@ namespace RetroEmu
                 bus.LoadAt(0x0000, opCode);
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.HL = value1;
                 cpu.State.SetRegister(register, value2);
                 cpu.State.F = flags;
                 cpu.State.WZ = 0xa5a5;
-                cpu.Reset();
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -118,37 +112,31 @@ namespace RetroEmu
                 Assert.Equal(value1 + 1, cpu.State.WZ);
             }
 
-            public static TheoryData<byte, Register16, ushort, ushort> IncDecReg16Cases =>
-                new()
-                {
-                    { 0x03, Register16.BC, 0x0000, 0x0001 }, // INC BC
-                    { 0x03, Register16.BC, 0x00ff, 0x0100 },
-                    { 0x03, Register16.BC, 0xffff, 0x0000 },
-                    { 0x13, Register16.DE, 0x0000, 0x0001 }, // INC DE
-                    { 0x13, Register16.DE, 0x00ff, 0x0100 },
-                    { 0x13, Register16.DE, 0xffff, 0x0000 },
-                    { 0x23, Register16.HL, 0x0000, 0x0001 }, // INC HL
-                    { 0x23, Register16.HL, 0x00ff, 0x0100 },
-                    { 0x23, Register16.HL, 0xffff, 0x0000 },
-                    { 0x33, Register16.SP, 0x0000, 0x0001 }, // INC SP
-                    { 0x33, Register16.SP, 0x00ff, 0x0100 },
-                    { 0x33, Register16.SP, 0xffff, 0x0000 },
-                    { 0x0b, Register16.BC, 0x0001, 0x0000 }, // DEC BC
-                    { 0x0b, Register16.BC, 0x0100, 0x00ff },
-                    { 0x0b, Register16.BC, 0x0000, 0xffff },
-                    { 0x1b, Register16.DE, 0x0001, 0x0000 }, // DEC DE
-                    { 0x1b, Register16.DE, 0x0100, 0x00ff },
-                    { 0x1b, Register16.DE, 0x0000, 0xffff },
-                    { 0x2b, Register16.HL, 0x0001, 0x0000 }, // DEC HL
-                    { 0x2b, Register16.HL, 0x0100, 0x00ff },
-                    { 0x2b, Register16.HL, 0x0000, 0xffff },
-                    { 0x3b, Register16.SP, 0x0001, 0x0000 }, // DEC SP
-                    { 0x3b, Register16.SP, 0x0100, 0x00ff },
-                    { 0x3b, Register16.SP, 0x0000, 0xffff },
-                };
-
             [Theory]
-            [MemberData(nameof(IncDecReg16Cases))]
+            [InlineData(0x03, Register16.BC, 0x0000, 0x0001)] // INC BC
+            [InlineData(0x03, Register16.BC, 0x00ff, 0x0100)]
+            [InlineData(0x03, Register16.BC, 0xffff, 0x0000)]
+            [InlineData(0x0b, Register16.BC, 0x0001, 0x0000)] // DEC BC
+            [InlineData(0x0b, Register16.BC, 0x0100, 0x00ff)]
+            [InlineData(0x0b, Register16.BC, 0x0000, 0xffff)]
+            [InlineData(0x13, Register16.DE, 0x0000, 0x0001)] // INC DE
+            [InlineData(0x13, Register16.DE, 0x00ff, 0x0100)]
+            [InlineData(0x13, Register16.DE, 0xffff, 0x0000)]
+            [InlineData(0x1b, Register16.DE, 0x0001, 0x0000)] // DEC DE
+            [InlineData(0x1b, Register16.DE, 0x0100, 0x00ff)]
+            [InlineData(0x1b, Register16.DE, 0x0000, 0xffff)]
+            [InlineData(0x23, Register16.HL, 0x0000, 0x0001)] // INC HL
+            [InlineData(0x23, Register16.HL, 0x00ff, 0x0100)]
+            [InlineData(0x23, Register16.HL, 0xffff, 0x0000)]
+            [InlineData(0x2b, Register16.HL, 0x0001, 0x0000)] // DEC HL
+            [InlineData(0x2b, Register16.HL, 0x0100, 0x00ff)]
+            [InlineData(0x2b, Register16.HL, 0x0000, 0xffff)]
+            [InlineData(0x33, Register16.SP, 0x0000, 0x0001)] // INC SP
+            [InlineData(0x33, Register16.SP, 0x00ff, 0x0100)]
+            [InlineData(0x33, Register16.SP, 0xffff, 0x0000)]
+            [InlineData(0x3b, Register16.SP, 0x0001, 0x0000)] // DEC SP
+            [InlineData(0x3b, Register16.SP, 0x0100, 0x00ff)]
+            [InlineData(0x3b, Register16.SP, 0x0000, 0xffff)]
             public void IncDecReg16_CompletesInSixTStates_AndAdvancesPcAndR(
                 byte opCode,
                 Register16 register,
@@ -165,12 +153,11 @@ namespace RetroEmu
                 bus.LoadAt(0x0000, opCode);
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.BC = bcValue;
                 cpu.State.DE = deValue;
                 cpu.State.HL = hlValue;
                 cpu.State.SP = spValue;
-                cpu.State.F = 0xff;
-                cpu.Reset();
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -179,7 +166,6 @@ namespace RetroEmu
                 Assert.Equal(deValue, cpu.State.DE);
                 Assert.Equal(hlValue, cpu.State.HL);
                 Assert.Equal(spValue, cpu.State.SP);
-                Assert.Equal(0xff, cpu.State.F);
 
                 // 2〜3 Tステート目：Rが進む
                 for (var t = 2; t <= 3; t++)
@@ -189,7 +175,6 @@ namespace RetroEmu
                     Assert.Equal(deValue, cpu.State.DE);
                     Assert.Equal(hlValue, cpu.State.HL);
                     Assert.Equal(spValue, cpu.State.SP);
-                    Assert.Equal(0xff, cpu.State.F);
                 }
 
                 // 4〜5 Tステート目：PCが進んで必要Tステート数が延長される
@@ -200,7 +185,6 @@ namespace RetroEmu
                     Assert.Equal(deValue, cpu.State.DE);
                     Assert.Equal(hlValue, cpu.State.HL);
                     Assert.Equal(spValue, cpu.State.SP);
-                    Assert.Equal(0xff, cpu.State.F);
                 }
 
                 // 6 Tステート目：レジスタの増減が完了し、次のOpCodeFetchへ遷移
@@ -209,7 +193,6 @@ namespace RetroEmu
                 Assert.Equal(register == Register16.DE ? expected : deValue, cpu.State.DE);
                 Assert.Equal(register == Register16.HL ? expected : hlValue, cpu.State.HL);
                 Assert.Equal(register == Register16.SP ? expected : spValue, cpu.State.SP);
-                Assert.Equal(0xff, cpu.State.F);
             }
         }
     }

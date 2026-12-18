@@ -6,68 +6,63 @@ namespace RetroEmu
     {
         public class Z80Cpu_Arithmetic8_Tests
         {
-            public static TheoryData<byte, byte, byte> Arithmetic8RegCases =>
-                new()
-                {
-                    { 0x80, 0x77, 0x88 }, // ADD A, B
-                    { 0x81, 0x77, 0x99 }, // ADD A, C
-                    { 0x82, 0x77, 0xaa }, // ADD A, D
-                    { 0x83, 0x77, 0xbb }, // ADD A, E
-                    { 0x84, 0x77, 0xcc }, // ADD A, H
-                    { 0x85, 0x77, 0xdd }, // ADD A, L
-                    { 0x87, 0x77, 0xee }, // ADD A, A
-                    { 0x88, 0x77, 0x89 }, // ADC A, B
-                    { 0x89, 0x77, 0x9a }, // ADC A, C
-                    { 0x8a, 0x77, 0xab }, // ADC A, D
-                    { 0x8b, 0x77, 0xbc }, // ADC A, E
-                    { 0x8c, 0x77, 0xcd }, // ADC A, H
-                    { 0x8d, 0x77, 0xde }, // ADC A, L
-                    { 0x8f, 0x77, 0xef }, // ADC A, A
-                    { 0x90, 0x77, 0x66 }, // SUB B
-                    { 0x91, 0x77, 0x55 }, // SUB C
-                    { 0x92, 0x77, 0x44 }, // SUB D
-                    { 0x93, 0x77, 0x33 }, // SUB E
-                    { 0x94, 0x77, 0x22 }, // SUB H
-                    { 0x95, 0x77, 0x11 }, // SUB L
-                    { 0x97, 0x77, 0x00 }, // SUB A
-                    { 0x98, 0x77, 0x65 }, // SBC A, B
-                    { 0x99, 0x77, 0x54 }, // SBC A, C
-                    { 0x9a, 0x77, 0x43 }, // SBC A, D
-                    { 0x9b, 0x77, 0x32 }, // SBC A, E
-                    { 0x9c, 0x77, 0x21 }, // SBC A, H
-                    { 0x9d, 0x77, 0x10 }, // SBC A, L
-                    { 0x9f, 0x77, 0xff }, // SBC A, A
-                    { 0xa0, 0x5a, 0x10 }, // AND B
-                    { 0xa1, 0x5a, 0x02 }, // AND C
-                    { 0xa2, 0x5a, 0x12 }, // AND D
-                    { 0xa3, 0x5a, 0x40 }, // AND E
-                    { 0xa4, 0x5a, 0x50 }, // AND H
-                    { 0xa5, 0x5a, 0x42 }, // AND L
-                    { 0xa7, 0x5a, 0x5a }, // AND A
-                    { 0xb0, 0x5a, 0x5b }, // OR B
-                    { 0xb1, 0x5a, 0x7a }, // OR C
-                    { 0xb2, 0x5a, 0x7b }, // OR D
-                    { 0xb3, 0x5a, 0x5e }, // OR E
-                    { 0xb4, 0x5a, 0x5f }, // OR H
-                    { 0xb5, 0x5a, 0x7e }, // OR L
-                    { 0xb7, 0x5a, 0x5a }, // OR A
-                    { 0xa8, 0x5a, 0x4b }, // XOR B
-                    { 0xa9, 0x5a, 0x78 }, // XOR C
-                    { 0xaa, 0x5a, 0x69 }, // XOR D
-                    { 0xab, 0x5a, 0x1e }, // XOR E
-                    { 0xac, 0x5a, 0x0f }, // XOR H
-                    { 0xad, 0x5a, 0x3c }, // XOR L
-                    { 0xaf, 0x5a, 0x00 }, // XOR A
-                };
-
             [Theory]
-            [MemberData(nameof(Arithmetic8RegCases))]
+            [InlineData(0x80, 0x77, 0x88)] // ADD A, B
+            [InlineData(0x81, 0x77, 0x99)] // ADD A, C
+            [InlineData(0x82, 0x77, 0xaa)] // ADD A, D
+            [InlineData(0x83, 0x77, 0xbb)] // ADD A, E
+            [InlineData(0x84, 0x77, 0xcc)] // ADD A, H
+            [InlineData(0x85, 0x77, 0xdd)] // ADD A, L
+            [InlineData(0x87, 0x77, 0xee)] // ADD A, A
+            [InlineData(0x88, 0x77, 0x89)] // ADC A, B
+            [InlineData(0x89, 0x77, 0x9a)] // ADC A, C
+            [InlineData(0x8a, 0x77, 0xab)] // ADC A, D
+            [InlineData(0x8b, 0x77, 0xbc)] // ADC A, E
+            [InlineData(0x8c, 0x77, 0xcd)] // ADC A, H
+            [InlineData(0x8d, 0x77, 0xde)] // ADC A, L
+            [InlineData(0x8f, 0x77, 0xef)] // ADC A, A
+            [InlineData(0x90, 0x77, 0x66)] // SUB B
+            [InlineData(0x91, 0x77, 0x55)] // SUB C
+            [InlineData(0x92, 0x77, 0x44)] // SUB D
+            [InlineData(0x93, 0x77, 0x33)] // SUB E
+            [InlineData(0x94, 0x77, 0x22)] // SUB H
+            [InlineData(0x95, 0x77, 0x11)] // SUB L
+            [InlineData(0x97, 0x77, 0x00)] // SUB A
+            [InlineData(0x98, 0x77, 0x65)] // SBC A, B
+            [InlineData(0x99, 0x77, 0x54)] // SBC A, C
+            [InlineData(0x9a, 0x77, 0x43)] // SBC A, D
+            [InlineData(0x9b, 0x77, 0x32)] // SBC A, E
+            [InlineData(0x9c, 0x77, 0x21)] // SBC A, H
+            [InlineData(0x9d, 0x77, 0x10)] // SBC A, L
+            [InlineData(0x9f, 0x77, 0xff)] // SBC A, A
+            [InlineData(0xa0, 0x5a, 0x10)] // AND B
+            [InlineData(0xa1, 0x5a, 0x02)] // AND C
+            [InlineData(0xa2, 0x5a, 0x12)] // AND D
+            [InlineData(0xa3, 0x5a, 0x40)] // AND E
+            [InlineData(0xa4, 0x5a, 0x50)] // AND H
+            [InlineData(0xa5, 0x5a, 0x42)] // AND L
+            [InlineData(0xa7, 0x5a, 0x5a)] // AND A
+            [InlineData(0xb0, 0x5a, 0x5b)] // OR B
+            [InlineData(0xb1, 0x5a, 0x7a)] // OR C
+            [InlineData(0xb2, 0x5a, 0x7b)] // OR D
+            [InlineData(0xb3, 0x5a, 0x5e)] // OR E
+            [InlineData(0xb4, 0x5a, 0x5f)] // OR H
+            [InlineData(0xb5, 0x5a, 0x7e)] // OR L
+            [InlineData(0xb7, 0x5a, 0x5a)] // OR A
+            [InlineData(0xa8, 0x5a, 0x4b)] // XOR B
+            [InlineData(0xa9, 0x5a, 0x78)] // XOR C
+            [InlineData(0xaa, 0x5a, 0x69)] // XOR D
+            [InlineData(0xab, 0x5a, 0x1e)] // XOR E
+            [InlineData(0xac, 0x5a, 0x0f)] // XOR H
+            [InlineData(0xad, 0x5a, 0x3c)] // XOR L
+            [InlineData(0xaf, 0x5a, 0x00)] // XOR A
             public void Arithmetic8Reg_CompletesInFourTStates_AndAdvancesPcAndR(byte opCode, byte a, byte expected)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode);
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.B = 0x11;
                 cpu.State.C = 0x22;
                 cpu.State.D = 0x33;
@@ -76,7 +71,6 @@ namespace RetroEmu
                 cpu.State.L = 0x66;
                 cpu.State.A = a;
                 cpu.State.F = 0xff;
-                cpu.Reset();
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -112,30 +106,21 @@ namespace RetroEmu
                 Assert.Equal(expected, cpu.State.A);
             }
 
-            public static TheoryData<byte, Register8> CpRegCases
-            {
-                get
-                {
-                    var data = new TheoryData<byte, Register8>();
-
-                    foreach (var register in Enum.GetValues<Register8>())
-                    {
-                        var opCode = (byte)(0xb8 | (byte)register);
-                        data.Add(opCode, register);
-                    }
-
-                    return data;
-                }
-            }
-
             [Theory]
-            [MemberData(nameof(CpRegCases))]
+            [InlineData(0xb8, Register8.B)] // CP B
+            [InlineData(0xb9, Register8.C)] // CP C
+            [InlineData(0xba, Register8.D)] // CP D
+            [InlineData(0xbb, Register8.E)] // CP E
+            [InlineData(0xbc, Register8.H)] // CP H
+            [InlineData(0xbd, Register8.L)] // CP L
+            [InlineData(0xbf, Register8.A)] // CP A
             public void CpReg_CompletesInFourTStates_AndAdvancesPcAndR(byte opCode, Register8 srcReg)
             {
                 var bus = new TestBus();
-                bus.LoadAt(0x0000, opCode); // CP r
+                bus.LoadAt(0x0000, opCode);
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.B = (byte)(srcReg == Register8.B ? 0x77 : 0x11);
                 cpu.State.C = (byte)(srcReg == Register8.C ? 0x77 : 0x22);
                 cpu.State.D = (byte)(srcReg == Register8.D ? 0x77 : 0x33);
@@ -143,7 +128,6 @@ namespace RetroEmu
                 cpu.State.H = (byte)(srcReg == Register8.H ? 0x77 : 0x55);
                 cpu.State.L = (byte)(srcReg == Register8.L ? 0x77 : 0x66);
                 cpu.State.A = 0x77;
-                cpu.Reset();
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -180,21 +164,15 @@ namespace RetroEmu
                 Assert.True(cpu.State.Zero);
             }
 
-            public static TheoryData<byte, byte, byte, byte, bool> Arithmetic8RegImm8Cases =>
-                new()
-                {
-                    { 0xc6, 0x77, 0x88, 0xff, false }, // ADD A, n
-                    { 0xce, 0x77, 0x88, 0x00, true }, // ADC A, n
-                    { 0xd6, 0x77, 0x88, 0xef, false }, // SUB n
-                    { 0xde, 0x77, 0x88, 0xee, false }, // SBC A, n
-                    { 0xe6, 0x5a, 0x88, 0x08, false }, // AND n
-                    { 0xf6, 0x5a, 0x88, 0xda, false }, // OR n
-                    { 0xee, 0x5a, 0x88, 0xd2, false }, // XOR n
-                    { 0xfe, 0x77, 0x88, 0x77, false }, // CP n
-                };
-
             [Theory]
-            [MemberData(nameof(Arithmetic8RegImm8Cases))]
+            [InlineData(0xc6, 0x77, 0x88, 0xff, false)] // ADD A, n
+            [InlineData(0xce, 0x77, 0x88, 0x00, true)] // ADC A, n
+            [InlineData(0xd6, 0x77, 0x88, 0xef, false)] // SUB n
+            [InlineData(0xde, 0x77, 0x88, 0xee, false)] // SBC A, n
+            [InlineData(0xe6, 0x5a, 0x88, 0x08, false)] // AND n
+            [InlineData(0xee, 0x5a, 0x88, 0xd2, false)] // XOR n
+            [InlineData(0xf6, 0x5a, 0x88, 0xda, false)] // OR n
+            [InlineData(0xfe, 0x77, 0x88, 0x77, false)] // CP n
             public void Arithmetic8RegImm8_CompletesInSevenTStates_AndAdvancesPcAndR(
                 byte opCode,
                 byte a,
@@ -207,6 +185,7 @@ namespace RetroEmu
                 bus.LoadAt(0x0000, opCode, value);
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.B = 0x11;
                 cpu.State.C = 0x22;
                 cpu.State.D = 0x33;
@@ -215,7 +194,6 @@ namespace RetroEmu
                 cpu.State.L = 0x34;
                 cpu.State.A = a;
                 cpu.State.F = 0xff;
-                cpu.Reset();
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -265,21 +243,15 @@ namespace RetroEmu
                 Assert.Equal(zero, cpu.State.Zero);
             }
 
-            public static TheoryData<byte, byte, byte, byte, bool> Arithmetic8IndirectHlCases =>
-                new()
-                {
-                    { 0x86, 0x77, 0x88, 0xff, false }, // ADD A, (HL)
-                    { 0x8e, 0x77, 0x88, 0x00, true }, // ADC A, (HL)
-                    { 0x96, 0x77, 0x88, 0xef, false }, // SUB (HL)
-                    { 0x9e, 0x77, 0x88, 0xee, false }, // SBC A, (HL)
-                    { 0xa6, 0x5a, 0x88, 0x08, false }, // AND (HL)
-                    { 0xb6, 0x5a, 0x88, 0xda, false }, // OR (HL)
-                    { 0xae, 0x5a, 0x88, 0xd2, false }, // XOR (HL)
-                    { 0xbe, 0x77, 0x88, 0x77, false }, // CP (HL)
-                };
-
             [Theory]
-            [MemberData(nameof(Arithmetic8IndirectHlCases))]
+            [InlineData(0x86, 0x77, 0x88, 0xff, false)] // ADD A, (HL)
+            [InlineData(0x8e, 0x77, 0x88, 0x00, true)] // ADC A, (HL)
+            [InlineData(0x96, 0x77, 0x88, 0xef, false)] // SUB (HL)
+            [InlineData(0x9e, 0x77, 0x88, 0xee, false)] // SBC A, (HL)
+            [InlineData(0xa6, 0x5a, 0x88, 0x08, false)] // AND (HL)
+            [InlineData(0xae, 0x5a, 0x88, 0xd2, false)] // XOR (HL)
+            [InlineData(0xb6, 0x5a, 0x88, 0xda, false)] // OR (HL)
+            [InlineData(0xbe, 0x77, 0x88, 0x77, false)] // CP (HL)
             public void Arithmetic8IndirectHl_CompletesInSevenTStates_AndAdvancesPcAndR(
                 byte opCode,
                 byte a,
@@ -293,6 +265,7 @@ namespace RetroEmu
                 bus.LoadAt(0x1234, value);
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.B = 0x11;
                 cpu.State.C = 0x22;
                 cpu.State.D = 0x33;
@@ -301,7 +274,6 @@ namespace RetroEmu
                 cpu.State.L = 0x34;
                 cpu.State.A = a;
                 cpu.State.F = 0xff;
-                cpu.Reset();
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -351,158 +323,110 @@ namespace RetroEmu
                 Assert.Equal(zero, cpu.State.Zero);
             }
 
-            public static TheoryData<byte, byte, byte, byte, byte> AddRegFlagsCases =>
-                new()
-                {
-                    { 0x00, 0x00, 0x00, 0xff, 0x40 },
-                    { 0x0e, 0x01, 0x0f, 0xff, 0x08 },
-                    { 0x0f, 0x01, 0x10, 0xff, 0x10 },
-                    { 0x50, 0xf0, 0x40, 0xff, 0x01 },
-                    { 0x7e, 0x01, 0x7f, 0xff, 0x28 },
-                    { 0x7f, 0x01, 0x80, 0xff, 0x94 },
-                    { 0x80, 0x80, 0x00, 0xff, 0x45 },
-                    { 0xff, 0x01, 0x00, 0xff, 0x51 },
-                    { 0xff, 0x80, 0x7f, 0xff, 0x2d },
-                    { 0xff, 0xff, 0xfe, 0xff, 0xb9 },
-                };
-
             [Theory]
-            [MemberData(nameof(AddRegFlagsCases))]
+            [InlineData(0x00, 0x00, 0x00, 0xff, 0x40)]
+            [InlineData(0x0e, 0x01, 0x0f, 0xff, 0x08)]
+            [InlineData(0x0f, 0x01, 0x10, 0xff, 0x10)]
+            [InlineData(0x50, 0xf0, 0x40, 0xff, 0x01)]
+            [InlineData(0x7e, 0x01, 0x7f, 0xff, 0x28)]
+            [InlineData(0x7f, 0x01, 0x80, 0xff, 0x94)]
+            [InlineData(0x80, 0x80, 0x00, 0xff, 0x45)]
+            [InlineData(0xff, 0x01, 0x00, 0xff, 0x51)]
+            [InlineData(0xff, 0x80, 0x7f, 0xff, 0x2d)]
+            [InlineData(0xff, 0xff, 0xfe, 0xff, 0xb9)]
             public void AddReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
                 AluReg_SetsFlags(0x80, a, value, result, flags, expected);
 
-            public static TheoryData<byte, byte, byte, byte, byte> AdcRegFlagsCases =>
-                new()
-                {
-                    { 0x00, 0x00, 0x00, 0x00, 0x40 },
-                    { 0x00, 0x00, 0x01, 0xff, 0x00 },
-                    { 0x0e, 0x01, 0x10, 0xff, 0x10 },
-                    { 0x0f, 0x00, 0x0f, 0x00, 0x08 },
-                    { 0x0f, 0x00, 0x10, 0xff, 0x10 },
-                    { 0x7f, 0x00, 0x7f, 0x00, 0x28 },
-                    { 0x7f, 0x00, 0x80, 0xff, 0x94 },
-                    { 0x80, 0x7f, 0x00, 0xff, 0x51 },
-                    { 0x80, 0x80, 0x00, 0x00, 0x45 },
-                    { 0x80, 0x80, 0x01, 0xff, 0x05 },
-                    { 0xff, 0x00, 0xff, 0x00, 0xa8 },
-                    { 0xff, 0x00, 0x00, 0xff, 0x51 },
-                    { 0xff, 0xff, 0xfe, 0x00, 0xb9 },
-                    { 0xff, 0xff, 0xff, 0xff, 0xb9 },
-                };
-
             [Theory]
-            [MemberData(nameof(AdcRegFlagsCases))]
+            [InlineData(0x00, 0x00, 0x00, 0x00, 0x40)]
+            [InlineData(0x00, 0x00, 0x01, 0xff, 0x00)]
+            [InlineData(0x0e, 0x01, 0x10, 0xff, 0x10)]
+            [InlineData(0x0f, 0x00, 0x0f, 0x00, 0x08)]
+            [InlineData(0x0f, 0x00, 0x10, 0xff, 0x10)]
+            [InlineData(0x7f, 0x00, 0x7f, 0x00, 0x28)]
+            [InlineData(0x7f, 0x00, 0x80, 0xff, 0x94)]
+            [InlineData(0x80, 0x7f, 0x00, 0xff, 0x51)]
+            [InlineData(0x80, 0x80, 0x00, 0x00, 0x45)]
+            [InlineData(0x80, 0x80, 0x01, 0xff, 0x05)]
+            [InlineData(0xff, 0x00, 0xff, 0x00, 0xa8)]
+            [InlineData(0xff, 0x00, 0x00, 0xff, 0x51)]
+            [InlineData(0xff, 0xff, 0xfe, 0x00, 0xb9)]
+            [InlineData(0xff, 0xff, 0xff, 0xff, 0xb9)]
             public void AdcReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
                 AluReg_SetsFlags(0x88, a, value, result, flags, expected);
 
-            public static TheoryData<byte, byte, byte, byte, byte> SubRegFlagsCases =>
-                new()
-                {
-                    { 0x00, 0x00, 0x00, 0xff, 0x42 },
-                    { 0x00, 0x01, 0xff, 0x00, 0xbb },
-                    { 0x01, 0x02, 0xff, 0x00, 0xbb },
-                    { 0x10, 0x00, 0x10, 0xff, 0x02 },
-                    { 0x10, 0x01, 0x0f, 0x00, 0x1a },
-                    { 0x7f, 0xff, 0x80, 0x00, 0x87 },
-                    { 0x80, 0x01, 0x7f, 0x00, 0x3e },
-                    { 0x80, 0x80, 0x00, 0xff, 0x42 },
-                    { 0x50, 0xf0, 0x60, 0xff, 0x23 },
-                    { 0xff, 0xff, 0x00, 0x00, 0x42 },
-                };
-
             [Theory]
-            [MemberData(nameof(SubRegFlagsCases))]
+            [InlineData(0x00, 0x00, 0x00, 0xff, 0x42)]
+            [InlineData(0x00, 0x01, 0xff, 0x00, 0xbb)]
+            [InlineData(0x01, 0x02, 0xff, 0x00, 0xbb)]
+            [InlineData(0x10, 0x00, 0x10, 0xff, 0x02)]
+            [InlineData(0x10, 0x01, 0x0f, 0x00, 0x1a)]
+            [InlineData(0x7f, 0xff, 0x80, 0x00, 0x87)]
+            [InlineData(0x80, 0x01, 0x7f, 0x00, 0x3e)]
+            [InlineData(0x80, 0x80, 0x00, 0xff, 0x42)]
+            [InlineData(0x50, 0xf0, 0x60, 0xff, 0x23)]
+            [InlineData(0xff, 0xff, 0x00, 0x00, 0x42)]
             public void SubReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
                 AluReg_SetsFlags(0x90, a, value, result, flags, expected);
 
-            public static TheoryData<byte, byte, byte, byte, byte> SbcRegFlagsCases =>
-                new()
-                {
-                    { 0x00, 0x00, 0x00, 0x00, 0x42 },
-                    { 0x00, 0x00, 0xff, 0xff, 0xbb },
-                    { 0x00, 0x7f, 0x80, 0xff, 0x93 },
-                    { 0x00, 0x80, 0x7f, 0xff, 0x3b },
-                    { 0x00, 0xff, 0x00, 0xff, 0x53 },
-                    { 0x01, 0x00, 0x00, 0xff, 0x42 },
-                    { 0x10, 0x00, 0x10, 0x00, 0x02 },
-                    { 0x10, 0x00, 0x0f, 0xff, 0x1a },
-                    { 0x80, 0x00, 0x80, 0x00, 0x82 },
-                    { 0x80, 0x00, 0x7f, 0xff, 0x3e },
-                    { 0x80, 0x7f, 0x00, 0xff, 0x56 },
-                    { 0x7f, 0xfe, 0x80, 0xff, 0x87 },
-                    { 0x7f, 0xff, 0x7f, 0xff, 0x3b },
-                    { 0xff, 0xff, 0x00, 0x00, 0x42 },
-                    { 0xff, 0xff, 0xff, 0xff, 0xbb },
-                };
-
             [Theory]
-            [MemberData(nameof(SbcRegFlagsCases))]
+            [InlineData(0x00, 0x00, 0x00, 0x00, 0x42)]
+            [InlineData(0x00, 0x00, 0xff, 0xff, 0xbb)]
+            [InlineData(0x00, 0x7f, 0x80, 0xff, 0x93)]
+            [InlineData(0x00, 0x80, 0x7f, 0xff, 0x3b)]
+            [InlineData(0x00, 0xff, 0x00, 0xff, 0x53)]
+            [InlineData(0x01, 0x00, 0x00, 0xff, 0x42)]
+            [InlineData(0x10, 0x00, 0x10, 0x00, 0x02)]
+            [InlineData(0x10, 0x00, 0x0f, 0xff, 0x1a)]
+            [InlineData(0x80, 0x00, 0x80, 0x00, 0x82)]
+            [InlineData(0x80, 0x00, 0x7f, 0xff, 0x3e)]
+            [InlineData(0x80, 0x7f, 0x00, 0xff, 0x56)]
+            [InlineData(0x7f, 0xfe, 0x80, 0xff, 0x87)]
+            [InlineData(0x7f, 0xff, 0x7f, 0xff, 0x3b)]
+            [InlineData(0xff, 0xff, 0x00, 0x00, 0x42)]
+            [InlineData(0xff, 0xff, 0xff, 0xff, 0xbb)]
             public void SbcReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
                 AluReg_SetsFlags(0x98, a, value, result, flags, expected);
 
-            public static TheoryData<byte, byte, byte, byte, byte> AndRegFlagsCases =>
-                new()
-                {
-                    { 0xff, 0x00, 0x00, 0xff, 0x54 },
-                    { 0xff, 0x03, 0x03, 0x00, 0x14 },
-                    { 0xff, 0x07, 0x07, 0xff, 0x10 },
-                    { 0xff, 0x80, 0x80, 0x00, 0x90 },
-                    { 0xff, 0xa8, 0xa8, 0x00, 0xb8 },
-                    { 0xff, 0xa9, 0xa9, 0xff, 0xbc },
-                };
-
             [Theory]
-            [MemberData(nameof(AndRegFlagsCases))]
+            [InlineData(0xff, 0x00, 0x00, 0xff, 0x54)]
+            [InlineData(0xff, 0x03, 0x03, 0x00, 0x14)]
+            [InlineData(0xff, 0x07, 0x07, 0xff, 0x10)]
+            [InlineData(0xff, 0x80, 0x80, 0x00, 0x90)]
+            [InlineData(0xff, 0xa8, 0xa8, 0x00, 0xb8)]
+            [InlineData(0xff, 0xa9, 0xa9, 0xff, 0xbc)]
             public void AndReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
                 AluReg_SetsFlags(0xa0, a, value, result, flags, expected);
 
-            public static TheoryData<byte, byte, byte, byte, byte> OrRegFlagsCases =>
-                new()
-                {
-                    { 0x00, 0x00, 0x00, 0xff, 0x44 },
-                    { 0x01, 0x02, 0x03, 0x00, 0x04 },
-                    { 0x03, 0x04, 0x07, 0xff, 0x00 },
-                    { 0x0f, 0x35, 0x3f, 0xff, 0x2c },
-                    { 0x80, 0x00, 0x80, 0x00, 0x80 },
-                    { 0x80, 0x28, 0xa8, 0xff, 0xa8 },
-                };
-
             [Theory]
-            [MemberData(nameof(OrRegFlagsCases))]
+            [InlineData(0x00, 0x00, 0x00, 0xff, 0x44)]
+            [InlineData(0x01, 0x02, 0x03, 0x00, 0x04)]
+            [InlineData(0x03, 0x04, 0x07, 0xff, 0x00)]
+            [InlineData(0x0f, 0x35, 0x3f, 0xff, 0x2c)]
+            [InlineData(0x80, 0x00, 0x80, 0x00, 0x80)]
+            [InlineData(0x80, 0x28, 0xa8, 0xff, 0xa8)]
             public void OrReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
                 AluReg_SetsFlags(0xb0, a, value, result, flags, expected);
 
-            public static TheoryData<byte, byte, byte, byte, byte> XorRegFlagsCases =>
-                new()
-                {
-                    { 0xff, 0xff, 0x00, 0xff, 0x44 },
-                    { 0x05, 0x06, 0x03, 0x00, 0x04 },
-                    { 0x05, 0x02, 0x07, 0xff, 0x00 },
-                    { 0x0f, 0x35, 0x3a, 0xff, 0x2c },
-                    { 0x55, 0xfd, 0xa8, 0xff, 0xa8 },
-                    { 0xff, 0x7f, 0x80, 0x00, 0x80 },
-                };
-
             [Theory]
-            [MemberData(nameof(XorRegFlagsCases))]
+            [InlineData(0xff, 0xff, 0x00, 0xff, 0x44)]
+            [InlineData(0x05, 0x06, 0x03, 0x00, 0x04)]
+            [InlineData(0x05, 0x02, 0x07, 0xff, 0x00)]
+            [InlineData(0x0f, 0x35, 0x3a, 0xff, 0x2c)]
+            [InlineData(0x55, 0xfd, 0xa8, 0xff, 0xa8)]
+            [InlineData(0xff, 0x7f, 0x80, 0x00, 0x80)]
             public void XorReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
                 AluReg_SetsFlags(0xa8, a, value, result, flags, expected);
 
-            public static TheoryData<byte, byte, byte, byte, byte> CpRegFlagsCases =>
-                new()
-                {
-                    { 0x00, 0x00, 0x00, 0xff, 0x42 },
-                    { 0x00, 0x28, 0x00, 0x00, 0xbb },
-                    { 0x00, 0x28, 0x00, 0xff, 0xbb },
-                    { 0x28, 0x28, 0x28, 0xff, 0x6a },
-                    { 0x28, 0x00, 0x28, 0xff, 0x02 },
-                    { 0x10, 0x01, 0x10, 0x00, 0x12 },
-                    { 0x7f, 0xff, 0x7f, 0x00, 0xaf },
-                    { 0x80, 0x01, 0x80, 0x00, 0x16 },
-                };
-
             [Theory]
-            [MemberData(nameof(CpRegFlagsCases))]
+            [InlineData(0x00, 0x00, 0x00, 0xff, 0x42)]
+            [InlineData(0x00, 0x28, 0x00, 0x00, 0xbb)]
+            [InlineData(0x00, 0x28, 0x00, 0xff, 0xbb)]
+            [InlineData(0x28, 0x28, 0x28, 0xff, 0x6a)]
+            [InlineData(0x28, 0x00, 0x28, 0xff, 0x02)]
+            [InlineData(0x10, 0x01, 0x10, 0x00, 0x12)]
+            [InlineData(0x7f, 0xff, 0x7f, 0x00, 0xaf)]
+            [InlineData(0x80, 0x01, 0x80, 0x00, 0x16)]
             public void CpReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
                 AluReg_SetsFlags(0xb8, a, value, result, flags, expected);
 
@@ -519,37 +443,31 @@ namespace RetroEmu
                 bus.LoadAt(0x0000, opCode);
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.B = value;
                 cpu.State.A = a;
                 cpu.State.F = flags;
-                cpu.Reset();
 
                 TestHelper.AdvanceTicks(cpu, 4);
                 Assert.Equal(result, cpu.State.A);
                 Assert.Equal(expected, cpu.State.F);
             }
 
-            public static TheoryData<byte, Register8, byte> IncDecRegCases =>
-                new()
-                {
-                    { 0x04, Register8.B, 0x12 }, // INC B
-                    { 0x0c, Register8.C, 0x23 }, // INC C
-                    { 0x14, Register8.D, 0x34 }, // INC D
-                    { 0x1c, Register8.E, 0x45 }, // INC E
-                    { 0x24, Register8.H, 0x56 }, // INC H
-                    { 0x2c, Register8.L, 0x67 }, // INC L
-                    { 0x3c, Register8.A, 0x78 }, // INC A
-                    { 0x05, Register8.B, 0x10 }, // DEC B
-                    { 0x0d, Register8.C, 0x21 }, // DEC C
-                    { 0x15, Register8.D, 0x32 }, // DEC D
-                    { 0x1d, Register8.E, 0x43 }, // DEC E
-                    { 0x25, Register8.H, 0x54 }, // DEC H
-                    { 0x2d, Register8.L, 0x65 }, // DEC L
-                    { 0x3d, Register8.A, 0x76 }, // DEC A
-                };
-
             [Theory]
-            [MemberData(nameof(IncDecRegCases))]
+            [InlineData(0x04, Register8.B, 0x12)] // INC B
+            [InlineData(0x0c, Register8.C, 0x23)] // INC C
+            [InlineData(0x14, Register8.D, 0x34)] // INC D
+            [InlineData(0x1c, Register8.E, 0x45)] // INC E
+            [InlineData(0x24, Register8.H, 0x56)] // INC H
+            [InlineData(0x2c, Register8.L, 0x67)] // INC L
+            [InlineData(0x3c, Register8.A, 0x78)] // INC A
+            [InlineData(0x05, Register8.B, 0x10)] // DEC B
+            [InlineData(0x0d, Register8.C, 0x21)] // DEC C
+            [InlineData(0x15, Register8.D, 0x32)] // DEC D
+            [InlineData(0x1d, Register8.E, 0x43)] // DEC E
+            [InlineData(0x25, Register8.H, 0x54)] // DEC H
+            [InlineData(0x2d, Register8.L, 0x65)] // DEC L
+            [InlineData(0x3d, Register8.A, 0x76)] // DEC A
             public void IncDecReg_UpdatesTargetRegister_CompletesInFourTStates_AndAdvancesPcAndR(
                 byte opCode,
                 Register8 register,
@@ -560,6 +478,7 @@ namespace RetroEmu
                 bus.LoadAt(0x0000, opCode);
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.B = 0x11;
                 cpu.State.C = 0x22;
                 cpu.State.D = 0x33;
@@ -567,7 +486,6 @@ namespace RetroEmu
                 cpu.State.H = 0x55;
                 cpu.State.L = 0x66;
                 cpu.State.A = 0x77;
-                cpu.Reset();
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -603,54 +521,42 @@ namespace RetroEmu
                 Assert.Equal(register == Register8.A ? expected : 0x77, cpu.State.A);
             }
 
-            public static TheoryData<byte, byte, byte> IncRegFlagsCases =>
-                new()
-                {
-                    { 0x00, 0x00, 0x00 },
-                    { 0x00, 0xff, 0x01 },
-                    { 0x07, 0x00, 0x08 },
-                    { 0x0e, 0xff, 0x09 },
-                    { 0x0f, 0x00, 0x10 },
-                    { 0x0f, 0xff, 0x11 },
-                    { 0x1f, 0x00, 0x30 },
-                    { 0x27, 0xff, 0x29 },
-                    { 0x3f, 0x00, 0x10 },
-                    { 0x7e, 0xff, 0x29 },
-                    { 0x7f, 0x00, 0x94 },
-                    { 0x7f, 0xff, 0x95 },
-                    { 0x80, 0x00, 0x80 },
-                    { 0xfe, 0xff, 0xa9 },
-                    { 0xff, 0x00, 0x50 },
-                    { 0xff, 0xff, 0x51 },
-                };
-
             [Theory]
-            [MemberData(nameof(IncRegFlagsCases))]
+            [InlineData(0x00, 0x00, 0x00)]
+            [InlineData(0x00, 0xff, 0x01)]
+            [InlineData(0x07, 0x00, 0x08)]
+            [InlineData(0x0e, 0xff, 0x09)]
+            [InlineData(0x0f, 0x00, 0x10)]
+            [InlineData(0x0f, 0xff, 0x11)]
+            [InlineData(0x1f, 0x00, 0x30)]
+            [InlineData(0x27, 0xff, 0x29)]
+            [InlineData(0x3f, 0x00, 0x10)]
+            [InlineData(0x7e, 0xff, 0x29)]
+            [InlineData(0x7f, 0x00, 0x94)]
+            [InlineData(0x7f, 0xff, 0x95)]
+            [InlineData(0x80, 0x00, 0x80)]
+            [InlineData(0xfe, 0xff, 0xa9)]
+            [InlineData(0xff, 0x00, 0x50)]
+            [InlineData(0xff, 0xff, 0x51)]
             public void IncReg_SetsFlags(byte value, byte flags, byte expected) =>
                 IncDecReg_SetsFlags(0x04, value, flags, expected);
 
-            public static TheoryData<byte, byte, byte> DecRegFlagsCases =>
-                new()
-                {
-                    { 0x00, 0x00, 0xba },
-                    { 0x00, 0xff, 0xbb },
-                    { 0x01, 0x00, 0x42 },
-                    { 0x01, 0xff, 0x43 },
-                    { 0x09, 0x00, 0x0a },
-                    { 0x0f, 0xff, 0x0b },
-                    { 0x10, 0x00, 0x1a },
-                    { 0x10, 0xff, 0x1b },
-                    { 0x20, 0x00, 0x1a },
-                    { 0x29, 0xff, 0x2b },
-                    { 0x40, 0x00, 0x3a },
-                    { 0x80, 0x00, 0x3e },
-                    { 0x80, 0xff, 0x3f },
-                    { 0x81, 0x00, 0x82 },
-                    { 0xff, 0xff, 0xab },
-                };
-
             [Theory]
-            [MemberData(nameof(DecRegFlagsCases))]
+            [InlineData(0x00, 0x00, 0xba)]
+            [InlineData(0x00, 0xff, 0xbb)]
+            [InlineData(0x01, 0x00, 0x42)]
+            [InlineData(0x01, 0xff, 0x43)]
+            [InlineData(0x09, 0x00, 0x0a)]
+            [InlineData(0x0f, 0xff, 0x0b)]
+            [InlineData(0x10, 0x00, 0x1a)]
+            [InlineData(0x10, 0xff, 0x1b)]
+            [InlineData(0x20, 0x00, 0x1a)]
+            [InlineData(0x29, 0xff, 0x2b)]
+            [InlineData(0x40, 0x00, 0x3a)]
+            [InlineData(0x80, 0x00, 0x3e)]
+            [InlineData(0x80, 0xff, 0x3f)]
+            [InlineData(0x81, 0x00, 0x82)]
+            [InlineData(0xff, 0xff, 0xab)]
             public void DecReg_SetsFlags(byte value, byte flags, byte expected) =>
                 IncDecReg_SetsFlags(0x05, value, flags, expected);
 
@@ -660,23 +566,17 @@ namespace RetroEmu
                 bus.LoadAt(0x0000, opCode);
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.B = value;
                 cpu.State.F = flags;
-                cpu.Reset();
 
                 TestHelper.AdvanceTicks(cpu, 4);
                 Assert.Equal(expected, cpu.State.F);
             }
 
-            public static TheoryData<byte, byte, byte, byte> IncDecIndirectHlCases =>
-                new()
-                {
-                    { 0x34, 0xbb, 0xa9, 0xbc }, // INC (HL)
-                    { 0x35, 0xbb, 0xab, 0xba }, // DEC (HL)
-                };
-
             [Theory]
-            [MemberData(nameof(IncDecIndirectHlCases))]
+            [InlineData(0x34, 0xbb, 0xa9, 0xbc)] // INC (HL)
+            [InlineData(0x35, 0xbb, 0xab, 0xba)] // DEC (HL)
             public void IncDecIndirectHl_CompletesInElevenTStates_AndAdvancesPcAndR(
                 byte opCode,
                 byte value,
@@ -689,6 +589,7 @@ namespace RetroEmu
                 bus.LoadAt(0x1233, 0xaa, value, 0xcc);
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.B = 0x11;
                 cpu.State.C = 0x22;
                 cpu.State.D = 0x33;
@@ -697,7 +598,6 @@ namespace RetroEmu
                 cpu.State.L = 0x34;
                 cpu.State.A = 0x77;
                 cpu.State.F = 0xff;
-                cpu.Reset();
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -748,54 +648,42 @@ namespace RetroEmu
                 Assert.Equal(0xcc, bus.ReadByte(0x1235));
             }
 
-            public static TheoryData<byte, byte, byte> IncIndirectHlFlagsCases =>
-                new()
-                {
-                    { 0x00, 0x00, 0x00 },
-                    { 0x00, 0xff, 0x01 },
-                    { 0x07, 0x00, 0x08 },
-                    { 0x0e, 0xff, 0x09 },
-                    { 0x0f, 0x00, 0x10 },
-                    { 0x0f, 0xff, 0x11 },
-                    { 0x1f, 0x00, 0x30 },
-                    { 0x27, 0xff, 0x29 },
-                    { 0x3f, 0x00, 0x10 },
-                    { 0x7e, 0xff, 0x29 },
-                    { 0x7f, 0x00, 0x94 },
-                    { 0x7f, 0xff, 0x95 },
-                    { 0x80, 0x00, 0x80 },
-                    { 0xfe, 0xff, 0xa9 },
-                    { 0xff, 0x00, 0x50 },
-                    { 0xff, 0xff, 0x51 },
-                };
-
             [Theory]
-            [MemberData(nameof(IncIndirectHlFlagsCases))]
+            [InlineData(0x00, 0x00, 0x00)]
+            [InlineData(0x00, 0xff, 0x01)]
+            [InlineData(0x07, 0x00, 0x08)]
+            [InlineData(0x0e, 0xff, 0x09)]
+            [InlineData(0x0f, 0x00, 0x10)]
+            [InlineData(0x0f, 0xff, 0x11)]
+            [InlineData(0x1f, 0x00, 0x30)]
+            [InlineData(0x27, 0xff, 0x29)]
+            [InlineData(0x3f, 0x00, 0x10)]
+            [InlineData(0x7e, 0xff, 0x29)]
+            [InlineData(0x7f, 0x00, 0x94)]
+            [InlineData(0x7f, 0xff, 0x95)]
+            [InlineData(0x80, 0x00, 0x80)]
+            [InlineData(0xfe, 0xff, 0xa9)]
+            [InlineData(0xff, 0x00, 0x50)]
+            [InlineData(0xff, 0xff, 0x51)]
             public void IncIndirectHl_SetsFlags(byte value, byte flags, byte expected) =>
                 IncDecIndirectHl_SetsFlags(0x34, value, flags, expected);
 
-            public static TheoryData<byte, byte, byte> DecIndirectHlFlagsCases =>
-                new()
-                {
-                    { 0x00, 0x00, 0xba },
-                    { 0x00, 0xff, 0xbb },
-                    { 0x01, 0x00, 0x42 },
-                    { 0x01, 0xff, 0x43 },
-                    { 0x09, 0x00, 0x0a },
-                    { 0x0f, 0xff, 0x0b },
-                    { 0x10, 0x00, 0x1a },
-                    { 0x10, 0xff, 0x1b },
-                    { 0x20, 0x00, 0x1a },
-                    { 0x29, 0xff, 0x2b },
-                    { 0x40, 0x00, 0x3a },
-                    { 0x80, 0x00, 0x3e },
-                    { 0x80, 0xff, 0x3f },
-                    { 0x81, 0x00, 0x82 },
-                    { 0xff, 0xff, 0xab },
-                };
-
             [Theory]
-            [MemberData(nameof(DecIndirectHlFlagsCases))]
+            [InlineData(0x00, 0x00, 0xba)]
+            [InlineData(0x00, 0xff, 0xbb)]
+            [InlineData(0x01, 0x00, 0x42)]
+            [InlineData(0x01, 0xff, 0x43)]
+            [InlineData(0x09, 0x00, 0x0a)]
+            [InlineData(0x0f, 0xff, 0x0b)]
+            [InlineData(0x10, 0x00, 0x1a)]
+            [InlineData(0x10, 0xff, 0x1b)]
+            [InlineData(0x20, 0x00, 0x1a)]
+            [InlineData(0x29, 0xff, 0x2b)]
+            [InlineData(0x40, 0x00, 0x3a)]
+            [InlineData(0x80, 0x00, 0x3e)]
+            [InlineData(0x80, 0xff, 0x3f)]
+            [InlineData(0x81, 0x00, 0x82)]
+            [InlineData(0xff, 0xff, 0xab)]
             public void DecIndirectHl_SetsFlags(byte value, byte flags, byte expected) =>
                 IncDecIndirectHl_SetsFlags(0x35, value, flags, expected);
 
@@ -806,9 +694,9 @@ namespace RetroEmu
                 bus.LoadAt(0x1234, value);
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.HL = 0x1234;
                 cpu.State.F = flags;
-                cpu.Reset();
 
                 TestHelper.AdvanceTicks(cpu, 11);
                 Assert.Equal(expected, cpu.State.F);

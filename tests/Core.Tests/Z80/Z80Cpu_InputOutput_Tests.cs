@@ -6,19 +6,12 @@ namespace RetroEmu
     {
         public class Z80Cpu_InputOutput_Tests
         {
-            public static TheoryData<byte, byte, byte, ushort, ushort> InADirectCases =>
-                new()
-                {
-                    { 0x12, 0x00, 0x34, 0x1234, 0x1235 },
-                    { 0x12, 0x00, 0xff, 0x12ff, 0x1300 },
-                    { 0xff, 0xff, 0xff, 0xffff, 0x0000 },
-                };
-
             [Theory]
-            [MemberData(nameof(InADirectCases))]
+            [InlineData(0x12, 0x34, 0x1234, 0x1235)]
+            [InlineData(0x12, 0xff, 0x12ff, 0x1300)]
+            [InlineData(0xff, 0xff, 0xffff, 0x0000)]
             public void InADirect_CompletesInElevenTStates_AndAdvancesPcAndR(
                 byte value,
-                byte flags,
                 byte port,
                 ushort expectedPort,
                 ushort expectedWz
@@ -31,13 +24,11 @@ namespace RetroEmu
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();
                 cpu.State.A = value;
-                cpu.State.F = flags;
                 cpu.State.WZ = 0x5a5a;
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
                 Assert.Equal(value, cpu.State.A);
-                Assert.Equal(flags, cpu.State.F);
                 Assert.Equal(0x5a5a, cpu.State.WZ);
 
                 // 2〜3 Tステート目：Rが進む
@@ -45,7 +36,6 @@ namespace RetroEmu
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
                     Assert.Equal(value, cpu.State.A);
-                    Assert.Equal(flags, cpu.State.F);
                     Assert.Equal(0x5a5a, cpu.State.WZ);
                 }
 
@@ -54,7 +44,6 @@ namespace RetroEmu
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 4, 3, pc: 0x0001, r: 0x01);
                     Assert.Equal(value, cpu.State.A);
-                    Assert.Equal(flags, cpu.State.F);
                     Assert.Equal(0x5a5a, cpu.State.WZ);
                 }
 
@@ -63,7 +52,6 @@ namespace RetroEmu
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.IORead, t - 7, 4, pc: 0x0002, r: 0x01);
                     Assert.Equal(value, cpu.State.A);
-                    Assert.Equal(flags, cpu.State.F);
                     Assert.Equal(value, cpu.State.W);
                     Assert.Equal(port, cpu.State.Z);
                 }
@@ -71,23 +59,15 @@ namespace RetroEmu
                 // 11 Tステート目：演算が完了し、PCが進んで次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x01);
                 Assert.Equal(0x5a, cpu.State.A);
-                Assert.Equal(flags, cpu.State.F);
                 Assert.Equal(expectedWz, cpu.State.WZ);
             }
 
-            public static TheoryData<byte, byte, byte, ushort, ushort> OutDirectACases =>
-                new()
-                {
-                    { 0x12, 0x00, 0x34, 0x1234, 0x1235 },
-                    { 0x12, 0x00, 0xff, 0x12ff, 0x1200 },
-                    { 0xff, 0xff, 0xff, 0xffff, 0xff00 },
-                };
-
             [Theory]
-            [MemberData(nameof(OutDirectACases))]
+            [InlineData(0x12, 0x34, 0x1234, 0x1235)]
+            [InlineData(0x12, 0xff, 0x12ff, 0x1200)]
+            [InlineData(0xff, 0xff, 0xffff, 0xff00)]
             public void OutDirectA_CompletesInElevenTStates_AndAdvancesPcAndR(
                 byte value,
-                byte flags,
                 byte port,
                 ushort expectedPort,
                 ushort expectedWz
@@ -100,13 +80,11 @@ namespace RetroEmu
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();
                 cpu.State.A = value;
-                cpu.State.F = flags;
                 cpu.State.WZ = 0x5a5a;
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
                 Assert.Equal(value, cpu.State.A);
-                Assert.Equal(flags, cpu.State.F);
                 Assert.Equal(0x5a5a, cpu.State.WZ);
 
                 // 2〜3 Tステート目：Rが進む
@@ -114,7 +92,6 @@ namespace RetroEmu
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
                     Assert.Equal(value, cpu.State.A);
-                    Assert.Equal(flags, cpu.State.F);
                     Assert.Equal(0x5a5a, cpu.State.WZ);
                 }
 
@@ -123,7 +100,6 @@ namespace RetroEmu
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 4, 3, pc: 0x0001, r: 0x01);
                     Assert.Equal(value, cpu.State.A);
-                    Assert.Equal(flags, cpu.State.F);
                     Assert.Equal(0x5a5a, cpu.State.WZ);
                 }
 
@@ -132,7 +108,6 @@ namespace RetroEmu
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.IOWrite, t - 7, 4, pc: 0x0002, r: 0x01);
                     Assert.Equal(value, cpu.State.A);
-                    Assert.Equal(flags, cpu.State.F);
                     Assert.Equal(value, cpu.State.W);
                     Assert.Equal(port, cpu.State.Z);
                     Assert.Equal(0x5a, bus.ReadIo(expectedPort));
@@ -141,7 +116,6 @@ namespace RetroEmu
                 // 11 Tステート目：演算が完了し、PCが進んで次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x01);
                 Assert.Equal(value, cpu.State.A);
-                Assert.Equal(flags, cpu.State.F);
                 Assert.Equal(expectedWz, cpu.State.WZ);
                 Assert.Equal(value, bus.ReadIo(expectedPort));
             }

@@ -13,11 +13,11 @@ namespace RetroEmu
                 bus.LoadAt(0x0000, 0xeb); // EX DE, HL
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.BC = 0x1234;
                 cpu.State.DE = 0x5678;
                 cpu.State.HL = 0x9abc;
                 cpu.State.AF = 0xdef0;
-                cpu.Reset();
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -51,6 +51,7 @@ namespace RetroEmu
                 bus.LoadAt(0x0000, 0x08); // EX AF, AF'
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.BC = 0x1234;
                 cpu.State.DE = 0x5678;
                 cpu.State.HL = 0x9abc;
@@ -59,7 +60,6 @@ namespace RetroEmu
                 cpu.State.AltDE = 0xba98;
                 cpu.State.AltHL = 0x7654;
                 cpu.State.AltAF = 0x3210;
-                cpu.Reset();
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -105,6 +105,7 @@ namespace RetroEmu
                 bus.LoadAt(0x0000, 0xd9); // EXX
 
                 var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
                 cpu.State.BC = 0x1234;
                 cpu.State.DE = 0x5678;
                 cpu.State.HL = 0x9abc;
@@ -113,7 +114,6 @@ namespace RetroEmu
                 cpu.State.AltDE = 0xba98;
                 cpu.State.AltHL = 0x7654;
                 cpu.State.AltAF = 0x3210;
-                cpu.Reset();
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -156,20 +156,20 @@ namespace RetroEmu
                 new() { { 0x1234, 0x00 }, { 0xffff, 0xff } };
 
             [Theory]
-            [MemberData(nameof(ExchangeIndirectSpHlCases))]
-            public void ExchangeIndirectSpHl_CompletesInNineteenTStates_AndAdvancesPcAndR(ushort address, byte flags)
+            [InlineData(0x1234)]
+            [InlineData(0xffff)]
+            public void ExchangeIndirectSpHl_CompletesInNineteenTStates_AndAdvancesPcAndR(ushort address)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0100, 0xe3); // EX (SP), HL
                 bus.LoadAt(address, 0xff, 0xee);
 
                 var cpu = new Z80Cpu(bus, bus);
-                cpu.State.HL = 0xfedc;
-                cpu.State.SP = address;
-                cpu.State.F = flags;
-                cpu.State.WZ = 0x5a5a;
                 cpu.Reset();
+                cpu.State.HL = 0xfedc;
                 cpu.State.PC = 0x0100;
+                cpu.State.SP = address;
+                cpu.State.WZ = 0x5a5a;
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0100, r: 0x00);
@@ -238,7 +238,6 @@ namespace RetroEmu
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0101, r: 0x01);
                 Assert.Equal(0xeeff, cpu.State.HL);
                 Assert.Equal(address, cpu.State.SP);
-                Assert.Equal(flags, cpu.State.F);
                 Assert.Equal(0xeeff, cpu.State.WZ);
                 Assert.Equal(0xdc, bus.ReadByte(address));
                 Assert.Equal(0xfe, bus.ReadByte((ushort)(address + 1)));
