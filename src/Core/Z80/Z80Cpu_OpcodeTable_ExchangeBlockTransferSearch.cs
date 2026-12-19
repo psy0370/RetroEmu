@@ -52,18 +52,31 @@ namespace RetroEmu
             private static void RegisterEdPrefixExchangeBlockTransferSearch(OpcodeEntry[] table)
             {
                 // LDI
+                RegisterBlockTransfer(table, 0xa0, static c => c._state.HL++, static c => c._state.DE++);
+
+                // LDD
+                RegisterBlockTransfer(table, 0xa8, static c => c._state.HL--, static c => c._state.DE--);
+            }
+
+            private static void RegisterBlockTransfer(
+                OpcodeEntry[] table,
+                byte opCode,
+                Action<Z80Cpu> setNextHl,
+                Action<Z80Cpu> setNextDe
+            )
+            {
                 Register(
                     table,
                     new OpcodeEntry(
-                        0xa0,
+                        opCode,
                         4,
                         [
-                            Read(static c => c._state.HL, static c => c._state.HL++),
+                            Read(static c => c._state.HL, setNextHl),
                             Write(
                                 static c => c._state.DE,
-                                done: static c =>
+                                done: c =>
                                 {
-                                    c._state.DE++;
+                                    setNextDe(c);
                                     c._state.BC--;
                                     c.ApplyBlockTransferFlags();
                                 },

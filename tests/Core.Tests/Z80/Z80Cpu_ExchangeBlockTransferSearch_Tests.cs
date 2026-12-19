@@ -244,21 +244,34 @@ namespace RetroEmu
             }
 
             [Theory]
-            [InlineData(0x00, 0x0002, 0x2000, 0x1000, 0x00, 0x00, 0x04)]
-            [InlineData(0x00, 0x0002, 0x2000, 0x1000, 0x00, 0xff, 0xc5)]
-            [InlineData(0x00, 0x0001, 0x2000, 0x1000, 0x00, 0x00, 0x00)]
-            [InlineData(0x00, 0x0001, 0x2000, 0x1000, 0x00, 0xff, 0xc1)]
-            [InlineData(0x00, 0x0000, 0x2000, 0x1000, 0x00, 0x00, 0x04)]
-            [InlineData(0x00, 0x0002, 0x2000, 0xffff, 0x77, 0x00, 0x24)]
-            [InlineData(0x00, 0x0002, 0xffff, 0x1000, 0x88, 0x00, 0x0c)]
-            [InlineData(0x00, 0x0002, 0xffff, 0xffff, 0x99, 0x00, 0x0c)]
-            [InlineData(0x01, 0x0001, 0x2000, 0x1000, 0x01, 0x00, 0x20)]
-            [InlineData(0x02, 0x0001, 0x2000, 0x1000, 0x00, 0x00, 0x20)]
-            [InlineData(0x05, 0x0001, 0x2000, 0x1000, 0x03, 0x00, 0x08)]
-            [InlineData(0x09, 0x0001, 0x2000, 0x1000, 0x01, 0x00, 0x28)]
-            [InlineData(0x20, 0x0001, 0x2000, 0x1000, 0x00, 0x00, 0x00)]
-            [InlineData(0xff, 0x0001, 0x2000, 0x1000, 0x03, 0x00, 0x20)]
-            public void Ldi_CompletesInSixteenTStates_AndAdvancesPcAndR(
+            [InlineData(0xa0, 1, 0x00, 0x0002, 0x2000, 0x1000, 0x00, 0x00, 0x04)] // LDI
+            [InlineData(0xa0, 1, 0x00, 0x0002, 0x2000, 0x1000, 0x00, 0xff, 0xc5)]
+            [InlineData(0xa0, 1, 0x00, 0x0001, 0x2000, 0x1000, 0x00, 0x00, 0x00)]
+            [InlineData(0xa0, 1, 0x00, 0x0001, 0x2000, 0x1000, 0x00, 0xff, 0xc1)]
+            [InlineData(0xa0, 1, 0x00, 0x0000, 0x2000, 0x1000, 0x00, 0x00, 0x04)]
+            [InlineData(0xa0, 1, 0x00, 0x0002, 0x2000, 0xffff, 0x77, 0x00, 0x24)]
+            [InlineData(0xa0, 1, 0x00, 0x0002, 0xffff, 0x1000, 0x88, 0x00, 0x0c)]
+            [InlineData(0xa0, 1, 0x00, 0x0002, 0xffff, 0xffff, 0x99, 0x00, 0x0c)]
+            [InlineData(0xa0, 1, 0x01, 0x0001, 0x2000, 0x1000, 0x01, 0x00, 0x20)]
+            [InlineData(0xa0, 1, 0x02, 0x0001, 0x2000, 0x1000, 0x00, 0x00, 0x20)]
+            [InlineData(0xa0, 1, 0x05, 0x0001, 0x2000, 0x1000, 0x03, 0x00, 0x08)]
+            [InlineData(0xa0, 1, 0x09, 0x0001, 0x2000, 0x1000, 0x01, 0x00, 0x28)]
+            [InlineData(0xa0, 1, 0x20, 0x0001, 0x2000, 0x1000, 0x00, 0x00, 0x00)]
+            [InlineData(0xa0, 1, 0xff, 0x0001, 0x2000, 0x1000, 0x03, 0x00, 0x20)]
+            [InlineData(0xa8, -1, 0x00, 0x0000, 0x2000, 0x1000, 0x00, 0x00, 0x04)] // LDD
+            [InlineData(0xa8, -1, 0x00, 0x0001, 0x2000, 0x1000, 0x00, 0x00, 0x00)]
+            [InlineData(0xa8, -1, 0x00, 0x0001, 0x2000, 0x1000, 0x00, 0xff, 0xc1)]
+            [InlineData(0xa8, -1, 0x00, 0x0002, 0x2000, 0x1000, 0x00, 0x00, 0x04)]
+            [InlineData(0xa8, -1, 0x00, 0x0002, 0x2000, 0x1000, 0x00, 0xff, 0xc5)]
+            [InlineData(0xa8, -1, 0x00, 0x0002, 0x0000, 0x1000, 0x88, 0x00, 0x0c)]
+            [InlineData(0xa8, -1, 0x00, 0x0002, 0x0000, 0x0000, 0x99, 0x00, 0x0c)]
+            [InlineData(0xa8, -1, 0x00, 0x0002, 0x2000, 0x0000, 0x77, 0x00, 0x24)]
+            [InlineData(0xa8, -1, 0x02, 0x0001, 0x2000, 0x1000, 0x00, 0x00, 0x20)]
+            [InlineData(0xa8, -1, 0x09, 0x0001, 0x2000, 0x1000, 0x01, 0x00, 0x28)]
+            [InlineData(0xa8, -1, 0x20, 0x0001, 0x2000, 0x1000, 0x00, 0x00, 0x00)]
+            public void LdiLdd_CompletesInSixteenTStates_AndAdvancesPcAndR(
+                byte opCode,
+                int direction,
                 byte a,
                 ushort bc,
                 ushort de,
@@ -269,7 +282,7 @@ namespace RetroEmu
             )
             {
                 var bus = new TestBus();
-                bus.LoadAt(0x0000, 0xed, 0xa0);
+                bus.LoadAt(0x0100, 0xed, opCode);
                 bus.LoadAt(de, 0x55);
                 bus.LoadAt(hl, data);
 
@@ -280,13 +293,14 @@ namespace RetroEmu
                 cpu.State.HL = hl;
                 cpu.State.A = a;
                 cpu.State.F = flags;
+                cpu.State.PC = 0x0100;
                 cpu.State.WZ = 0x5a5a;
 
                 // EDプレフィクスをスキップ
                 TestHelper.AdvanceTicks(cpu, 4);
 
                 // 5 Tステート目：完了しない
-                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0101, r: 0x01);
                 Assert.Equal(bc, cpu.State.BC);
                 Assert.Equal(de, cpu.State.DE);
                 Assert.Equal(hl, cpu.State.HL);
@@ -299,7 +313,7 @@ namespace RetroEmu
                 // 6〜7 Tステート目：Rが進む
                 for (var t = 6; t <= 7; t++)
                 {
-                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0001, r: 0x02);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0101, r: 0x02);
                     Assert.Equal(bc, cpu.State.BC);
                     Assert.Equal(de, cpu.State.DE);
                     Assert.Equal(hl, cpu.State.HL);
@@ -313,7 +327,7 @@ namespace RetroEmu
                 // 8〜10 Tステート目：PCが進んでMemoryReadへ遷移
                 for (var t = 8; t <= 10; t++)
                 {
-                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 8, 3, pc: 0x0002, r: 0x02);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 8, 3, pc: 0x0102, r: 0x02);
                     Assert.Equal(bc, cpu.State.BC);
                     Assert.Equal(de, cpu.State.DE);
                     Assert.Equal(hl, cpu.State.HL);
@@ -327,10 +341,10 @@ namespace RetroEmu
                 // 11〜15 Tステート目：メモリの読み込みが完了し、MemoryWriteへ遷移
                 for (var t = 11; t <= 15; t++)
                 {
-                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 11, 5, pc: 0x0002, r: 0x02);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 11, 5, pc: 0x0102, r: 0x02);
                     Assert.Equal(bc, cpu.State.BC);
                     Assert.Equal(de, cpu.State.DE);
-                    Assert.Equal((ushort)(hl + 1), cpu.State.HL);
+                    Assert.Equal((ushort)(hl + direction), cpu.State.HL);
                     Assert.Equal(a, cpu.State.A);
                     Assert.Equal(flags, cpu.State.F);
                     Assert.Equal(0x5a5a, cpu.State.WZ);
@@ -339,10 +353,10 @@ namespace RetroEmu
                 }
 
                 // 16 Tステート目：メモリの書き込みが完了し、次のOpCodeFetchへ遷移
-                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0102, r: 0x02);
                 Assert.Equal((ushort)(bc - 1), cpu.State.BC);
-                Assert.Equal((ushort)(de + 1), cpu.State.DE);
-                Assert.Equal((ushort)(hl + 1), cpu.State.HL);
+                Assert.Equal((ushort)(de + direction), cpu.State.DE);
+                Assert.Equal((ushort)(hl + direction), cpu.State.HL);
                 Assert.Equal(a, cpu.State.A);
                 Assert.Equal(expectedFlags, cpu.State.F);
                 Assert.Equal(0x5a5a, cpu.State.WZ);
