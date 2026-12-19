@@ -363,6 +363,181 @@ namespace RetroEmu
                 Assert.Equal(data, bus.ReadByte(hl));
                 Assert.Equal(data, bus.ReadByte(de));
             }
+
+            [Theory]
+            [InlineData(0xb0, 1, 0x0100, 0x00, 0x0001, 0x2000, 0x1000, 0x00, 0x00, 0x00, 0x00)] // LDIR
+            [InlineData(0xb0, 1, 0x0100, 0x09, 0x0001, 0x2000, 0x1000, 0x01, 0x00, 0x00, 0x28)]
+            [InlineData(0xb0, 1, 0x0100, 0x09, 0x0002, 0x2000, 0x1000, 0x01, 0x00, 0x2c, 0x04)]
+            [InlineData(0xb0, 1, 0x2800, 0x00, 0x0002, 0x2000, 0x1000, 0x00, 0x00, 0x04, 0x2c)]
+            [InlineData(0xb8, -1, 0x0100, 0x00, 0x0001, 0x2000, 0x1000, 0x00, 0x00, 0x00, 0x00)] // LDDR
+            [InlineData(0xb8, -1, 0x0100, 0x09, 0x0001, 0x2000, 0x1000, 0x01, 0x00, 0x00, 0x28)]
+            [InlineData(0xb8, -1, 0x0100, 0x09, 0x0002, 0x2000, 0x1000, 0x01, 0x00, 0x2c, 0x04)]
+            [InlineData(0xb8, -1, 0x2800, 0x00, 0x0002, 0x2000, 0x1000, 0x00, 0x00, 0x04, 0x2c)]
+            public void LdirLddr_SingleIteration_AndAdvancesPcAndR(
+                byte opCode,
+                int direction,
+                ushort pc,
+                byte a,
+                ushort bc,
+                ushort de,
+                ushort hl,
+                byte data,
+                byte flags,
+                byte intermediateFlags,
+                byte expectedFlags
+            )
+            {
+                var bus = new TestBus();
+                bus.LoadAt(pc, 0xed, opCode);
+                bus.LoadAt(de, 0x55);
+                bus.LoadAt(hl, data);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.BC = bc;
+                cpu.State.DE = de;
+                cpu.State.HL = hl;
+                cpu.State.A = a;
+                cpu.State.F = flags;
+                cpu.State.PC = pc;
+                cpu.State.WZ = 0x5a5a;
+
+                // EDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: (ushort)(pc + 1), r: 0x01);
+                Assert.Equal(bc, cpu.State.BC);
+                Assert.Equal(de, cpu.State.DE);
+                Assert.Equal(hl, cpu.State.HL);
+                Assert.Equal(a, cpu.State.A);
+                Assert.Equal(flags, cpu.State.F);
+                Assert.Equal(0x5a5a, cpu.State.WZ);
+                Assert.Equal(data, bus.ReadByte(hl));
+                Assert.Equal(de == hl ? data : 0x55, bus.ReadByte(de));
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: (ushort)(pc + 1), r: 0x02);
+                    Assert.Equal(bc, cpu.State.BC);
+                    Assert.Equal(de, cpu.State.DE);
+                    Assert.Equal(hl, cpu.State.HL);
+                    Assert.Equal(a, cpu.State.A);
+                    Assert.Equal(flags, cpu.State.F);
+                    Assert.Equal(0x5a5a, cpu.State.WZ);
+                    Assert.Equal(data, bus.ReadByte(hl));
+                    Assert.Equal(de == hl ? data : 0x55, bus.ReadByte(de));
+                }
+
+                // 8〜10 Tステート目：PCが進んでMemoryReadへ遷移
+                for (var t = 8; t <= 10; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 8, 3, pc: (ushort)(pc + 2), r: 0x02);
+                    Assert.Equal(bc, cpu.State.BC);
+                    Assert.Equal(de, cpu.State.DE);
+                    Assert.Equal(hl, cpu.State.HL);
+                    Assert.Equal(a, cpu.State.A);
+                    Assert.Equal(flags, cpu.State.F);
+                    Assert.Equal(0x5a5a, cpu.State.WZ);
+                    Assert.Equal(data, bus.ReadByte(hl));
+                    Assert.Equal(de == hl ? data : 0x55, bus.ReadByte(de));
+                }
+
+                // 11〜15 Tステート目：メモリの読み込みが完了し、MemoryWriteへ遷移
+                for (var t = 11; t <= 15; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 11, 5, pc: (ushort)(pc + 2), r: 0x02);
+                    Assert.Equal(bc, cpu.State.BC);
+                    Assert.Equal(de, cpu.State.DE);
+                    Assert.Equal((ushort)(hl + direction), cpu.State.HL);
+                    Assert.Equal(a, cpu.State.A);
+                    Assert.Equal(flags, cpu.State.F);
+                    Assert.Equal(0x5a5a, cpu.State.WZ);
+                    Assert.Equal(data, bus.ReadByte(hl));
+                    Assert.Equal(de == hl ? data : 0x55, bus.ReadByte(de));
+                }
+
+                if (bc == 1)
+                {
+                    // 16 Tステート目：メモリの書き込みが完了し、次のOpCodeFetchへ遷移
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: (ushort)(pc + 2), r: 0x02);
+                    Assert.Equal((ushort)(bc - 1), cpu.State.BC);
+                    Assert.Equal((ushort)(de + direction), cpu.State.DE);
+                    Assert.Equal((ushort)(hl + direction), cpu.State.HL);
+                    Assert.Equal(expectedFlags, cpu.State.F);
+                    Assert.Equal(0x5a5a, cpu.State.WZ);
+                    Assert.Equal(data, bus.ReadByte(hl));
+                    Assert.Equal(data, bus.ReadByte(de));
+                }
+                else
+                {
+                    // 16〜20 Tステート目：メモリの書き込みが完了し、Internalへ遷移
+                    for (var t = 16; t <= 20; t++)
+                    {
+                        TestHelper.AssertCycle(
+                            cpu,
+                            MachineCycleKind.Internal,
+                            t - 16,
+                            5,
+                            pc: (ushort)(pc + 2),
+                            r: 0x02
+                        );
+                        Assert.Equal((ushort)(bc - 1), cpu.State.BC);
+                        Assert.Equal((ushort)(de + direction), cpu.State.DE);
+                        Assert.Equal((ushort)(hl + direction), cpu.State.HL);
+                        Assert.Equal(intermediateFlags, cpu.State.F);
+                        Assert.Equal(0x5a5a, cpu.State.WZ);
+                        Assert.Equal(data, bus.ReadByte(hl));
+                        Assert.Equal(data, bus.ReadByte(de));
+                    }
+
+                    // 21 Tステート目：ループ用の演算が完了し、次のOpCodeFetchへ遷移
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: pc, r: 0x02);
+                    Assert.Equal((ushort)(bc - 1), cpu.State.BC);
+                    Assert.Equal((ushort)(de + direction), cpu.State.DE);
+                    Assert.Equal((ushort)(hl + direction), cpu.State.HL);
+                    Assert.Equal(expectedFlags, cpu.State.F);
+                    Assert.Equal((ushort)(pc + 1), cpu.State.WZ);
+                    Assert.Equal(data, bus.ReadByte(de));
+                }
+            }
+
+            [Theory]
+            [InlineData(0xb0, 1, 0x2000, 0x1000, false)]
+            [InlineData(0xb0, 1, 0x1001, 0x1000, true)]
+            [InlineData(0xb8, -1, 0x2002, 0x1002, false)]
+            public void LdirLddr_TransfersMultipleBytes(
+                byte opCode,
+                int direction,
+                ushort de,
+                ushort hl,
+                bool isOverlap
+            )
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0100, 0xed, opCode);
+                bus.LoadAt(hl, 0x11);
+                bus.LoadAt((ushort)(hl + direction), 0x22);
+                bus.LoadAt((ushort)(hl + direction * 2), 0x33);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.BC = 0x0003;
+                cpu.State.DE = de;
+                cpu.State.HL = hl;
+                cpu.State.PC = 0x0100;
+
+                // 1回目(21T) + 2回目(21T) + 3回目(16T) = 58 Tステートで完了
+                TestHelper.AdvanceTicks(cpu, 57);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0102, r: 0x06);
+                Assert.Equal(0x0000, cpu.State.BC);
+                Assert.Equal((ushort)(de + direction * 3), cpu.State.DE);
+                Assert.Equal((ushort)(hl + direction * 3), cpu.State.HL);
+                Assert.Equal(0x11, bus.ReadByte(de));
+                Assert.Equal(isOverlap ? 0x11 : 0x22, bus.ReadByte((ushort)(de + direction)));
+                Assert.Equal(isOverlap ? 0x11 : 0x33, bus.ReadByte((ushort)(de + direction * 2)));
+            }
         }
     }
 }

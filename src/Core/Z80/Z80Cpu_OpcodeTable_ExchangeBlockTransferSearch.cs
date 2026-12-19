@@ -54,37 +54,53 @@ namespace RetroEmu
                 // LDI
                 RegisterBlockTransfer(table, 0xa0, static c => c._state.HL++, static c => c._state.DE++);
 
+                // LDIR
+                RegisterBlockTransfer(table, 0xb0, static c => c._state.HL++, static c => c._state.DE++, repeat: true);
+
                 // LDD
                 RegisterBlockTransfer(table, 0xa8, static c => c._state.HL--, static c => c._state.DE--);
+
+                // LDDR
+                RegisterBlockTransfer(table, 0xb8, static c => c._state.HL--, static c => c._state.DE--, repeat: true);
             }
 
             private static void RegisterBlockTransfer(
                 OpcodeEntry[] table,
                 byte opCode,
                 Action<Z80Cpu> setNextHl,
-                Action<Z80Cpu> setNextDe
+                Action<Z80Cpu> setNextDe,
+                bool repeat = false
             )
             {
-                Register(
-                    table,
-                    new OpcodeEntry(
-                        opCode,
-                        4,
-                        [
-                            Read(static c => c._state.HL, setNextHl),
-                            Write(
-                                static c => c._state.DE,
-                                done: c =>
-                                {
-                                    setNextDe(c);
-                                    c._state.BC--;
-                                    c.ApplyBlockTransferFlags();
-                                },
-                                t: 5
-                            ),
-                        ]
-                    )
-                );
+                var mc = new List<MicroCycle>
+                {
+                    Read(static c => c._state.HL, setNextHl),
+                    Write(
+                        static c => c._state.DE,
+                        done: c =>
+                        {
+                            setNextDe(c);
+                            c._state.BC--;
+                            c.ApplyBlockTransferFlags();
+                            if (c._state.BC == 0)
+                            {
+                                c.FinishInstruction();
+                            }
+                        },
+                        t: 5
+                    ),
+                };
+                if (repeat)
+                {
+                    mc.Add(Internal(5, c =>
+                        {
+                            c._state.PC -= 2;
+                            c._state.WZ = (ushort)(c._state.PC + 1);
+                            c.ApplyXyFlags(c._state.W); // PC+1の上位バイト
+                        }));
+                }
+
+                Register(table, new OpcodeEntry(opCode, 4, [.. mc]));
             }
         }
     }
