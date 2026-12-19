@@ -88,7 +88,7 @@ namespace RetroEmu
             {
                 var result = a + value + (withCarry && _state.Carry ? 1 : 0);
                 SetValueBasedFlags((byte)result);
-                SetAddOrAdcResultFlags(a, value, result);
+                SetAddOrAdcResultFlags(a, value, result, true);
 
                 return (byte)result;
             }
@@ -120,15 +120,26 @@ namespace RetroEmu
                 return result;
             }
 
-            private void ApplyAddHlLow(Register16 source)
+            private void ApplyAddHlLow(Register16 source, bool withCarry = false)
             {
                 _state.WZ = (ushort)(_state.HL + 1);
-                _state.L = ApplyAddLow(_state.L, _state.GetRegisterLow(source), out _carry);
+                _state.L = ApplyAddOrAdcLow(_state.L, _state.GetRegisterLow(source), withCarry);
             }
 
-            private void ApplyAddHlHigh(Register16 source)
+            private void ApplyAddHlHigh(Register16 source, bool withOverflow = false)
             {
-                _state.H = ApplyAddHigh(_state.H, _state.GetRegisterHigh(source), _carry);
+                _state.H = ApplyAddOrAdcHigh(_state.H, _state.GetRegisterHigh(source), withOverflow);
+            }
+
+            private void ApplySbcHlLow(Register16 source, bool withCarry = false)
+            {
+                _state.WZ = (ushort)(_state.HL + 1);
+                _state.L = ApplySbcLow(_state.L, _state.GetRegisterLow(source), withCarry);
+            }
+
+            private void ApplySbcHlHigh(Register16 source)
+            {
+                _state.H = ApplySbcHigh(_state.H, _state.GetRegisterHigh(source));
             }
 
             private void ApplyDaa()
@@ -268,23 +279,38 @@ namespace RetroEmu
                 _state.PC = _state.WZ;
             }
 
-            private static byte ApplyAddLow(byte lhs, byte rhs, out bool carry)
+            private byte ApplyAddOrAdcLow(byte lhs, byte rhs, bool withCarry)
             {
-                var sum = lhs + rhs;
-                carry = (sum & 0x0100) != 0;
+                var result = lhs + rhs + (withCarry && _state.Carry ? 1 : 0);
+                _carryOrBorrow = (result & 0x0100) != 0;
 
-                return (byte)sum;
+                return (byte)result;
             }
 
-            private byte ApplyAddHigh(byte lhs, byte rhs, bool carry)
+            private byte ApplyAddOrAdcHigh(byte lhs, byte rhs, bool withOverflow)
             {
-                var sum = lhs + rhs + (carry ? 1 : 0);
-                _state.HalfCarry = ((lhs ^ rhs ^ sum) & 0x10) != 0;
-                _state.Negative = false;
-                _state.Carry = (sum & 0x100) != 0;
-                ApplyUndocumentedFlag((byte)sum);
+                var result = lhs + rhs + (_carryOrBorrow ? 1 : 0);
+                SetAddOrAdcResultFlags(lhs, rhs, result, withOverflow);
+                ApplyUndocumentedFlag((byte)result);
 
-                return (byte)sum;
+                return (byte)result;
+            }
+
+            private byte ApplySbcLow(byte lhs, byte rhs, bool withCarry)
+            {
+                var result = lhs - rhs - (withCarry && _state.Carry ? 1 : 0);
+                _carryOrBorrow = (result & 0x0100) != 0;
+
+                return (byte)result;
+            }
+
+            private byte ApplySbcHigh(byte lhs, byte rhs)
+            {
+                var result = lhs - rhs - (_carryOrBorrow ? 1 : 0);
+                SetSubOrSbcResultFlags(lhs, rhs, result);
+                ApplyUndocumentedFlag((byte)result);
+
+                return (byte)result;
             }
 
             private static ushort Increment16(ushort value)
@@ -304,12 +330,21 @@ namespace RetroEmu
                 ApplyUndocumentedFlag(undocumentedSource ?? value);
             }
 
-            private void SetAddOrAdcResultFlags(byte lhs, byte rhs, int result)
+            private void SetValueBasedFlags(ushort value)
+            {
+                _state.Sign = (value & 0x8000) != 0x00;
+                _state.Zero = value == 0x0000;
+            }
+
+            private void SetAddOrAdcResultFlags(byte lhs, byte rhs, int result, bool withOverflow)
             {
                 _state.HalfCarry = ((lhs ^ rhs ^ result) & 0x10) != 0;
-                _state.ParityOverflow = (~(lhs ^ rhs) & (lhs ^ result) & 0x80) != 0;
                 _state.Negative = false;
                 _state.Carry = (result & 0x100) != 0;
+                if (withOverflow)
+                {
+                    _state.ParityOverflow = (~(lhs ^ rhs) & (lhs ^ result) & 0x80) != 0;
+                }
             }
 
             private void SetSubOrSbcResultFlags(byte lhs, byte rhs, int result)

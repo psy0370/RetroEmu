@@ -20,7 +20,7 @@ namespace RetroEmu
             private MicroCycle _current;
             private ushort _address;
             private byte _data;
-            private bool _carry;
+            private bool _carryOrBorrow;
 
             /// <summary>現在のCPUの状態を取得します。</summary>
             public Z80State State => _state;

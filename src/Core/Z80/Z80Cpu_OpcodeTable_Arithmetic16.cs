@@ -35,6 +35,40 @@ namespace RetroEmu
                     );
                 }
             }
+
+            private static void RegisterEdArithmetic16(OpcodeEntry[] table)
+            {
+                foreach (var register in Enum.GetValues<Register16>())
+                {
+                    // ADC HL, ss
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0x4a | (byte)register << 4),
+                            4,
+                            [Internal(4, c => c.ApplyAddHlLow(register, withCarry: true)), Internal(3, c =>
+                                {
+                                    c.ApplyAddHlHigh(register, withOverflow: true);
+                                    c.SetValueBasedFlags(c._state.HL);
+                                })]
+                        )
+                    );
+
+                    // SBC HL, ss
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0x42 | (byte)register << 4),
+                            4,
+                            [Internal(4, c => c.ApplySbcHlLow(register, withCarry: true)), Internal(3, c =>
+                                {
+                                    c.ApplySbcHlHigh(register);
+                                    c.SetValueBasedFlags(c._state.HL);
+                                })]
+                        )
+                    );
+                }
+            }
         }
     }
 }

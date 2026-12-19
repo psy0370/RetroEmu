@@ -120,6 +120,9 @@ namespace RetroEmu
                 // General-Purpose Arithmetic and CPU Control Group
                 RegisterEdGeneralPurposeArithmetic(table);
 
+                // 16-Bit Arithmetic Group
+                RegisterEdArithmetic16(table);
+
                 // 未定義部分に未実装例外
                 SetUnimplementedOpcode(table);
 
