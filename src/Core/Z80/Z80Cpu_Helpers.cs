@@ -27,6 +27,15 @@ namespace RetroEmu
 
             private void FinishInstruction() => _step = _cycles.Length;
 
+            private void ApplyLdAIR(byte value)
+            {
+                _state.HalfCarry = false;
+                _state.ParityOverflow = _state.IFF2;
+                _state.Negative = false;
+                SetValueBasedFlags(value);
+                _state.A = value;
+            }
+
             private void ApplyAddA(byte value) => _state.A = ApplyAddOrAdc(_state.A, value);
 
             private void ApplyAdcA(byte value) => _state.A = ApplyAddOrAdc(_state.A, value, true);

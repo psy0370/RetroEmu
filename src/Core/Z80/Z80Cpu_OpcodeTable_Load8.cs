@@ -146,6 +146,21 @@ namespace RetroEmu
                     )
                 );
             }
+
+            private static void RegisterEdLoad8(OpcodeEntry[] table)
+            {
+                // LD A, I
+                Register(table, new OpcodeEntry(0x57, 5, [], static c => c.ApplyLdAIR(c._state.I)));
+
+                // LD A, R
+                Register(table, new OpcodeEntry(0x5f, 5, [], static c => c.ApplyLdAIR(c._state.R)));
+
+                // LD I, A
+                Register(table, new OpcodeEntry(0x47, 5, [], static c => c._state.I = c._state.A));
+
+                // LD R, A
+                Register(table, new OpcodeEntry(0x4f, 5, [], static c => c._state.R = c._state.A));
+            }
         }
     }
 }

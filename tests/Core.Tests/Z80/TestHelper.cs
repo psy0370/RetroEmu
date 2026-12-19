@@ -39,6 +39,11 @@ namespace RetroEmu
                     cpu.Tick();
                 }
             }
+
+            public static byte CalcR(byte r, int d)
+            {
+                return (byte)(r & 0x80 | ((r & 0x7f) + d) & 0x7f);
+            }
         }
     }
 }

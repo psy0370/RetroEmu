@@ -114,6 +114,9 @@ namespace RetroEmu
             {
                 var table = new OpcodeEntry[256];
 
+                // 8-Bit Load Group
+                RegisterEdLoad8(table);
+
                 // General-Purpose Arithmetic and CPU Control Group
                 RegisterEdGeneralPurposeArithmetic(table);
 
