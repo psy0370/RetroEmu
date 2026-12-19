@@ -46,6 +46,8 @@ namespace RetroEmu
 
             private static readonly OpcodeEntry[] CbPrefixOpcodeTable = BuildCbPrefixOpcodeTable();
 
+            private static readonly OpcodeEntry[] EdPrefixOpcodeTable = BuildEdPrefixOpcodeTable();
+
             private static OpcodeEntry[] BuildMainOpcodeTable()
             {
                 var table = new OpcodeEntry[256];
@@ -83,6 +85,9 @@ namespace RetroEmu
                 // CB Prefix
                 Register(table, new OpcodeEntry(0xcb, 4, [], static c => c._currentTable = CbPrefixOpcodeTable));
 
+                // ED Prefix
+                Register(table, new OpcodeEntry(0xed, 4, [], static c => c._currentTable = EdPrefixOpcodeTable));
+
                 // 未定義部分に未実装例外
                 SetUnimplementedOpcode(table);
 
@@ -98,6 +103,19 @@ namespace RetroEmu
 
                 // Bit Set, Reset and Test Group
                 RegisterBitSetResetTest(table);
+
+                // 未定義部分に未実装例外
+                SetUnimplementedOpcode(table);
+
+                return table;
+            }
+
+            private static OpcodeEntry[] BuildEdPrefixOpcodeTable()
+            {
+                var table = new OpcodeEntry[256];
+
+                // General-Purpose Arithmetic and CPU Control Group
+                RegisterEdGeneralPurposeArithmetic(table);
 
                 // 未定義部分に未実装例外
                 SetUnimplementedOpcode(table);

@@ -38,6 +38,15 @@ namespace RetroEmu
                         c._state.IFF2 = true;
                     }));
             }
+
+            private static void RegisterEdGeneralPurposeArithmetic(OpcodeEntry[] table)
+            {
+                for (var i = 0; i <= 7; i++)
+                {
+                    // NEG + undocumented mirror
+                    Register(table, new OpcodeEntry((byte)(0x44 | i << 3), 4, [], static c => c.ApplyNeg()));
+                }
+            }
         }
     }
 }

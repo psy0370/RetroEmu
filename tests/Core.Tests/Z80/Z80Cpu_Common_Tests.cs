@@ -6,11 +6,13 @@ namespace RetroEmu
     {
         public class Z80Cpu_Common_Tests
         {
-            [Fact]
-            public void CbPrefix_ResetsTableReference()
+            [Theory]
+            [InlineData(new byte[] { 0xcb, 0x00 })] // CB Prefix (RLC B)
+            [InlineData(new byte[] { 0xed, 0x44 })] // ED Prefix (NEG)
+            public void Prefix_ResetsTableReference(byte[] code)
             {
                 var bus = new TestBus();
-                bus.LoadAt(0x0000, 0xcb, 0x00, 0x3c); // RLC B + INC A
+                bus.LoadAt(0x0000, [.. code, 0x3c]); // code + INC A
 
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();

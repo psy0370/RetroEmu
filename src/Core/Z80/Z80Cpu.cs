@@ -163,7 +163,7 @@ namespace RetroEmu
             private void IncrementRefreshRegister()
             {
                 var bit7 = _state.R & 0x80;
-                var low7 = ((_state.R & 0x7F) + 1) & 0x7F;
+                var low7 = ((_state.R & 0x7f) + 1) & 0x7f;
                 _state.R = (byte)(bit7 | low7);
             }
         }
