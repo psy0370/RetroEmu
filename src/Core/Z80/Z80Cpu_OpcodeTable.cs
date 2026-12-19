@@ -123,6 +123,9 @@ namespace RetroEmu
                 // 16-Bit Arithmetic Group
                 RegisterEdPrefixArithmetic16(table);
 
+                // Rotate and Shift Group
+                RegisterEdPrefixRotateShift(table);
+
                 // 未定義部分に未実装例外
                 SetUnimplementedOpcode(table);
 

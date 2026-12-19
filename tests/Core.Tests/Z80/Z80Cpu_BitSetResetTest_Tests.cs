@@ -364,7 +364,7 @@ namespace RetroEmu
                     Assert.Equal(0x00, bus.ReadByte(0x1235));
                 }
 
-                // 12〜14 Tステート目：メモリの読み込みとビットセットが完了しが完了し、MemoryWriteへ遷移
+                // 12〜14 Tステート目：メモリの読み込みとビットセットが完了し、MemoryWriteへ遷移
                 for (var t = 12; t <= 14; t++)
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 12, 3, pc: 0x0002, r: 0x02);

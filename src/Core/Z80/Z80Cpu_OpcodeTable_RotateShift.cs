@@ -53,6 +53,31 @@ namespace RetroEmu
                 // SRL (HL)
                 RegisterModify8(table, 0x38, static (c, v) => c.ApplySrl(v));
             }
+
+            private static void RegisterEdPrefixRotateShift(OpcodeEntry[] table)
+            {
+                // RLD
+                RegisterRldRrd(table, 0x6f, static (c, v) => c.ApplyRld(v));
+
+                // RRD
+                RegisterRldRrd(table, 0x67, static (c, v) => c.ApplyRrd(v));
+            }
+
+            private static void RegisterRldRrd(OpcodeEntry[] table, byte opCode, Func<Z80Cpu, byte, byte> apply)
+            {
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        opCode,
+                        4,
+                        [
+                            Read(static c => c._state.HL),
+                            Internal(4, c => c._data = apply(c, c._data)),
+                            Write(static c => c._state.HL, done: static c => c._state.WZ = (ushort)(c._state.HL + 1)),
+                        ]
+                    )
+                );
+            }
         }
     }
 }
