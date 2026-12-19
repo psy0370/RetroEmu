@@ -39,7 +39,7 @@ namespace RetroEmu
                     }));
             }
 
-            private static void RegisterEdGeneralPurposeArithmetic(OpcodeEntry[] table)
+            private static void RegisterEdPrefixGeneralPurposeArithmetic(OpcodeEntry[] table)
             {
                 InterruptMode[] modes =
                 [

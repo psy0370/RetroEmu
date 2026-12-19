@@ -115,13 +115,13 @@ namespace RetroEmu
                 var table = new OpcodeEntry[256];
 
                 // 8-Bit Load Group
-                RegisterEdLoad8(table);
+                RegisterEdPrefixLoad8(table);
 
                 // General-Purpose Arithmetic and CPU Control Group
-                RegisterEdGeneralPurposeArithmetic(table);
+                RegisterEdPrefixGeneralPurposeArithmetic(table);
 
                 // 16-Bit Arithmetic Group
-                RegisterEdArithmetic16(table);
+                RegisterEdPrefixArithmetic16(table);
 
                 // 未定義部分に未実装例外
                 SetUnimplementedOpcode(table);

@@ -147,7 +147,7 @@ namespace RetroEmu
                 );
             }
 
-            private static void RegisterEdLoad8(OpcodeEntry[] table)
+            private static void RegisterEdPrefixLoad8(OpcodeEntry[] table)
             {
                 // LD A, I
                 Register(table, new OpcodeEntry(0x57, 5, [], static c => c.ApplyLdAIR(c._state.I)));

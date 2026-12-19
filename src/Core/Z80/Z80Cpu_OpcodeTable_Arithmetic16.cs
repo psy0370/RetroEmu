@@ -36,7 +36,7 @@ namespace RetroEmu
                 }
             }
 
-            private static void RegisterEdArithmetic16(OpcodeEntry[] table)
+            private static void RegisterEdPrefixArithmetic16(OpcodeEntry[] table)
             {
                 foreach (var register in Enum.GetValues<Register16>())
                 {
