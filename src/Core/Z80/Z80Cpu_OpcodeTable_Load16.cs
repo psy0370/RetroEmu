@@ -90,6 +90,53 @@ namespace RetroEmu
                 // LD SP, HL
                 Register(table, new OpcodeEntry(0xf9, 6, [], static c => c._state.SP = c._state.HL));
             }
+
+            private static void RegisterEdPrefixLoad16(OpcodeEntry[] table)
+            {
+                foreach (var register in Enum.GetValues<Register16>())
+                {
+                    // LD dd, (nn)
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0x4b | (byte)register << 4),
+                            4,
+                            [
+                                ReadImmediate(static c => c._state.Z = c._data),
+                                ReadImmediate(static c => c._state.W = c._data),
+                                Read(
+                                    static c => c._state.WZ,
+                                    c =>
+                                    {
+                                        c._state.SetRegisterLow(register, c._data);
+                                        c._state.WZ++;
+                                    }
+                                ),
+                                Read(static c => c._state.WZ, c => c._state.SetRegisterHigh(register, c._data)),
+                            ]
+                        )
+                    );
+
+                    // LD (nn), dd
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0x43 | (byte)register << 4),
+                            4,
+                            [
+                                ReadImmediate(static c => c._state.Z = c._data),
+                                ReadImmediate(static c => c._state.W = c._data),
+                                Write(
+                                    static c => c._state.WZ,
+                                    c => c._state.GetRegisterLow(register),
+                                    static c => c._state.WZ++
+                                ),
+                                Write(static c => c._state.WZ, c => c._state.GetRegisterHigh(register)),
+                            ]
+                        )
+                    );
+                }
+            }
         }
     }
 }

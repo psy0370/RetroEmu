@@ -117,6 +117,9 @@ namespace RetroEmu
                 // 8-Bit Load Group
                 RegisterEdPrefixLoad8(table);
 
+                // 16-Bit Load Group
+                RegisterEdPrefixLoad16(table);
+
                 // General-Purpose Arithmetic and CPU Control Group
                 RegisterEdPrefixGeneralPurposeArithmetic(table);
 

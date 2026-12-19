@@ -260,6 +260,20 @@ namespace RetroEmu
                 set => IY = SetLow(IY, value);
             }
 
+            /// <summary>スタックポインタ 上位8ビット</summary>
+            public byte SPH
+            {
+                get => GetHigh(SP);
+                set => SP = SetHigh(SP, value);
+            }
+
+            /// <summary>スタックポインタ 下位8ビット</summary>
+            public byte SPL
+            {
+                get => GetLow(SP);
+                set => SP = SetLow(SP, value);
+            }
+
             /// <summary>プログラムカウンタ 上位8ビット</summary>
             public byte PCH
             {
