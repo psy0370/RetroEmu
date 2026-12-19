@@ -398,7 +398,7 @@ namespace RetroEmu
             )
             {
                 var bus = new TestBus();
-                bus.LoadAt(0x0000, 0xed, opCode); // NEG + undocumented mirror
+                bus.LoadAt(0x0000, 0xed, opCode); // NEG + NEG*
 
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();
@@ -449,6 +449,63 @@ namespace RetroEmu
                 Assert.Equal(0x66, cpu.State.L);
                 Assert.Equal(expectedA, cpu.State.A);
                 Assert.Equal(expectedFlags, cpu.State.F);
+            }
+
+            [Theory]
+            [InlineData(0x46, InterruptMode.IM0, InterruptMode.IM0)]
+            [InlineData(0x46, InterruptMode.IM1, InterruptMode.IM0)]
+            [InlineData(0x46, InterruptMode.IM2, InterruptMode.IM0)]
+            [InlineData(0x4e, InterruptMode.IM0, InterruptMode.IM0)]
+            [InlineData(0x4e, InterruptMode.IM1, InterruptMode.IM0)]
+            [InlineData(0x4e, InterruptMode.IM2, InterruptMode.IM0)]
+            [InlineData(0x56, InterruptMode.IM0, InterruptMode.IM1)]
+            [InlineData(0x56, InterruptMode.IM1, InterruptMode.IM1)]
+            [InlineData(0x56, InterruptMode.IM2, InterruptMode.IM1)]
+            [InlineData(0x5e, InterruptMode.IM0, InterruptMode.IM2)]
+            [InlineData(0x5e, InterruptMode.IM1, InterruptMode.IM2)]
+            [InlineData(0x5e, InterruptMode.IM2, InterruptMode.IM2)]
+            [InlineData(0x66, InterruptMode.IM0, InterruptMode.IM0)]
+            [InlineData(0x66, InterruptMode.IM1, InterruptMode.IM0)]
+            [InlineData(0x66, InterruptMode.IM2, InterruptMode.IM0)]
+            [InlineData(0x6e, InterruptMode.IM0, InterruptMode.IM0)]
+            [InlineData(0x6e, InterruptMode.IM1, InterruptMode.IM0)]
+            [InlineData(0x6e, InterruptMode.IM2, InterruptMode.IM0)]
+            [InlineData(0x76, InterruptMode.IM0, InterruptMode.IM1)]
+            [InlineData(0x76, InterruptMode.IM1, InterruptMode.IM1)]
+            [InlineData(0x76, InterruptMode.IM2, InterruptMode.IM1)]
+            [InlineData(0x7e, InterruptMode.IM0, InterruptMode.IM2)]
+            [InlineData(0x7e, InterruptMode.IM1, InterruptMode.IM2)]
+            [InlineData(0x7e, InterruptMode.IM2, InterruptMode.IM2)]
+            public void Im_CompletesInEightTStates_AndAdvancesPcAndR(
+                byte opCode,
+                InterruptMode im,
+                InterruptMode expectedIm
+            )
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, 0xed, opCode); // IM m + IM m*
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.IM = im;
+
+                // EDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
+                Assert.Equal(im, cpu.State.IM);
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0001, r: 0x02);
+                    Assert.Equal(im, cpu.State.IM);
+                }
+
+                // 8 Tステート目：割り込みモードの変更が完了し、PCが進んで次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
+                Assert.Equal(expectedIm, cpu.State.IM);
             }
         }
     }

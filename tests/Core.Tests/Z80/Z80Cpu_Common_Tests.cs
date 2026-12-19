@@ -307,8 +307,16 @@ namespace RetroEmu
                     { new byte[] { 0xcb, 0xfe }, 15, static c => c.State.HL = 0x0100 }, // SET 7, (HL)
                     { new byte[] { 0xcb, 0xff }, 8, null }, // SET 7, A
                     // ED Table
+                    { new byte[] { 0xed, 0x46 }, 8, null }, // IM 0
                     { new byte[] { 0xed, 0x47 }, 9, null }, // LD I, A
+                    { new byte[] { 0xed, 0x4e }, 8, null }, // IM 0*
                     { new byte[] { 0xed, 0x4f }, 9, null }, // LD R, A
+                    { new byte[] { 0xed, 0x56 }, 8, null }, // IM 1
+                    { new byte[] { 0xed, 0x5e }, 8, null }, // IM 2
+                    { new byte[] { 0xed, 0x66 }, 8, null }, // IM 0*
+                    { new byte[] { 0xed, 0x6e }, 8, null }, // IM 0*
+                    { new byte[] { 0xed, 0x76 }, 8, null }, // IM 1
+                    { new byte[] { 0xed, 0x7e }, 8, null }, // IM 2
                 };
 
             [Theory]

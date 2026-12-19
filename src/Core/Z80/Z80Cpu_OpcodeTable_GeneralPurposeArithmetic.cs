@@ -41,10 +41,26 @@ namespace RetroEmu
 
             private static void RegisterEdGeneralPurposeArithmetic(OpcodeEntry[] table)
             {
+                InterruptMode[] modes =
+                [
+                    InterruptMode.IM0,
+                    InterruptMode.IM0,
+                    InterruptMode.IM1,
+                    InterruptMode.IM2,
+                    InterruptMode.IM0,
+                    InterruptMode.IM0,
+                    InterruptMode.IM1,
+                    InterruptMode.IM2,
+                ];
+
                 for (var i = 0; i <= 7; i++)
                 {
-                    // NEG + undocumented mirror
+                    // NEG + NEG*
                     Register(table, new OpcodeEntry((byte)(0x44 | i << 3), 4, [], static c => c.ApplyNeg()));
+
+                    // IM m + IM m*
+                    var im = modes[i];
+                    Register(table, new OpcodeEntry((byte)(0x46 | i << 3), 4, [], c => c.State.IM = im));
                 }
             }
         }
