@@ -8,7 +8,7 @@ namespace RetroEmu
         {
             private readonly byte[] _memory = new byte[ushort.MaxValue + 1];
 
-            private readonly byte[] _io = [.. Enumerable.Repeat<byte>(0xff, ushort.MaxValue + 1)];
+            private readonly byte[] _io = [.. Enumerable.Repeat<byte>(0x55, ushort.MaxValue + 1)];
 
             public void LoadAt(ushort address, params byte[] bytes)
             {

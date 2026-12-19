@@ -9,6 +9,14 @@ namespace RetroEmu
         /// </summary>
         public partial class Z80Cpu : ICpu
         {
+#if Z80_CMOS
+            private const bool IsNmos = false;
+#else
+            private const bool IsNmos = true;
+#endif
+
+            public const byte ED71OutValue = IsNmos ? 0x00 : 0xff;
+
             private readonly IMemoryBus _memory;
             private readonly IIoBus _io;
             private readonly Z80State _state = new();

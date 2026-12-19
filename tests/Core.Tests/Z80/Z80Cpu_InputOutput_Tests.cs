@@ -56,7 +56,7 @@ namespace RetroEmu
                     Assert.Equal(port, cpu.State.Z);
                 }
 
-                // 11 Tステート目：演算が完了し、PCが進んで次のOpCodeFetchへ遷移
+                // 11 Tステート目：ポート入力が完了し、PCが進んで次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x01);
                 Assert.Equal(0x5a, cpu.State.A);
                 Assert.Equal(expectedWz, cpu.State.WZ);
@@ -113,11 +113,245 @@ namespace RetroEmu
                     Assert.Equal(0x5a, bus.ReadIo(expectedPort));
                 }
 
-                // 11 Tステート目：演算が完了し、PCが進んで次のOpCodeFetchへ遷移
+                // 11 Tステート目：ポート出力が完了し、PCが進んで次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x01);
                 Assert.Equal(value, cpu.State.A);
                 Assert.Equal(expectedWz, cpu.State.WZ);
                 Assert.Equal(value, bus.ReadIo(expectedPort));
+            }
+
+            [Theory]
+            [InlineData(0x40, Register8.B, 0x00, 0x1234, 0x00, 0x44, 0x1235)] // IN B, (C)
+            [InlineData(0x40, Register8.B, 0xff, 0x1234, 0x00, 0x45, 0x1235)]
+            [InlineData(0x40, Register8.B, 0x00, 0x1234, 0x81, 0x84, 0x1235)]
+            [InlineData(0x40, Register8.B, 0xff, 0x1234, 0x81, 0x85, 0x1235)]
+            [InlineData(0x40, Register8.B, 0x00, 0x12ff, 0x5a, 0x0c, 0x1300)]
+            [InlineData(0x40, Register8.B, 0xff, 0x12ff, 0x5a, 0x0d, 0x1300)]
+            [InlineData(0x40, Register8.B, 0x00, 0xffff, 0xff, 0xac, 0x0000)]
+            [InlineData(0x40, Register8.B, 0xff, 0xffff, 0xff, 0xad, 0x0000)]
+            [InlineData(0x48, Register8.C, 0x00, 0x1234, 0x00, 0x44, 0x1235)] // IN C, (C)
+            [InlineData(0x48, Register8.C, 0xff, 0x1234, 0x00, 0x45, 0x1235)]
+            [InlineData(0x48, Register8.C, 0x00, 0x1234, 0x81, 0x84, 0x1235)]
+            [InlineData(0x48, Register8.C, 0xff, 0x1234, 0x81, 0x85, 0x1235)]
+            [InlineData(0x48, Register8.C, 0x00, 0x12ff, 0x5a, 0x0c, 0x1300)]
+            [InlineData(0x48, Register8.C, 0xff, 0x12ff, 0x5a, 0x0d, 0x1300)]
+            [InlineData(0x48, Register8.C, 0x00, 0xffff, 0xff, 0xac, 0x0000)]
+            [InlineData(0x48, Register8.C, 0xff, 0xffff, 0xff, 0xad, 0x0000)]
+            [InlineData(0x50, Register8.D, 0x00, 0x1234, 0x00, 0x44, 0x1235)] // IN D, (C)
+            [InlineData(0x50, Register8.D, 0xff, 0x1234, 0x00, 0x45, 0x1235)]
+            [InlineData(0x50, Register8.D, 0x00, 0x1234, 0x81, 0x84, 0x1235)]
+            [InlineData(0x50, Register8.D, 0xff, 0x1234, 0x81, 0x85, 0x1235)]
+            [InlineData(0x50, Register8.D, 0x00, 0x12ff, 0x5a, 0x0c, 0x1300)]
+            [InlineData(0x50, Register8.D, 0xff, 0x12ff, 0x5a, 0x0d, 0x1300)]
+            [InlineData(0x50, Register8.D, 0x00, 0xffff, 0xff, 0xac, 0x0000)]
+            [InlineData(0x50, Register8.D, 0xff, 0xffff, 0xff, 0xad, 0x0000)]
+            [InlineData(0x58, Register8.E, 0x00, 0x1234, 0x00, 0x44, 0x1235)] // IN E, (C)
+            [InlineData(0x58, Register8.E, 0xff, 0x1234, 0x00, 0x45, 0x1235)]
+            [InlineData(0x58, Register8.E, 0x00, 0x1234, 0x81, 0x84, 0x1235)]
+            [InlineData(0x58, Register8.E, 0xff, 0x1234, 0x81, 0x85, 0x1235)]
+            [InlineData(0x58, Register8.E, 0x00, 0x12ff, 0x5a, 0x0c, 0x1300)]
+            [InlineData(0x58, Register8.E, 0xff, 0x12ff, 0x5a, 0x0d, 0x1300)]
+            [InlineData(0x58, Register8.E, 0x00, 0xffff, 0xff, 0xac, 0x0000)]
+            [InlineData(0x58, Register8.E, 0xff, 0xffff, 0xff, 0xad, 0x0000)]
+            [InlineData(0x60, Register8.H, 0x00, 0x1234, 0x00, 0x44, 0x1235)] // IN H, (C)
+            [InlineData(0x60, Register8.H, 0xff, 0x1234, 0x00, 0x45, 0x1235)]
+            [InlineData(0x60, Register8.H, 0x00, 0x1234, 0x81, 0x84, 0x1235)]
+            [InlineData(0x60, Register8.H, 0xff, 0x1234, 0x81, 0x85, 0x1235)]
+            [InlineData(0x60, Register8.H, 0x00, 0x12ff, 0x5a, 0x0c, 0x1300)]
+            [InlineData(0x60, Register8.H, 0xff, 0x12ff, 0x5a, 0x0d, 0x1300)]
+            [InlineData(0x60, Register8.H, 0x00, 0xffff, 0xff, 0xac, 0x0000)]
+            [InlineData(0x60, Register8.H, 0xff, 0xffff, 0xff, 0xad, 0x0000)]
+            [InlineData(0x68, Register8.L, 0x00, 0x1234, 0x00, 0x44, 0x1235)] // IN L, (C)
+            [InlineData(0x68, Register8.L, 0xff, 0x1234, 0x00, 0x45, 0x1235)]
+            [InlineData(0x68, Register8.L, 0x00, 0x1234, 0x81, 0x84, 0x1235)]
+            [InlineData(0x68, Register8.L, 0xff, 0x1234, 0x81, 0x85, 0x1235)]
+            [InlineData(0x68, Register8.L, 0x00, 0x12ff, 0x5a, 0x0c, 0x1300)]
+            [InlineData(0x68, Register8.L, 0xff, 0x12ff, 0x5a, 0x0d, 0x1300)]
+            [InlineData(0x68, Register8.L, 0x00, 0xffff, 0xff, 0xac, 0x0000)]
+            [InlineData(0x68, Register8.L, 0xff, 0xffff, 0xff, 0xad, 0x0000)]
+            [InlineData(0x70, null, 0x00, 0x1234, 0x00, 0x44, 0x1235)] // IN F, (C)* / IN (C)*
+            [InlineData(0x70, null, 0xff, 0x1234, 0x00, 0x45, 0x1235)]
+            [InlineData(0x70, null, 0x00, 0x1234, 0x81, 0x84, 0x1235)]
+            [InlineData(0x70, null, 0xff, 0x1234, 0x81, 0x85, 0x1235)]
+            [InlineData(0x70, null, 0x00, 0x12ff, 0x5a, 0x0c, 0x1300)]
+            [InlineData(0x70, null, 0xff, 0x12ff, 0x5a, 0x0d, 0x1300)]
+            [InlineData(0x70, null, 0x00, 0xffff, 0xff, 0xac, 0x0000)]
+            [InlineData(0x70, null, 0xff, 0xffff, 0xff, 0xad, 0x0000)]
+            [InlineData(0x78, Register8.A, 0x00, 0x1234, 0x00, 0x44, 0x1235)] // IN A, (C)
+            [InlineData(0x78, Register8.A, 0xff, 0x1234, 0x00, 0x45, 0x1235)]
+            [InlineData(0x78, Register8.A, 0x00, 0x1234, 0x81, 0x84, 0x1235)]
+            [InlineData(0x78, Register8.A, 0xff, 0x1234, 0x81, 0x85, 0x1235)]
+            [InlineData(0x78, Register8.A, 0x00, 0x12ff, 0x5a, 0x0c, 0x1300)]
+            [InlineData(0x78, Register8.A, 0xff, 0x12ff, 0x5a, 0x0d, 0x1300)]
+            [InlineData(0x78, Register8.A, 0x00, 0xffff, 0xff, 0xac, 0x0000)]
+            [InlineData(0x78, Register8.A, 0xff, 0xffff, 0xff, 0xad, 0x0000)]
+            public void InRegBc_CompletesInTwelveTStates_AndAdvancesPcAndR(
+                byte opCode,
+                Register8? register,
+                byte flags,
+                ushort port,
+                byte value,
+                byte expectedFlags,
+                ushort expectedWz
+            )
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, 0xed, opCode);
+                bus.WriteIo(port, value);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.BC = port;
+                cpu.State.D = 0x11;
+                cpu.State.E = 0x22;
+                cpu.State.H = 0x33;
+                cpu.State.L = 0x44;
+                cpu.State.A = 0x55;
+                cpu.State.F = flags;
+                cpu.State.WZ = 0x5a5a;
+
+                // EDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
+                Assert.Equal(port, cpu.State.BC);
+                Assert.Equal(0x11, cpu.State.D);
+                Assert.Equal(0x22, cpu.State.E);
+                Assert.Equal(0x33, cpu.State.H);
+                Assert.Equal(0x44, cpu.State.L);
+                Assert.Equal(0x55, cpu.State.A);
+                Assert.Equal(flags, cpu.State.F);
+                Assert.Equal(0x5a5a, cpu.State.WZ);
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0001, r: 0x02);
+                    Assert.Equal(port, cpu.State.BC);
+                    Assert.Equal(0x11, cpu.State.D);
+                    Assert.Equal(0x22, cpu.State.E);
+                    Assert.Equal(0x33, cpu.State.H);
+                    Assert.Equal(0x44, cpu.State.L);
+                    Assert.Equal(0x55, cpu.State.A);
+                    Assert.Equal(flags, cpu.State.F);
+                    Assert.Equal(0x5a5a, cpu.State.WZ);
+                }
+
+                // 8〜11 Tステート目：PCが進んでIOReadへ遷移
+                for (var t = 8; t <= 11; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.IORead, t - 8, 4, pc: 0x0002, r: 0x02);
+                    Assert.Equal(port, cpu.State.BC);
+                    Assert.Equal(0x11, cpu.State.D);
+                    Assert.Equal(0x22, cpu.State.E);
+                    Assert.Equal(0x33, cpu.State.H);
+                    Assert.Equal(0x44, cpu.State.L);
+                    Assert.Equal(0x55, cpu.State.A);
+                    Assert.Equal(flags, cpu.State.F);
+                    Assert.Equal(0x5a5a, cpu.State.WZ);
+                }
+
+                // 12 Tステート目：ポート入力が完了し、次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
+                Assert.Equal(register == Register8.B ? value : port >> 8, cpu.State.B);
+                Assert.Equal(register == Register8.C ? value : (byte)port, cpu.State.C);
+                Assert.Equal(register == Register8.D ? value : 0x11, cpu.State.D);
+                Assert.Equal(register == Register8.E ? value : 0x22, cpu.State.E);
+                Assert.Equal(register == Register8.H ? value : 0x33, cpu.State.H);
+                Assert.Equal(register == Register8.L ? value : 0x44, cpu.State.L);
+                Assert.Equal(register == Register8.A ? value : 0x55, cpu.State.A);
+                Assert.Equal(expectedFlags, cpu.State.F);
+                Assert.Equal(expectedWz, cpu.State.WZ);
+            }
+
+            [Theory]
+            [InlineData(0x41, Register8.B, 0x1234, 0x1235)] // OUT (C), B
+            [InlineData(0x41, Register8.B, 0x12ff, 0x1300)]
+            [InlineData(0x41, Register8.B, 0xffff, 0x0000)]
+            [InlineData(0x49, Register8.C, 0x1234, 0x1235)] // OUT (C), C
+            [InlineData(0x49, Register8.C, 0x12ff, 0x1300)]
+            [InlineData(0x49, Register8.C, 0xffff, 0x0000)]
+            [InlineData(0x51, Register8.D, 0x1234, 0x1235)] // OUT (C), D
+            [InlineData(0x51, Register8.D, 0x12ff, 0x1300)]
+            [InlineData(0x51, Register8.D, 0xffff, 0x0000)]
+            [InlineData(0x59, Register8.E, 0x1234, 0x1235)] // OUT (C), E
+            [InlineData(0x59, Register8.E, 0x12ff, 0x1300)]
+            [InlineData(0x59, Register8.E, 0xffff, 0x0000)]
+            [InlineData(0x61, Register8.H, 0x1234, 0x1235)] // OUT (C), H
+            [InlineData(0x61, Register8.H, 0x12ff, 0x1300)]
+            [InlineData(0x61, Register8.H, 0xffff, 0x0000)]
+            [InlineData(0x69, Register8.L, 0x1234, 0x1235)] // OUT (C), L
+            [InlineData(0x69, Register8.L, 0x12ff, 0x1300)]
+            [InlineData(0x69, Register8.L, 0xffff, 0x0000)]
+            [InlineData(0x71, null, 0x1234, 0x1235)] // OUT (C), 0*
+            [InlineData(0x71, null, 0x12ff, 0x1300)]
+            [InlineData(0x71, null, 0xffff, 0x0000)]
+            [InlineData(0x79, Register8.A, 0x1234, 0x1235)] // OUT (C), A
+            [InlineData(0x79, Register8.A, 0x12ff, 0x1300)]
+            [InlineData(0x79, Register8.A, 0xffff, 0x0000)]
+            public void OutBcReg_CompletesInTwelveTStates_AndAdvancesPcAndR(
+                byte opCode,
+                Register8? register,
+                ushort port,
+                ushort expectedWz
+            )
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, 0xed, opCode);
+                bus.WriteIo(port, 0x5a);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.BC = port;
+                cpu.State.WZ = 0x5a5a;
+
+                byte expectedValue;
+                if (register is { } r)
+                {
+                    if (r != Register8.B && r != Register8.C)
+                    {
+                        cpu.State.SetRegister(r, 0xff);
+                    }
+                    expectedValue = cpu.State.GetRegister(r);
+                }
+                else
+                {
+                    expectedValue = Z80Cpu.ED71OutValue;
+                }
+
+                // EDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
+                Assert.Equal(port, cpu.State.BC);
+                Assert.Equal(0x5a5a, cpu.State.WZ);
+                Assert.Equal(0x5a, bus.ReadIo(port));
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0001, r: 0x02);
+                    Assert.Equal(port, cpu.State.BC);
+                    Assert.Equal(0x5a5a, cpu.State.WZ);
+                    Assert.Equal(0x5a, bus.ReadIo(port));
+                }
+
+                // 8〜11 Tステート目：PCが進んでIOWriteへ遷移
+                for (var t = 8; t <= 11; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.IOWrite, t - 8, 4, pc: 0x0002, r: 0x02);
+                    Assert.Equal(port, cpu.State.BC);
+                    Assert.Equal(0x5a5a, cpu.State.WZ);
+                    Assert.Equal(0x5a, bus.ReadIo(port));
+                }
+
+                // 12 Tステート目：ポート出力が完了し、次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
+                Assert.Equal(port, cpu.State.BC);
+                Assert.Equal(expectedWz, cpu.State.WZ);
+                Assert.Equal(expectedValue, bus.ReadIo(port));
             }
         }
     }

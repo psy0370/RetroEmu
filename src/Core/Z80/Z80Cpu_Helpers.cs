@@ -79,7 +79,7 @@ namespace RetroEmu
             {
                 var (result, newValue) = ((byte)(_state.A & 0xf0 | value >> 4), (byte)(value << 4 | _state.A & 0x0f));
                 SetValueBasedFlags(result);
-                SetRldRrdResultFlags(result);
+                SetParityFlags(result);
                 _state.A = result;
 
                 return newValue;
@@ -89,7 +89,7 @@ namespace RetroEmu
             {
                 var (result, newValue) = ((byte)(_state.A & 0xf0 | value & 0x0f), (byte)(_state.A << 4 | value >> 4));
                 SetValueBasedFlags(result);
-                SetRldRrdResultFlags(result);
+                SetParityFlags(result);
                 _state.A = result;
 
                 return newValue;
@@ -299,6 +299,12 @@ namespace RetroEmu
                 _state.PC = _state.WZ;
             }
 
+            private void ApplyInFlags(byte value)
+            {
+                SetValueBasedFlags(value);
+                SetParityFlags(value);
+            }
+
             private byte ApplyAddOrAdcLow(byte lhs, byte rhs, bool withCarry)
             {
                 var result = lhs + rhs + (withCarry && _state.Carry ? 1 : 0);
@@ -383,7 +389,7 @@ namespace RetroEmu
                 ApplyParityFlag(result);
             }
 
-            private void SetRldRrdResultFlags(byte result)
+            private void SetParityFlags(byte result)
             {
                 _state.HalfCarry = false;
                 _state.Negative = false;

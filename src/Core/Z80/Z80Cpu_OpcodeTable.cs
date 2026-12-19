@@ -129,6 +129,9 @@ namespace RetroEmu
                 // Rotate and Shift Group
                 RegisterEdPrefixRotateShift(table);
 
+                // Input and Output Group
+                RegisterEdPrefixInputOutput(table);
+
                 // 未定義部分に未実装例外
                 SetUnimplementedOpcode(table);
 

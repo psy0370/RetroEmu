@@ -307,22 +307,30 @@ namespace RetroEmu
                     { new byte[] { 0xcb, 0xfe }, 15, static c => c.State.HL = 0x0100 }, // SET 7, (HL)
                     { new byte[] { 0xcb, 0xff }, 8, null }, // SET 7, A
                     // ED Table
+                    { new byte[] { 0xed, 0x41 }, 12, null }, // OUT (C), B
                     { new byte[] { 0xed, 0x43, 0x00, 0x01 }, 20, null }, // LD (nn), BC
                     { new byte[] { 0xed, 0x46 }, 8, null }, // IM 0
                     { new byte[] { 0xed, 0x47 }, 9, null }, // LD I, A
+                    { new byte[] { 0xed, 0x49 }, 12, null }, // OUT (C), C
                     { new byte[] { 0xed, 0x4b, 0x00, 0x01 }, 20, null }, // LD BC, (nn)
                     { new byte[] { 0xed, 0x4e }, 8, null }, // IM 0*
                     { new byte[] { 0xed, 0x4f }, 9, null }, // LD R, A
+                    { new byte[] { 0xed, 0x51 }, 12, null }, // OUT (C), D
                     { new byte[] { 0xed, 0x53, 0x00, 0x01 }, 20, null }, // LD (nn), DE
                     { new byte[] { 0xed, 0x56 }, 8, null }, // IM 1
+                    { new byte[] { 0xed, 0x59 }, 12, null }, // OUT (C), E
                     { new byte[] { 0xed, 0x5b, 0x00, 0x01 }, 20, null }, // LD DE, (nn)
                     { new byte[] { 0xed, 0x5e }, 8, null }, // IM 2
+                    { new byte[] { 0xed, 0x61 }, 12, null }, // OUT (C), H
                     { new byte[] { 0xed, 0x63, 0x00, 0x01 }, 20, null }, // LD (nn), HL
                     { new byte[] { 0xed, 0x66 }, 8, null }, // IM 0*
+                    { new byte[] { 0xed, 0x69 }, 12, null }, // OUT (C), L
                     { new byte[] { 0xed, 0x6b, 0x00, 0x01 }, 20, null }, // LD HL, (nn)
                     { new byte[] { 0xed, 0x6e }, 8, null }, // IM 0*
+                    { new byte[] { 0xed, 0x71 }, 12, null }, // OUT (C), 0*
                     { new byte[] { 0xed, 0x73, 0x00, 0x01 }, 20, null }, // LD (nn), SP
                     { new byte[] { 0xed, 0x76 }, 8, null }, // IM 1
+                    { new byte[] { 0xed, 0x79 }, 12, null }, // OUT (C), A
                     { new byte[] { 0xed, 0x7b, 0x00, 0x01 }, 20, null }, // LD SP, (nn)
                     { new byte[] { 0xed, 0x7e }, 8, null }, // IM 2
                 };
