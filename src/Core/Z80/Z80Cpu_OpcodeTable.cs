@@ -120,6 +120,9 @@ namespace RetroEmu
                 // 16-Bit Load Group
                 RegisterEdPrefixLoad16(table);
 
+                // Exchange, Block Transfer, Search Group
+                RegisterEdPrefixExchangeBlockTransferSearch(table);
+
                 // General-Purpose Arithmetic and CPU Control Group
                 RegisterEdPrefixGeneralPurposeArithmetic(table);
 

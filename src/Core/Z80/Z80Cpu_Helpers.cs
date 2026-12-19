@@ -430,6 +430,17 @@ namespace RetroEmu
                 return (byte)result;
             }
 
+            private void ApplyBlockTransferFlags()
+            {
+                _state.HalfCarry = false;
+                _state.ParityOverflow = _state.BC != 0x0000;
+                _state.Negative = false;
+                // Xフラグ：ビット3、Yフラグ：ビット1
+                var n = (byte)(_state.A + _data);
+                _state.Undocumented3 = (n & 0x08) != 0;
+                _state.Undocumented5 = (n & 0x02) != 0;
+            }
+
             private void ApplyUndocumentedFlag(byte value)
             {
                 _state.Undocumented3 = (value & 0x08) != 0;

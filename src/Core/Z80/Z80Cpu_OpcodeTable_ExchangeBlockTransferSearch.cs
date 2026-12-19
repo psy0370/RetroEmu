@@ -48,6 +48,31 @@ namespace RetroEmu
                     )
                 );
             }
+
+            private static void RegisterEdPrefixExchangeBlockTransferSearch(OpcodeEntry[] table)
+            {
+                // LDI
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0xa0,
+                        4,
+                        [
+                            Read(static c => c._state.HL, static c => c._state.HL++),
+                            Write(
+                                static c => c._state.DE,
+                                done: static c =>
+                                {
+                                    c._state.DE++;
+                                    c._state.BC--;
+                                    c.ApplyBlockTransferFlags();
+                                },
+                                t: 5
+                            ),
+                        ]
+                    )
+                );
+            }
         }
     }
 }
