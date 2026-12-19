@@ -141,9 +141,9 @@ namespace RetroEmu
                 Assert.Equal(0x01, (byte)FRegisterFlags.Carry);
                 Assert.Equal(0x02, (byte)FRegisterFlags.Negative);
                 Assert.Equal(0x04, (byte)FRegisterFlags.ParityOverflow);
-                Assert.Equal(0x08, (byte)FRegisterFlags.Undocumented3);
+                Assert.Equal(0x08, (byte)FRegisterFlags.X);
                 Assert.Equal(0x10, (byte)FRegisterFlags.HalfCarry);
-                Assert.Equal(0x20, (byte)FRegisterFlags.Undocumented5);
+                Assert.Equal(0x20, (byte)FRegisterFlags.Y);
                 Assert.Equal(0x40, (byte)FRegisterFlags.Zero);
                 Assert.Equal(0x80, (byte)FRegisterFlags.Sign);
             }
@@ -154,9 +154,9 @@ namespace RetroEmu
                     { nameof(FRegisterFlags.Carry), 0 },
                     { nameof(FRegisterFlags.Negative), 1 },
                     { nameof(FRegisterFlags.ParityOverflow), 2 },
-                    { nameof(FRegisterFlags.Undocumented3), 3 },
+                    { nameof(FRegisterFlags.X), 3 },
                     { nameof(FRegisterFlags.HalfCarry), 4 },
-                    { nameof(FRegisterFlags.Undocumented5), 5 },
+                    { nameof(FRegisterFlags.Y), 5 },
                     { nameof(FRegisterFlags.Zero), 6 },
                     { nameof(FRegisterFlags.Sign), 7 },
                 };

@@ -83,9 +83,9 @@ namespace RetroEmu
             Carry = 0x01,
             Negative = 0x02,
             ParityOverflow = 0x04,
-            Undocumented3 = 0x08,
+            X = 0x08,
             HalfCarry = 0x10,
-            Undocumented5 = 0x20,
+            Y = 0x20,
             Zero = 0x40,
             Sign = 0x80,
         }
@@ -472,10 +472,10 @@ namespace RetroEmu
             }
 
             /// <summary>未定義フラグ（3ビット目）</summary>
-            public bool Undocumented3
+            public bool X
             {
-                get => GetFlag(FRegisterFlags.Undocumented3);
-                set => SetFlag(FRegisterFlags.Undocumented3, value);
+                get => GetFlag(FRegisterFlags.X);
+                set => SetFlag(FRegisterFlags.X, value);
             }
 
             /// <summary>ハーフキャリーフラグ</summary>
@@ -486,10 +486,10 @@ namespace RetroEmu
             }
 
             /// <summary>未定義フラグ（5ビット）</summary>
-            public bool Undocumented5
+            public bool Y
             {
-                get => GetFlag(FRegisterFlags.Undocumented5);
-                set => SetFlag(FRegisterFlags.Undocumented5, value);
+                get => GetFlag(FRegisterFlags.Y);
+                set => SetFlag(FRegisterFlags.Y, value);
             }
 
             /// <summary>ゼロフラグ</summary>

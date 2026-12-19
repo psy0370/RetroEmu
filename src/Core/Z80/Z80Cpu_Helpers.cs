@@ -180,7 +180,7 @@ namespace RetroEmu
                 _state.A = (byte)~_state.A;
                 _state.HalfCarry = true;
                 _state.Negative = true;
-                ApplyUndocumentedFlag(_state.A);
+                ApplyXyFlags(_state.A);
             }
 
             private void ApplyCcf()
@@ -188,7 +188,7 @@ namespace RetroEmu
                 _state.HalfCarry = _state.Carry;
                 _state.Negative = false;
                 _state.Carry = !_state.Carry;
-                ApplyUndocumentedFlag(_state.A); // 現時点でQは未対応（ビット3・5はAのコピーからセット）
+                ApplyXyFlags(_state.A); // 現時点でQは未対応（X・YはAのコピーからセット）
             }
 
             private void ApplyScf()
@@ -196,7 +196,7 @@ namespace RetroEmu
                 _state.HalfCarry = false;
                 _state.Negative = false;
                 _state.Carry = true;
-                ApplyUndocumentedFlag(_state.A); // 現時点でQは未対応（ビット3・5はAのコピーからセット）
+                ApplyXyFlags(_state.A); // 現時点でQは未対応（X・YはAのコピーからセット）
             }
 
             private void ApplyRlcA()
@@ -270,7 +270,7 @@ namespace RetroEmu
                 _state.HalfCarry = true;
                 _state.ParityOverflow = _state.Zero;
                 _state.Negative = false;
-                ApplyUndocumentedFlag(undocumentedSource);
+                ApplyXyFlags(undocumentedSource);
             }
 
             private static byte ApplySet(int bit, byte value)
@@ -317,7 +317,7 @@ namespace RetroEmu
             {
                 var result = lhs + rhs + (_carryOrBorrow ? 1 : 0);
                 SetAddOrAdcResultFlags(lhs, rhs, result, withOverflow);
-                ApplyUndocumentedFlag((byte)result);
+                ApplyXyFlags((byte)result);
 
                 return (byte)result;
             }
@@ -334,7 +334,7 @@ namespace RetroEmu
             {
                 var result = lhs - rhs - (_carryOrBorrow ? 1 : 0);
                 SetSubOrSbcResultFlags(lhs, rhs, result);
-                ApplyUndocumentedFlag((byte)result);
+                ApplyXyFlags((byte)result);
 
                 return (byte)result;
             }
@@ -353,7 +353,7 @@ namespace RetroEmu
             {
                 _state.Sign = (value & 0x80) != 0x00;
                 _state.Zero = value == 0x00;
-                ApplyUndocumentedFlag(undocumentedSource ?? value);
+                ApplyXyFlags(undocumentedSource ?? value);
             }
 
             private void SetValueBasedFlags(ushort value)
@@ -416,7 +416,7 @@ namespace RetroEmu
                 _state.HalfCarry = false;
                 _state.Negative = false;
                 _state.Carry = carry;
-                ApplyUndocumentedFlag((byte)result);
+                ApplyXyFlags((byte)result);
             }
 
             private byte ApplyRotate(int result, bool carry)
@@ -437,14 +437,14 @@ namespace RetroEmu
                 _state.Negative = false;
                 // Xフラグ：ビット3、Yフラグ：ビット1
                 var n = (byte)(_state.A + _data);
-                _state.Undocumented3 = (n & 0x08) != 0;
-                _state.Undocumented5 = (n & 0x02) != 0;
+                _state.X = (n & 0x08) != 0;
+                _state.Y = (n & 0x02) != 0;
             }
 
-            private void ApplyUndocumentedFlag(byte value)
+            private void ApplyXyFlags(byte value)
             {
-                _state.Undocumented3 = (value & 0x08) != 0;
-                _state.Undocumented5 = (value & 0x20) != 0;
+                _state.X = (value & 0x08) != 0;
+                _state.Y = (value & 0x20) != 0;
             }
 
             private void ApplyParityFlag(byte value)
