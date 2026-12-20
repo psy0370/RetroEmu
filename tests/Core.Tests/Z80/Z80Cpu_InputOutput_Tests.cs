@@ -353,6 +353,105 @@ namespace RetroEmu
                 Assert.Equal(expectedWz, cpu.State.WZ);
                 Assert.Equal(expectedValue, bus.ReadIo(port));
             }
+
+            [Theory]
+            [InlineData(0x0100, 0x8000, 0x00, 0x00, 0x00, 0x8001, 0x40, 0x0101)]
+            [InlineData(0x1201, 0x8000, 0x00, 0x00, 0x11, 0x8001, 0x00, 0x1202)]
+            [InlineData(0x1201, 0x8000, 0x00, 0x01, 0x11, 0x8001, 0x04, 0x1202)]
+            [InlineData(0x1201, 0x8000, 0x00, 0xff, 0x11, 0x8001, 0x13, 0x1202)]
+            [InlineData(0x12ff, 0x8000, 0x00, 0x80, 0x11, 0x8001, 0x06, 0x1300)]
+            [InlineData(0xffff, 0xffff, 0x00, 0x5a, 0xfe, 0x0000, 0xac, 0x0000)]
+            public void Ini_CompletesInSixteenTStates_AndAdvancesPcAndR(
+                ushort bc,
+                ushort hl,
+                byte flags,
+                byte ioValue,
+                byte expectedB,
+                ushort expectedHl,
+                byte expectedFlags,
+                ushort expectedWz
+            )
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, 0xed, 0xa2); // INI
+                bus.LoadAt(hl, 0xcc);
+                bus.WriteIo(bc, ioValue);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.BC = bc;
+                cpu.State.HL = hl;
+                cpu.State.A = 0x55;
+                cpu.State.F = flags;
+                cpu.State.WZ = 0x5a5a;
+
+                // EDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
+                Assert.Equal(bc, cpu.State.BC);
+                Assert.Equal(hl, cpu.State.HL);
+                Assert.Equal(0x55, cpu.State.A);
+                Assert.Equal(flags, cpu.State.F);
+                Assert.Equal(0x5a5a, cpu.State.WZ);
+                Assert.Equal(0xcc, bus.ReadByte(hl));
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0001, r: 0x02);
+                    Assert.Equal(bc, cpu.State.BC);
+                    Assert.Equal(hl, cpu.State.HL);
+                    Assert.Equal(0x55, cpu.State.A);
+                    Assert.Equal(flags, cpu.State.F);
+                    Assert.Equal(0x5a5a, cpu.State.WZ);
+                    Assert.Equal(0xcc, bus.ReadByte(hl));
+                }
+
+                // 8 Tステート目：PCが進んで必要Tステート数が延長される
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 4, 5, pc: 0x0002, r: 0x02);
+                Assert.Equal(bc, cpu.State.BC);
+                Assert.Equal(hl, cpu.State.HL);
+                Assert.Equal(0x55, cpu.State.A);
+                Assert.Equal(flags, cpu.State.F);
+                Assert.Equal(0x5a5a, cpu.State.WZ);
+                Assert.Equal(0xcc, bus.ReadByte(hl));
+
+                // 9〜12 Tステート目：PCが進んでIOReadへ遷移
+                for (var t = 9; t <= 12; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.IORead, t - 9, 4, pc: 0x0002, r: 0x02);
+                    Assert.Equal(bc, cpu.State.BC);
+                    Assert.Equal(hl, cpu.State.HL);
+                    Assert.Equal(0x55, cpu.State.A);
+                    Assert.Equal(flags, cpu.State.F);
+                    Assert.Equal(0x5a5a, cpu.State.WZ);
+                    Assert.Equal(0xcc, bus.ReadByte(hl));
+                }
+
+                // 13〜15 Tステート目：MemoryWriteへ遷移
+                for (var t = 12; t <= 14; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 12, 3, pc: 0x0002, r: 0x02);
+                    Assert.Equal(bc, cpu.State.BC);
+                    Assert.Equal(hl, cpu.State.HL);
+                    Assert.Equal(0x55, cpu.State.A);
+                    Assert.Equal(flags, cpu.State.F);
+                    Assert.Equal(0x5a5a, cpu.State.WZ);
+                    Assert.Equal(0xcc, bus.ReadByte(hl));
+                }
+
+                // 16 Tステート目（累計16T相当）：書き込み・更新が完了し、次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
+                Assert.Equal(ioValue, bus.ReadByte(hl));
+                Assert.Equal(expectedB, cpu.State.B);
+                Assert.Equal((byte)bc, cpu.State.C);
+                Assert.Equal(expectedHl, cpu.State.HL);
+                Assert.Equal(0x55, cpu.State.A);
+                Assert.Equal(expectedFlags, cpu.State.F);
+                Assert.Equal(expectedWz, cpu.State.WZ);
+            }
         }
     }
 }

@@ -127,6 +127,28 @@ namespace RetroEmu
                         ]
                     )
                 );
+
+                // INI
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0xa2,
+                        5,
+                        [
+                            In(static c => c._state.BC),
+                            Write(
+                                static c => c._state.HL,
+                                done: static c =>
+                                {
+                                    c._state.WZ = (ushort)(c._state.BC + 1);
+                                    c._state.B--;
+                                    c._state.HL++;
+                                    c.ApplyIniFlags(c._data + ((c._state.C + 1) & 0xff));
+                                }
+                            ),
+                        ]
+                    )
+                );
             }
         }
     }

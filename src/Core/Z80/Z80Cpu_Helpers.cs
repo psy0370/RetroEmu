@@ -305,6 +305,15 @@ namespace RetroEmu
                 SetParityFlags(value);
             }
 
+            private void ApplyIniFlags(int k)
+            {
+                _state.HalfCarry = k > 0xff;
+                _state.Negative = (_data & 0x80) != 0;
+                _state.Carry = k > 0xff;
+                SetValueBasedFlags(_state.B);
+                ApplyParityFlag((byte)((k & 0x07) ^ _state.B));
+            }
+
             private byte ApplyAddOrAdcLow(byte lhs, byte rhs, bool withCarry)
             {
                 var result = lhs + rhs + (withCarry && _state.Carry ? 1 : 0);
