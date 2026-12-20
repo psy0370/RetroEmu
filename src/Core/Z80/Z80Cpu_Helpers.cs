@@ -435,16 +435,31 @@ namespace RetroEmu
                 _state.HalfCarry = false;
                 _state.ParityOverflow = _state.BC != 0x0000;
                 _state.Negative = false;
-                // Xフラグ：ビット3、Yフラグ：ビット1
-                var n = (byte)(_state.A + _data);
-                _state.X = (n & 0x08) != 0;
-                _state.Y = (n & 0x02) != 0;
+                ApplyBlockXyFlags((byte)(_state.A + _data));
+            }
+
+            private void ApplySearchFlags()
+            {
+                var result = _state.A - _data;
+                SetValueBasedFlags((byte)result);
+
+                _state.HalfCarry = ((_state.A ^ _data ^ result) & 0x10) != 0;
+                _state.ParityOverflow = _state.BC != 0x0000;
+                _state.Negative = true;
+                ApplyBlockXyFlags((byte)(result - (_state.HalfCarry ? 1 : 0)));
             }
 
             private void ApplyXyFlags(byte value)
             {
                 _state.X = (value & 0x08) != 0;
                 _state.Y = (value & 0x20) != 0;
+            }
+
+            private void ApplyBlockXyFlags(byte value)
+            {
+                // Xフラグ：ビット3、Yフラグ：ビット1
+                _state.X = (value & 0x08) != 0;
+                _state.Y = (value & 0x02) != 0;
             }
 
             private void ApplyParityFlag(byte value)

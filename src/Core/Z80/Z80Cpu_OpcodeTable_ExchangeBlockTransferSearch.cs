@@ -62,6 +62,28 @@ namespace RetroEmu
 
                 // LDDR
                 RegisterBlockTransfer(table, 0xb8, static c => c._state.HL--, static c => c._state.DE--, repeat: true);
+
+                // CPI
+                RegisterSearch(table, 0xa1, static c => c._state.HL++, static c => c._state.WZ++);
+
+                // CPIR
+                RegisterSearch(table, 0xb1, static c => c._state.HL++, static c => c._state.WZ++, repeat: true);
+
+                // CPD
+                RegisterSearch(table, 0xa9, static c => c._state.HL--, static c => c._state.WZ--);
+
+                // CPDR
+                RegisterSearch(table, 0xb9, static c => c._state.HL--, static c => c._state.WZ--, repeat: true);
+            }
+
+            private static void AddMachineCycleForRepeat(List<MicroCycle> mc)
+            {
+                mc.Add(Internal(5, c =>
+                    {
+                        c._state.PC -= 2;
+                        c._state.WZ = (ushort)(c._state.PC + 1);
+                        c.ApplyXyFlags(c._state.W); // PC+1の上位バイト
+                    }));
             }
 
             private static void RegisterBlockTransfer(
@@ -92,12 +114,33 @@ namespace RetroEmu
                 };
                 if (repeat)
                 {
-                    mc.Add(Internal(5, c =>
+                    AddMachineCycleForRepeat(mc);
+                }
+
+                Register(table, new OpcodeEntry(opCode, 4, [.. mc]));
+            }
+
+            private static void RegisterSearch(
+                OpcodeEntry[] table,
+                byte opCode,
+                Action<Z80Cpu> setNextHl,
+                Action<Z80Cpu> setNextWz,
+                bool repeat = false
+            )
+            {
+                var mc = new List<MicroCycle> { Read(static c => c._state.HL, setNextHl), Internal(5, c =>
+                    {
+                        setNextWz(c);
+                        c._state.BC--;
+                        c.ApplySearchFlags();
+                        if (c._state.BC == 0 || c._state.A == c._data)
                         {
-                            c._state.PC -= 2;
-                            c._state.WZ = (ushort)(c._state.PC + 1);
-                            c.ApplyXyFlags(c._state.W); // PC+1の上位バイト
-                        }));
+                            c.FinishInstruction();
+                        }
+                    }) };
+                if (repeat)
+                {
+                    AddMachineCycleForRepeat(mc);
                 }
 
                 Register(table, new OpcodeEntry(opCode, 4, [.. mc]));
