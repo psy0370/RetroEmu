@@ -129,26 +129,91 @@ namespace RetroEmu
                 );
 
                 // INI
-                Register(
+                RegisterBlockIn(
                     table,
-                    new OpcodeEntry(
-                        0xa2,
-                        5,
-                        [
-                            In(static c => c._state.BC),
-                            Write(
-                                static c => c._state.HL,
-                                done: static c =>
-                                {
-                                    c._state.WZ = (ushort)(c._state.BC + 1);
-                                    c._state.B--;
-                                    c._state.HL++;
-                                    c.ApplyIniFlags(c._data + ((c._state.C + 1) & 0xff));
-                                }
-                            ),
-                        ]
-                    )
+                    0xa2,
+                    static c => c._state.HL++,
+                    static c => c._state.WZ = (ushort)(c._state.BC + 1),
+                    static c => c._data + ((c._state.C + 1) & 0xff)
                 );
+
+                // OUTI
+                RegisterBlockOut(
+                    table,
+                    0xa3,
+                    static c => c._state.HL++,
+                    static c => c._state.WZ = (ushort)(c._state.BC + 1),
+                    static c => c._data + c._state.L
+                );
+
+                // IND
+                RegisterBlockIn(
+                    table,
+                    0xaa,
+                    static c => c._state.HL--,
+                    static c => c._state.WZ = (ushort)(c._state.BC - 1),
+                    static c => c._data + ((c._state.C - 1) & 0xff)
+                );
+
+                // OUTD
+                RegisterBlockOut(
+                    table,
+                    0xab,
+                    static c => c._state.HL--,
+                    static c => c._state.WZ = (ushort)(c._state.BC - 1),
+                    static c => c._data + c._state.L
+                );
+            }
+
+            private static void RegisterBlockIn(
+                OpcodeEntry[] table,
+                byte opCode,
+                Action<Z80Cpu> setNextHl,
+                Action<Z80Cpu> setNextWz,
+                Func<Z80Cpu, int> calcK
+            )
+            {
+                var mc = new List<MicroCycle>
+                {
+                    In(static c => c._state.BC),
+                    Write(
+                        static c => c._state.HL,
+                        done: c =>
+                        {
+                            setNextWz(c);
+                            setNextHl(c);
+                            c._state.B--;
+                            c.ApplyBlockInOutFlags(calcK(c));
+                        }
+                    ),
+                };
+
+                Register(table, new OpcodeEntry(opCode, 5, [.. mc]));
+            }
+
+            private static void RegisterBlockOut(
+                OpcodeEntry[] table,
+                byte opCode,
+                Action<Z80Cpu> setNextHl,
+                Action<Z80Cpu> setNextWz,
+                Func<Z80Cpu, int> calcK
+            )
+            {
+                var mc = new List<MicroCycle>
+                {
+                    Read(static c => c._state.HL, static c => c._state.B--),
+                    Out(
+                        static c => c._state.BC,
+                        done: c =>
+                        {
+                            setNextWz(c);
+                            setNextHl(c);
+                            c.ApplyBlockInOutFlags(calcK(c));
+                        }
+                    ),
+                };
+
+                Register(table, new OpcodeEntry(opCode, 5, [.. mc]));
             }
         }
     }

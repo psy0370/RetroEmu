@@ -305,7 +305,7 @@ namespace RetroEmu
                 SetParityFlags(value);
             }
 
-            private void ApplyIniFlags(int k)
+            private void ApplyBlockInOutFlags(int k)
             {
                 _state.HalfCarry = k > 0xff;
                 _state.Negative = (_data & 0x80) != 0;
