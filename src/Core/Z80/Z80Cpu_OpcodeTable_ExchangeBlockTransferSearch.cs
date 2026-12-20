@@ -78,12 +78,14 @@ namespace RetroEmu
 
             private static void AddMachineCycleForRepeat(List<MicroCycle> mc)
             {
-                mc.Add(Internal(5, c =>
+                mc.Add(
+                    Internal(5, c =>
                     {
                         c._state.PC -= 2;
                         c._state.WZ = (ushort)(c._state.PC + 1);
                         c.ApplyXyFlags(c._state.W); // PC+1の上位バイト
-                    }));
+                    })
+                );
             }
 
             private static void RegisterBlockTransfer(
@@ -128,7 +130,10 @@ namespace RetroEmu
                 bool repeat = false
             )
             {
-                var mc = new List<MicroCycle> { Read(static c => c._state.HL, setNextHl), Internal(5, c =>
+                var mc = new List<MicroCycle>
+                {
+                    Read(static c => c._state.HL, setNextHl),
+                    Internal(5, c =>
                     {
                         setNextWz(c);
                         c._state.BC--;
@@ -137,7 +142,8 @@ namespace RetroEmu
                         {
                             c.FinishInstruction();
                         }
-                    }) };
+                    }),
+                };
                 if (repeat)
                 {
                     AddMachineCycleForRepeat(mc);

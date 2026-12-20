@@ -46,11 +46,14 @@ namespace RetroEmu
                         new OpcodeEntry(
                             (byte)(0x4a | (byte)register << 4),
                             4,
-                            [Internal(4, c => c.ApplyAddHlLow(register, withCarry: true)), Internal(3, c =>
+                            [
+                                Internal(4, c => c.ApplyAddHlLow(register, withCarry: true)),
+                                Internal(3, c =>
                                 {
                                     c.ApplyAddHlHigh(register, withOverflow: true);
                                     c.SetValueBasedFlags(c._state.HL);
-                                })]
+                                }),
+                            ]
                         )
                     );
 
@@ -60,11 +63,14 @@ namespace RetroEmu
                         new OpcodeEntry(
                             (byte)(0x42 | (byte)register << 4),
                             4,
-                            [Internal(4, c => c.ApplySbcHlLow(register, withCarry: true)), Internal(3, c =>
+                            [
+                                Internal(4, c => c.ApplySbcHlLow(register, withCarry: true)),
+                                Internal(3, c =>
                                 {
                                     c.ApplySbcHlHigh(register);
                                     c.SetValueBasedFlags(c._state.HL);
-                                })]
+                                }),
+                            ]
                         )
                     );
                 }
