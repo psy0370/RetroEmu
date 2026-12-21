@@ -84,6 +84,37 @@ namespace RetroEmu
                 Assert.Equal(0xdf, cpu.State.A);
             }
 
+            [Theory]
+            [InlineData(new byte[] { 0xdd, 0xed, 0x44 }, 12, 0xabbb, 0x0003, 0x03)]
+            [InlineData(new byte[] { 0xfd, 0xed, 0x44 }, 12, 0xabbb, 0x0003, 0x03)]
+            [InlineData(new byte[] { 0xdd, 0xdd, 0xed, 0x44 }, 16, 0xabbb, 0x0004, 0x04)]
+            [InlineData(new byte[] { 0xdd, 0xfd, 0xed, 0x44 }, 16, 0xabbb, 0x0004, 0x04)]
+            [InlineData(new byte[] { 0xfd, 0xdd, 0xfd, 0xed, 0x44 }, 20, 0xabbb, 0x0005, 0x05)]
+            [InlineData(new byte[] { 0xdd, 0xed, 0x00 }, 12, 0x555a, 0x0003, 0x03)]
+            public void ConsecutivePrefixes_ExecuteLastEdInstruction(
+                byte[] code,
+                int expectedTState,
+                ushort expectedAF,
+                ushort expectedPc,
+                byte expectedR
+            )
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, code);
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.AF = 0x555a;
+                cpu.State.IX = 0x1122;
+                cpu.State.IY = 0x3344;
+
+                TestHelper.AdvanceTicks(cpu, expectedTState - 1);
+
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: expectedPc, r: expectedR);
+                Assert.Equal(expectedAF, cpu.State.AF);
+                Assert.Equal(0x1122, cpu.State.IX);
+                Assert.Equal(0x3344, cpu.State.IY);
+            }
+
             public static TheoryData<byte[], int, Action<Z80Cpu>?> DoesNotModifyFlagsCases =>
                 new()
                 {

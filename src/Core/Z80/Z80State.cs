@@ -44,6 +44,12 @@ namespace RetroEmu
             Internal,
         }
 
+        public enum IndexRegister
+        {
+            IX,
+            IY,
+        }
+
         /// <summary>
         /// 8ビットレジスタ
         /// </summary>

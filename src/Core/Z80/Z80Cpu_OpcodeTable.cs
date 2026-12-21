@@ -46,7 +46,11 @@ namespace RetroEmu
 
             private static readonly OpcodeEntry[] CbPrefixOpcodeTable = BuildCbPrefixOpcodeTable();
 
+            private static readonly OpcodeEntry[] DdPrefixOpcodeTable = BuildIndexRegisterOpcodeTable(IndexRegister.IX);
+
             private static readonly OpcodeEntry[] EdPrefixOpcodeTable = BuildEdPrefixOpcodeTable();
+
+            private static readonly OpcodeEntry[] FdPrefixOpcodeTable = BuildIndexRegisterOpcodeTable(IndexRegister.IY);
 
             private static OpcodeEntry[] BuildMainOpcodeTable()
             {
@@ -85,8 +89,14 @@ namespace RetroEmu
                 // CB Prefix
                 Register(table, new OpcodeEntry(0xcb, 4, [], static c => c._currentTable = CbPrefixOpcodeTable));
 
+                // DD Prefix
+                Register(table, new OpcodeEntry(0xdd, 4, [], static c => c._currentTable = DdPrefixOpcodeTable));
+
                 // ED Prefix
                 Register(table, new OpcodeEntry(0xed, 4, [], static c => c._currentTable = EdPrefixOpcodeTable));
+
+                // FD Prefix
+                Register(table, new OpcodeEntry(0xfd, 4, [], static c => c._currentTable = FdPrefixOpcodeTable));
 
                 // 未定義部分に未実装例外
                 SetUnimplementedOpcode(table);
@@ -140,6 +150,27 @@ namespace RetroEmu
 
                 // 未定義部分にNOPと同じ処理を登録
                 SetUnimplementedOpcode(table, asNop: true);
+
+                return table;
+            }
+
+            private static OpcodeEntry[] BuildIndexRegisterOpcodeTable(IndexRegister indexRegister)
+            {
+                var table = new OpcodeEntry[256];
+
+                // 登録処理は共通でindexRegisterでIXとIYを振り分ける
+
+                // DD Prefix
+                Register(table, new OpcodeEntry(0xdd, 4, [], static c => c._currentTable = DdPrefixOpcodeTable));
+
+                // ED Prefix
+                Register(table, new OpcodeEntry(0xed, 4, [], static c => c._currentTable = EdPrefixOpcodeTable));
+
+                // FD Prefix
+                Register(table, new OpcodeEntry(0xfd, 4, [], static c => c._currentTable = FdPrefixOpcodeTable));
+
+                // 未定義部分に未実装例外
+                SetUnimplementedOpcode(table);
 
                 return table;
             }
