@@ -314,6 +314,23 @@ namespace RetroEmu
                 ApplyParityFlag((byte)((k & 0x07) ^ _state.B));
             }
 
+            private void ApplyBlockInOutRepeatFlags()
+            {
+                int adjusted;
+                if (_state.Carry)
+                {
+                    var negative = (_data & 0x80) != 0;
+                    _state.HalfCarry = negative ? (_state.B & 0x0f) == 0x00 : (_state.B & 0x0f) == 0x0f;
+                    adjusted = negative ? _state.B - 1 : _state.B + 1;
+                }
+                else
+                {
+                    adjusted = _state.B;
+                }
+                _state.ParityOverflow ^= (BitOperations.PopCount((uint)(adjusted & 0x07)) & 1) != 0;
+                ApplyXyFlags(_state.W);
+            }
+
             private byte ApplyAddOrAdcLow(byte lhs, byte rhs, bool withCarry)
             {
                 var result = lhs + rhs + (withCarry && _state.Carry ? 1 : 0);

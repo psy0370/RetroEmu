@@ -137,13 +137,14 @@ namespace RetroEmu
                     static c => c._data + ((c._state.C + 1) & 0xff)
                 );
 
-                // OUTI
-                RegisterBlockOut(
+                // INIR
+                RegisterBlockIn(
                     table,
-                    0xa3,
+                    0xb2,
                     static c => c._state.HL++,
                     static c => c._state.WZ = (ushort)(c._state.BC + 1),
-                    static c => c._data + c._state.L
+                    static c => c._data + ((c._state.C + 1) & 0xff),
+                    repeat: true
                 );
 
                 // IND
@@ -155,6 +156,35 @@ namespace RetroEmu
                     static c => c._data + ((c._state.C - 1) & 0xff)
                 );
 
+                // INDR
+                RegisterBlockIn(
+                    table,
+                    0xba,
+                    static c => c._state.HL--,
+                    static c => c._state.WZ = (ushort)(c._state.BC - 1),
+                    static c => c._data + ((c._state.C - 1) & 0xff),
+                    repeat: true
+                );
+
+                // OUTI
+                RegisterBlockOut(
+                    table,
+                    0xa3,
+                    static c => c._state.HL++,
+                    static c => c._state.WZ = (ushort)(c._state.BC + 1),
+                    static c => c._data + c._state.L
+                );
+
+                // OTIR
+                RegisterBlockOut(
+                    table,
+                    0xb3,
+                    static c => c._state.HL++,
+                    static c => c._state.WZ = (ushort)(c._state.BC + 1),
+                    static c => c._data + c._state.L,
+                    repeat: true
+                );
+
                 // OUTD
                 RegisterBlockOut(
                     table,
@@ -163,6 +193,28 @@ namespace RetroEmu
                     static c => c._state.WZ = (ushort)(c._state.BC - 1),
                     static c => c._data + c._state.L
                 );
+
+                // OTDR
+                RegisterBlockOut(
+                    table,
+                    0xbb,
+                    static c => c._state.HL--,
+                    static c => c._state.WZ = (ushort)(c._state.BC - 1),
+                    static c => c._data + c._state.L,
+                    repeat: true
+                );
+            }
+
+            private static void AddBlockInOutMachineCycleForRepeat(List<MicroCycle> mc)
+            {
+                mc.Add(
+                    Internal(5, c =>
+                    {
+                        c._state.PC -= 2;
+                        c._state.WZ = (ushort)(c._state.PC + 1);
+                        c.ApplyBlockInOutRepeatFlags();
+                    })
+                );
             }
 
             private static void RegisterBlockIn(
@@ -170,7 +222,8 @@ namespace RetroEmu
                 byte opCode,
                 Action<Z80Cpu> setNextHl,
                 Action<Z80Cpu> setNextWz,
-                Func<Z80Cpu, int> calcK
+                Func<Z80Cpu, int> calcK,
+                bool repeat = false
             )
             {
                 var mc = new List<MicroCycle>
@@ -184,9 +237,17 @@ namespace RetroEmu
                             setNextHl(c);
                             c._state.B--;
                             c.ApplyBlockInOutFlags(calcK(c));
+                            if (repeat && c._state.B == 0)
+                            {
+                                c.FinishInstruction();
+                            }
                         }
                     ),
                 };
+                if (repeat)
+                {
+                    AddBlockInOutMachineCycleForRepeat(mc);
+                }
 
                 Register(table, new OpcodeEntry(opCode, 5, [.. mc]));
             }
@@ -196,7 +257,8 @@ namespace RetroEmu
                 byte opCode,
                 Action<Z80Cpu> setNextHl,
                 Action<Z80Cpu> setNextWz,
-                Func<Z80Cpu, int> calcK
+                Func<Z80Cpu, int> calcK,
+                bool repeat = false
             )
             {
                 var mc = new List<MicroCycle>
@@ -209,9 +271,17 @@ namespace RetroEmu
                             setNextWz(c);
                             setNextHl(c);
                             c.ApplyBlockInOutFlags(calcK(c));
+                            if (repeat && c._state.B == 0)
+                            {
+                                c.FinishInstruction();
+                            }
                         }
                     ),
                 };
+                if (repeat)
+                {
+                    AddBlockInOutMachineCycleForRepeat(mc);
+                }
 
                 Register(table, new OpcodeEntry(opCode, 5, [.. mc]));
             }

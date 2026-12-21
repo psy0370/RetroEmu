@@ -106,7 +106,7 @@ namespace RetroEmu
                             setNextDe(c);
                             c._state.BC--;
                             c.ApplyBlockTransferFlags();
-                            if (c._state.BC == 0)
+                            if (repeat && c._state.BC == 0)
                             {
                                 c.FinishInstruction();
                             }
@@ -138,7 +138,7 @@ namespace RetroEmu
                         setNextWz(c);
                         c._state.BC--;
                         c.ApplySearchFlags();
-                        if (c._state.BC == 0 || c._state.A == c._data)
+                        if (repeat && (c._state.BC == 0 || c._state.A == c._data))
                         {
                             c.FinishInstruction();
                         }
