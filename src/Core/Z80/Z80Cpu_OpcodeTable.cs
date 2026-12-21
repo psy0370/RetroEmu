@@ -138,8 +138,8 @@ namespace RetroEmu
                 // Input and Output Group
                 RegisterEdPrefixInputOutput(table);
 
-                // 未定義部分に未実装例外
-                SetUnimplementedOpcode(table);
+                // 未定義部分にNOPと同じ処理を登録
+                SetUnimplementedOpcode(table, asNop: true);
 
                 return table;
             }
@@ -202,7 +202,7 @@ namespace RetroEmu
                 table[entry.Opcode] = entry;
             }
 
-            private static void SetUnimplementedOpcode(OpcodeEntry[] table)
+            private static void SetUnimplementedOpcode(OpcodeEntry[] table, bool asNop = false)
             {
                 for (var i = 0; i < table.Length; i++)
                 {
@@ -212,9 +212,9 @@ namespace RetroEmu
                     }
 
                     var unimplemented = (byte)i;
-                    table[i] = new OpcodeEntry(unimplemented, 4, [], cpu =>
-                        cpu.HandleUnimplementedOpcode(unimplemented)
-                    );
+                    table[i] = asNop
+                        ? new OpcodeEntry(unimplemented, 4, [])
+                        : new OpcodeEntry(unimplemented, 4, [], cpu => cpu.HandleUnimplementedOpcode(unimplemented));
                 }
             }
         }
