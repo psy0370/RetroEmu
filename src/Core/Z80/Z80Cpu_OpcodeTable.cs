@@ -160,6 +160,9 @@ namespace RetroEmu
 
                 // 登録処理は共通でindexRegisterでIXとIYを振り分ける
 
+                // CB Table（非公開命令の予約）
+                Register(table, new OpcodeEntry(0xcb, 4, [], cpu => cpu.HandleUnimplementedOpcode(0xcb)));
+
                 // DD Prefix
                 Register(table, new OpcodeEntry(0xdd, 4, [], static c => c._currentTable = DdPrefixOpcodeTable));
 
@@ -168,6 +171,9 @@ namespace RetroEmu
 
                 // FD Prefix
                 Register(table, new OpcodeEntry(0xfd, 4, [], static c => c._currentTable = FdPrefixOpcodeTable));
+
+                // メインテーブルのエントリを空きに登録（メインテーブル構築後に実行すること）
+                SetMainOpcodeEntryIntoEmpty(table);
 
                 // 未定義部分に未実装例外
                 SetUnimplementedOpcode(table);
@@ -246,6 +252,19 @@ namespace RetroEmu
                     table[i] = asNop
                         ? new OpcodeEntry(unimplemented, 4, [])
                         : new OpcodeEntry(unimplemented, 4, [], cpu => cpu.HandleUnimplementedOpcode(unimplemented));
+                }
+            }
+
+            private static void SetMainOpcodeEntryIntoEmpty(OpcodeEntry[] table)
+            {
+                for (var i = 0; i < table.Length; i++)
+                {
+                    if (table[i].MicroCycles is not null)
+                    {
+                        continue;
+                    }
+
+                    table[i] = MainOpcodeTable[i];
                 }
             }
         }
