@@ -146,7 +146,8 @@ namespace RetroEmu
                 _state.L = ApplyAddOrAdcLow(_state.L, _state.GetRegisterLow(source), withCarry);
             }
 
-            private void ApplyAddHlHigh(Register16 source, bool withOverflow = false) => _state.H = ApplyAddOrAdcHigh(_state.H, _state.GetRegisterHigh(source), withOverflow);
+            private void ApplyAddHlHigh(Register16 source, bool withOverflow = false) =>
+                _state.H = ApplyAddOrAdcHigh(_state.H, _state.GetRegisterHigh(source), withOverflow);
 
             private void ApplySbcHlLow(Register16 source, bool withCarry = false)
             {
@@ -154,7 +155,8 @@ namespace RetroEmu
                 _state.L = ApplySbcLow(_state.L, _state.GetRegisterLow(source), withCarry);
             }
 
-            private void ApplySbcHlHigh(Register16 source) => _state.H = ApplySbcHigh(_state.H, _state.GetRegisterHigh(source));
+            private void ApplySbcHlHigh(Register16 source) =>
+                _state.H = ApplySbcHigh(_state.H, _state.GetRegisterHigh(source));
 
             private void ApplyDaa()
             {
