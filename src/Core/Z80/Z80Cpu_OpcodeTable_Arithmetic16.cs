@@ -12,7 +12,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x09 | (byte)register << 4),
+                            (byte)(0x09 | ((byte)register << 4)),
                             4,
                             [Internal(4, c => c.ApplyAddHlLow(register)), Internal(3, c => c.ApplyAddHlHigh(register))]
                         )
@@ -21,7 +21,7 @@ namespace RetroEmu
                     // INC ss
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x03 | (byte)register << 4), 6, [], c =>
+                        new OpcodeEntry((byte)(0x03 | ((byte)register << 4)), 6, [], c =>
                             c._state.SetRegister(register, Increment16(c._state.GetRegister(register)))
                         )
                     );
@@ -29,7 +29,7 @@ namespace RetroEmu
                     // DEC ss
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x0b | (byte)register << 4), 6, [], c =>
+                        new OpcodeEntry((byte)(0x0b | ((byte)register << 4)), 6, [], c =>
                             c._state.SetRegister(register, Decrement16(c._state.GetRegister(register)))
                         )
                     );
@@ -44,7 +44,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x4a | (byte)register << 4),
+                            (byte)(0x4a | ((byte)register << 4)),
                             4,
                             [
                                 Internal(4, c => c.ApplyAddHlLow(register, withCarry: true)),
@@ -61,7 +61,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x42 | (byte)register << 4),
+                            (byte)(0x42 | ((byte)register << 4)),
                             4,
                             [
                                 Internal(4, c => c.ApplySbcHlLow(register, withCarry: true)),

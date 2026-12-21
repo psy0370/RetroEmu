@@ -98,39 +98,51 @@ namespace RetroEmu
                 Assert.Equal((byte)0xff, propInfo.GetValue(state));
 
                 Assert.Equal(
-                    register == nameof(Z80State.B) ? 0xff22
-                        : register == nameof(Z80State.C) ? 0x11ff
-                        : 0x1122,
+                    register == nameof(Z80State.B)
+                        ? 0xff22
+                        : register == nameof(Z80State.C)
+                            ? 0x11ff
+                            : 0x1122,
                     state.BC
                 );
                 Assert.Equal(
-                    register == nameof(Z80State.D) ? 0xff44
-                        : register == nameof(Z80State.E) ? 0x33ff
-                        : 0x3344,
+                    register == nameof(Z80State.D)
+                        ? 0xff44
+                        : register == nameof(Z80State.E)
+                            ? 0x33ff
+                            : 0x3344,
                     state.DE
                 );
                 Assert.Equal(
-                    register == nameof(Z80State.H) ? 0xff66
-                        : register == nameof(Z80State.L) ? 0x55ff
-                        : 0x5566,
+                    register == nameof(Z80State.H)
+                        ? 0xff66
+                        : register == nameof(Z80State.L)
+                            ? 0x55ff
+                            : 0x5566,
                     state.HL
                 );
                 Assert.Equal(
-                    register == nameof(Z80State.A) ? 0xff88
-                        : register == nameof(Z80State.F) ? 0x77ff
-                        : 0x7788,
+                    register == nameof(Z80State.A)
+                        ? 0xff88
+                        : register == nameof(Z80State.F)
+                            ? 0x77ff
+                            : 0x7788,
                     state.AF
                 );
                 Assert.Equal(
-                    register == nameof(Z80State.IXH) ? 0xffaa
-                        : register == nameof(Z80State.IXL) ? 0x99ff
-                        : 0x99aa,
+                    register == nameof(Z80State.IXH)
+                        ? 0xffaa
+                        : register == nameof(Z80State.IXL)
+                            ? 0x99ff
+                            : 0x99aa,
                     state.IX
                 );
                 Assert.Equal(
-                    register == nameof(Z80State.IYH) ? 0xffcc
-                        : register == nameof(Z80State.IYL) ? 0xbbff
-                        : 0xbbcc,
+                    register == nameof(Z80State.IYH)
+                        ? 0xffcc
+                        : register == nameof(Z80State.IYL)
+                            ? 0xbbff
+                            : 0xbbcc,
                     state.IY
                 );
             }

@@ -520,7 +520,7 @@ namespace RetroEmu
                 bus.LoadAt(0x0100, 0xed, opCode);
                 bus.LoadAt(hl, 0x11);
                 bus.LoadAt((ushort)(hl + direction), 0x22);
-                bus.LoadAt((ushort)(hl + direction * 2), 0x33);
+                bus.LoadAt((ushort)(hl + (direction * 2)), 0x33);
 
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();
@@ -533,11 +533,11 @@ namespace RetroEmu
                 TestHelper.AdvanceTicks(cpu, 57);
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0102, r: 0x06);
                 Assert.Equal(0x0000, cpu.State.BC);
-                Assert.Equal((ushort)(de + direction * 3), cpu.State.DE);
-                Assert.Equal((ushort)(hl + direction * 3), cpu.State.HL);
+                Assert.Equal((ushort)(de + (direction * 3)), cpu.State.DE);
+                Assert.Equal((ushort)(hl + (direction * 3)), cpu.State.HL);
                 Assert.Equal(0x11, bus.ReadByte(de));
                 Assert.Equal(isOverlap ? 0x11 : 0x22, bus.ReadByte((ushort)(de + direction)));
-                Assert.Equal(isOverlap ? 0x11 : 0x33, bus.ReadByte((ushort)(de + direction * 2)));
+                Assert.Equal(isOverlap ? 0x11 : 0x33, bus.ReadByte((ushort)(de + (direction * 2))));
             }
 
             [Theory]

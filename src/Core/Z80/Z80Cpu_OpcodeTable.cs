@@ -192,7 +192,9 @@ namespace RetroEmu
             private static void Register(OpcodeEntry[] table, OpcodeEntry entry)
             {
                 if (table[entry.Opcode].MicroCycles is not null)
+                {
                     throw new InvalidOperationException($"オペコード重複 0x{entry.Opcode:X2}");
+                }
 
                 table[entry.Opcode] = entry;
             }

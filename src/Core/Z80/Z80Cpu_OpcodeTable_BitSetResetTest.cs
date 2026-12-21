@@ -29,7 +29,7 @@ namespace RetroEmu
                     {
                         Register(
                             table,
-                            new OpcodeEntry((byte)(opBase | (byte)b << 3 | (byte)register), 4, [], c =>
+                            new OpcodeEntry((byte)(opBase | ((byte)b << 3) | (byte)register), 4, [], c =>
                                 apply(c, b, c._state.GetRegister(register), c._state.GetRegister(register))
                             )
                         );
@@ -38,7 +38,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(opBase | (byte)b << 3 | 6),
+                            (byte)(opBase | ((byte)b << 3) | 6),
                             4,
                             [Read(static c => c._state.HL, c => apply(c, b, c._data, c._state.W), t: 4)]
                         )
@@ -52,7 +52,7 @@ namespace RetroEmu
                 {
                     var b = bit;
 
-                    RegisterModify8(table, (byte)(opBase | b << 3), (c, v) => apply(c, b, v));
+                    RegisterModify8(table, (byte)(opBase | (b << 3)), (c, v) => apply(c, b, v));
                 }
             }
         }

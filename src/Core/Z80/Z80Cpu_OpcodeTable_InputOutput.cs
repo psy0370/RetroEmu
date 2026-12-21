@@ -60,7 +60,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x40 | (byte)register << 3),
+                            (byte)(0x40 | ((byte)register << 3)),
                             4,
                             [
                                 In(
@@ -80,7 +80,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x41 | (byte)register << 3),
+                            (byte)(0x41 | ((byte)register << 3)),
                             4,
                             [
                                 Out(

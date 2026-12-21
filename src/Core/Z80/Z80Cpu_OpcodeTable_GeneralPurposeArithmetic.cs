@@ -56,11 +56,11 @@ namespace RetroEmu
                 for (var i = 0; i <= 7; i++)
                 {
                     // NEG + NEG*
-                    Register(table, new OpcodeEntry((byte)(0x44 | i << 3), 4, [], static c => c.ApplyNeg()));
+                    Register(table, new OpcodeEntry((byte)(0x44 | (i << 3)), 4, [], static c => c.ApplyNeg()));
 
                     // IM m + IM m*
                     var im = modes[i];
-                    Register(table, new OpcodeEntry((byte)(0x46 | i << 3), 4, [], c => c.State.IM = im));
+                    Register(table, new OpcodeEntry((byte)(0x46 | (i << 3)), 4, [], c => c.State.IM = im));
                 }
             }
         }

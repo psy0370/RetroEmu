@@ -5,29 +5,152 @@ charset = utf-8
 end_of_line = crlf
 insert_final_newline = true
 trim_trailing_whitespace = true
-
-[*.cs]
 indent_style = space
 indent_size = 4
 max_line_length = 120
 
-# 波括弧は改行する（Allman）
+[*.cs]
+# ==========================================
+# 1. 基本の空白・アロー・演算子ルール（厳格化）
+# ==========================================
+# アロー(=>)や二項演算子の前後に必ずスペースを入れる
+csharp_space_around_binary_operators = before_and_after
+csharp_space_after_comma = true
+csharp_space_after_colon_in_inheritance_clause = true
+csharp_space_after_keywords_in_control_flow_statements = true
+csharp_space_after_semicolon_in_for_statement = true
+csharp_space_before_colon_in_inheritance_clause = true
+csharp_space_before_comma = false
+csharp_space_before_open_square_brackets = false
+csharp_space_before_semicolon_in_for_statement = false
+csharp_space_between_empty_square_brackets = false
+csharp_space_between_method_call_empty_parameter_list_parentheses = false
+csharp_space_between_method_call_name_and_opening_parenthesis = false
+csharp_space_between_method_call_parameter_list_parentheses = false
+csharp_space_between_method_declaration_empty_parameter_list_parentheses = false
+csharp_space_between_method_declaration_name_and_opening_parenthesis = false
+csharp_space_between_method_declaration_parameter_list_parentheses = false
+csharp_space_between_parentheses = false
+csharp_space_between_square_brackets = false
+
+# ==========================================
+# 2. 改行・ブロック（Allmanスタイル）ルール
+# ==========================================
 csharp_new_line_before_open_brace = all
 csharp_new_line_before_else = true
 csharp_new_line_before_catch = true
 csharp_new_line_before_finally = true
+csharp_new_line_before_members_in_object_initializers = true
+csharp_new_line_before_members_in_anonymous_types = true
+csharp_new_line_between_query_expression_clauses = true
 
-# using の並び
-dotnet_sort_system_directives_first = true
-dotnet_separate_import_directive_groups = false
-
-# 不要な using は警告にする
-dotnet_diagnostic.IDE0005.severity = warning
-
-csharp_indent_block_contents = true
-csharp_indent_braces = false
-csharp_indent_case_contents = true
+# ラムダ式や単一行ブロックの維持（1行で書けるものは無理に折り返さない）
 csharp_preserve_single_line_blocks = true
-csharp_preserve_single_line_statements = false
+csharp_preserve_single_line_statements = true
+
+# ==========================================
+# 3. 現代のC#標準スタイル（File-scoped namespace / var）
+# ==========================================
+csharp_style_namespace_declarations = block_scoped:suggestion
+csharp_style_var_for_built_in_types = true:suggestion
+csharp_style_var_when_type_is_apparent = true:suggestion
+csharp_style_var_elsewhere = true:suggestion
+csharp_prefer_braces = true:warning
+
+# ==========================================
+# 4. 命名規則（定数は PascalCase、通常フィールドは _camelCase）
+# ==========================================
+# 1) まず定数（const / static readonly）のルールを優先適用（アンダースコアなし）
+dotnet_naming_rule.constants_pascal_case.severity = warning
+dotnet_naming_rule.constants_pascal_case.symbols = constants
+dotnet_naming_rule.constants_pascal_case.style = pascal_case
+
+dotnet_naming_symbols.constants.applicable_kinds = field
+dotnet_naming_symbols.constants.applicable_accessibilities = *
+dotnet_naming_symbols.constants.required_modifiers = const
+
+dotnet_naming_style.pascal_case.capitalization = pascal_case
+
+# 1.5) private static readonly のフィールド（OpcodeTable など）は PascalCase とし、アンダースコアは要求しない
+dotnet_naming_rule.static_readonly_fields_pascal_case.severity = warning
+dotnet_naming_rule.static_readonly_fields_pascal_case.symbols = static_readonly_fields
+dotnet_naming_rule.static_readonly_fields_pascal_case.style = pascal_case
+
+dotnet_naming_symbols.static_readonly_fields.applicable_kinds = field
+dotnet_naming_symbols.static_readonly_fields.applicable_accessibilities = *
+dotnet_naming_symbols.static_readonly_fields.required_modifiers = static, readonly
+
+# 2) それ以外のプライベートフィールドは _camelCase にする
+dotnet_naming_rule.private_fields_with_underscore.severity = warning
+dotnet_naming_rule.private_fields_with_underscore.symbols = private_fields
+dotnet_naming_rule.private_fields_with_underscore.style = underscore_camel_case
+
+dotnet_naming_symbols.private_fields.applicable_kinds = field
+dotnet_naming_symbols.private_fields.applicable_accessibilities = private
+
+dotnet_naming_style.underscore_camel_case.required_prefix = _
+dotnet_naming_style.underscore_camel_case.capitalization = camel_case
+
+# ==========================================
+# 5. StyleCop.Analyzers（整形ルールは有効 / 古い規約は無効）
+# ==========================================
+# --- 有効にして厳しくチェックする整形ルール ---
+# SA1000番台（記号・アロー・カンマ・括弧の前後スペース）を警告レベルに引き上げ
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.SpacingRules.severity = warning
+# SA1500番台（波括弧の改行・不要な空行の削除・レイアウト）を警告レベルに引き上げ
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.LayoutRules.severity = warning
+
+# --- 現代のC#と合わないお節介ルールを無効化 ---
+# this. / base. の強制をオフ
+dotnet_diagnostic.SA1100.severity = none
+dotnet_diagnostic.SA1101.severity = none
+# using を namespace の内側に書く強制をオフ
+dotnet_diagnostic.SA1200.severity = none
+# プライベートフィールドの _ 禁止をオフ
+dotnet_diagnostic.SA1309.severity = none
+# ドキュメントコメント(///)・ファイルヘッダーの強制をオフ
+dotnet_diagnostic.SA1600.severity = none
+dotnet_diagnostic.SA1601.severity = none
+dotnet_diagnostic.SA1602.severity = none
+dotnet_diagnostic.SA1633.severity = none
+dotnet_diagnostic.SA1649.severity = none
+
+# --- 整形時に邪魔になりやすい細かすぎるレイアウト例外の調整 ---
+# 複数行の引数やラムダ式で「最初の引数を同じ行に書く」のを許容する（LINQ等が書きやすくなる）
+dotnet_diagnostic.SA1116.severity = none
+dotnet_diagnostic.SA1117.severity = none
+dotnet_diagnostic.SA1118.severity = none
+# 読みやすさのためのグループ化空行を消されないようにする（連続する複数空行の禁止 SA1507 は有効のまま）
+dotnet_diagnostic.SA1512.severity = none
+dotnet_diagnostic.SA1513.severity = none
+dotnet_diagnostic.SA1515.severity = none
+dotnet_diagnostic.SA1516.severity = none
+
+# --- 現在のコードの書き方と衝突するルールを無効化 ---
+# 複数行の呼び出しで閉じ括弧を単独の行に置く書き方を許容する
+dotnet_diagnostic.SA1009.severity = none
+dotnet_diagnostic.SA1111.severity = none
+# Z80State はレジスタを public フィールドで公開する設計
+dotnet_diagnostic.SA1401.severity = none
+# partial クラスにテーブル登録をファイル単位で分けているため、メンバーの並び順の強制はしない
+dotnet_diagnostic.SA1201.severity = none
+dotnet_diagnostic.SA1202.severity = none
+dotnet_diagnostic.SA1204.severity = none
+# namespace を入れ子のブロックで書いているため（ファイルスコープへ移行したら外す）
+dotnet_diagnostic.SA1403.severity = none
+# XML ドキュメント生成を有効にしていない
+dotnet_diagnostic.SA0001.severity = none
+
+# XML ドキュメントのルール（SA1629 の「末尾はピリオド」など）は、日本語のコメントと合わないためカテゴリごと無効化
+dotnet_analyzer_diagnostic.category-StyleCop.CSharp.DocumentationRules.severity = none
+
+# ==========================================
+# 6. 式形式メンバー（1 つの式で書けるものはアローにする提案）
+# ==========================================
 csharp_style_expression_bodied_methods = when_on_single_line:suggestion
 csharp_style_expression_bodied_properties = true:suggestion
+csharp_style_expression_bodied_accessors = true:suggestion
+csharp_style_expression_bodied_indexers = true:suggestion
+csharp_style_expression_bodied_operators = when_on_single_line:suggestion
+csharp_style_expression_bodied_local_functions = when_on_single_line:suggestion
+csharp_style_expression_bodied_constructors = false:silent

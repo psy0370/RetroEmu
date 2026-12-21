@@ -11,7 +11,7 @@ namespace RetroEmu
                     // INC r
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x04 | (byte)register << 3), 4, [], c =>
+                        new OpcodeEntry((byte)(0x04 | ((byte)register << 3)), 4, [], c =>
                             c._state.SetRegister(register, c.ApplyInc8(c._state.GetRegister(register)))
                         )
                     );
@@ -19,7 +19,7 @@ namespace RetroEmu
                     // DEC r
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x05 | (byte)register << 3), 4, [], c =>
+                        new OpcodeEntry((byte)(0x05 | ((byte)register << 3)), 4, [], c =>
                             c._state.SetRegister(register, c.ApplyDec8(c._state.GetRegister(register)))
                         )
                     );

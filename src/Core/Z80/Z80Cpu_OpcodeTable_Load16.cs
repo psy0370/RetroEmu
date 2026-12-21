@@ -12,7 +12,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x01 | (byte)register << 4),
+                            (byte)(0x01 | ((byte)register << 4)),
                             4,
                             [
                                 ReadImmediate(c => c._state.SetRegisterLow(register, c._data)),
@@ -28,7 +28,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0xc5 | (byte)register << 4),
+                            (byte)(0xc5 | ((byte)register << 4)),
                             5,
                             [.. Push(c => c._state.GetRegisterHigh(register), c => c._state.GetRegisterLow(register))]
                         )
@@ -38,7 +38,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0xc1 | (byte)register << 4),
+                            (byte)(0xc1 | ((byte)register << 4)),
                             4,
                             [
                                 .. Pop(
@@ -99,7 +99,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x4b | (byte)register << 4),
+                            (byte)(0x4b | ((byte)register << 4)),
                             4,
                             [
                                 ReadImmediate(static c => c._state.Z = c._data),
@@ -121,7 +121,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x43 | (byte)register << 4),
+                            (byte)(0x43 | ((byte)register << 4)),
                             4,
                             [
                                 ReadImmediate(static c => c._state.Z = c._data),

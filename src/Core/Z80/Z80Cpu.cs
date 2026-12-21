@@ -106,9 +106,14 @@ namespace RetroEmu
                 _state.RequiredTStates = _current.TStates;
                 _state.ElapsedTStates = 0;
                 if (_current.Address is not null)
+                {
                     _address = _current.Address(this);
+                }
+
                 if (_current.Value is not null)
+                {
                     _data = _current.Value(this);
+                }
             }
 
             private void CompleteCurrentCycle()

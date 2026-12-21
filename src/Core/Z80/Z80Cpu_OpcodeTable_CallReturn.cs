@@ -12,7 +12,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0xc4 | (byte)condition << 3),
+                            (byte)(0xc4 | ((byte)condition << 3)),
                             4,
                             [
                                 ReadImmediate(static c => c._state.Z = c._data),
@@ -35,7 +35,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0xc0 | (byte)condition << 3),
+                            (byte)(0xc0 | ((byte)condition << 3)),
                             5,
                             [
                                 .. Pop(

@@ -13,7 +13,7 @@ namespace RetroEmu
                     {
                         Register(
                             table,
-                            new OpcodeEntry((byte)(0x40 | (byte)dstReg << 3 | (byte)srcReg), 4, [], c =>
+                            new OpcodeEntry((byte)(0x40 | ((byte)dstReg << 3) | (byte)srcReg), 4, [], c =>
                                 c._state.SetRegister(dstReg, c._state.GetRegister(srcReg))
                             )
                         );
@@ -26,7 +26,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x06 | (byte)register << 3),
+                            (byte)(0x06 | ((byte)register << 3)),
                             4,
                             [ReadImmediate(c => c._state.SetRegister(register, c._data))]
                         )
@@ -36,7 +36,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x46 | (byte)register << 3),
+                            (byte)(0x46 | ((byte)register << 3)),
                             4,
                             [Read(static c => c._state.HL, c => c._state.SetRegister(register, c._data))]
                         )
@@ -62,7 +62,7 @@ namespace RetroEmu
                         Register(
                             table,
                             new OpcodeEntry(
-                                (byte)(0x0a | (byte)register << 4),
+                                (byte)(0x0a | ((byte)register << 4)),
                                 4,
                                 [
                                     Read(
@@ -82,7 +82,7 @@ namespace RetroEmu
                         Register(
                             table,
                             new OpcodeEntry(
-                                (byte)(0x02 | (byte)register << 4),
+                                (byte)(0x02 | ((byte)register << 4)),
                                 4,
                                 [
                                     Write(

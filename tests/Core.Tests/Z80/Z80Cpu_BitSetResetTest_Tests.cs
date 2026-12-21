@@ -314,7 +314,7 @@ namespace RetroEmu
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
                 foreach (var r in Enum.GetValues<Register8>())
                 {
-                    Assert.Equal(r == register ? 0xaa | 0x01 << bit : 0xaa, cpu.State.GetRegister(r));
+                    Assert.Equal(r == register ? 0xaa | (0x01 << bit) : 0xaa, cpu.State.GetRegister(r));
                 }
             }
 
@@ -376,7 +376,7 @@ namespace RetroEmu
                 // 15 Tステート目：メモリの書き込みが完了し、次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
                 Assert.Equal(0x00, bus.ReadByte(0x1233));
-                Assert.Equal(0xaa | 0x01 << bit, bus.ReadByte(0x1234));
+                Assert.Equal(0xaa | (0x01 << bit), bus.ReadByte(0x1234));
                 Assert.Equal(0x00, bus.ReadByte(0x1235));
             }
 

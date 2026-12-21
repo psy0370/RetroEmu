@@ -474,7 +474,7 @@ namespace RetroEmu
             [InlineData(0xb2, 1, 0x2900, 0x0200, 0x8000, 0x00, 0x01, 0x8001, 0x04, 0x28, 0x2901, false)]
             [InlineData(0xb2, 1, 0x2900, 0x0200, 0x8000, 0xff, 0x01, 0x8001, 0x13, 0x2b, 0x2901, false)]
             [InlineData(0xb2, 1, 0x2af0, 0x0200, 0x8000, 0x7f, 0x01, 0x8001, 0x00, 0x2c, 0x2af1, false)]
-            [InlineData(0xba, -1, 0x0100, 0x1102, 0x8000, 0xff, 0x10, 0x7fff, 0x13, 0x17, 0x0101, false)]  // INDR
+            [InlineData(0xba, -1, 0x0100, 0x1102, 0x8000, 0xff, 0x10, 0x7fff, 0x13, 0x17, 0x0101, false)] // INDR
             [InlineData(0xba, -1, 0x0100, 0x2010, 0x8000, 0x7f, 0x1f, 0x7fff, 0x08, 0x04, 0x0101, false)]
             public void InirIndr_SingleIteration_AndAdvancesPcAndR(
                 byte opCode,
@@ -610,8 +610,8 @@ namespace RetroEmu
                 var bus = new TestBus();
                 bus.LoadAt(0x0100, 0xed, opCode);
                 bus.WriteIo(bc, 0x11);
-                bus.WriteIo((ushort)((count - 1) << 8 | (byte)bc), 0x22);
-                bus.WriteIo((ushort)((count - 2) << 8 | (byte)bc), 0x33);
+                bus.WriteIo((ushort)(((count - 1) << 8) | (byte)bc), 0x22);
+                bus.WriteIo((ushort)(((count - 2) << 8) | (byte)bc), 0x33);
 
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();
@@ -625,7 +625,7 @@ namespace RetroEmu
                 Assert.Equal(expectedHL, cpu.State.HL);
                 Assert.Equal(0x11, bus.ReadByte(hl));
                 Assert.Equal(count > 1 ? 0x22 : 0x00, bus.ReadByte((ushort)(hl + direction)));
-                Assert.Equal(count > 2 ? 0x33 : 0x00, bus.ReadByte((ushort)(hl + direction * 2)));
+                Assert.Equal(count > 2 ? 0x33 : 0x00, bus.ReadByte((ushort)(hl + (direction * 2))));
             }
 
             [Theory]
@@ -879,7 +879,7 @@ namespace RetroEmu
                 bus.LoadAt(0x0100, 0xed, opCode);
                 bus.WriteByte(hl, 0x11);
                 bus.WriteByte((ushort)(hl + direction), 0x22);
-                bus.WriteByte((ushort)(hl + direction * 2), 0x33);
+                bus.WriteByte((ushort)(hl + (direction * 2)), 0x33);
 
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();
@@ -891,9 +891,9 @@ namespace RetroEmu
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0102, r: expectedR);
                 Assert.Equal(expectedBC, cpu.State.BC);
                 Assert.Equal(expectedHL, cpu.State.HL);
-                Assert.Equal(0x11, bus.ReadIo((ushort)((count - 1) << 8 | (byte)bc)));
-                Assert.Equal(count > 1 ? 0x22 : 0x55, bus.ReadIo((ushort)((count - 2) << 8 | (byte)bc)));
-                Assert.Equal(count > 2 ? 0x33 : 0x55, bus.ReadIo((ushort)((count - 3) << 8 | (byte)bc)));
+                Assert.Equal(0x11, bus.ReadIo((ushort)(((count - 1) << 8) | (byte)bc)));
+                Assert.Equal(count > 1 ? 0x22 : 0x55, bus.ReadIo((ushort)(((count - 2) << 8) | (byte)bc)));
+                Assert.Equal(count > 2 ? 0x33 : 0x55, bus.ReadIo((ushort)(((count - 3) << 8) | (byte)bc)));
             }
         }
     }

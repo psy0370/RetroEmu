@@ -1,6 +1,11 @@
 {
     "[csharp]": {
         "editor.defaultFormatter": "ms-dotnettools.csharp",
-        "editor.formatOnSave": true
-    }
+        "editor.formatOnSave": true,
+        "editor.rulers": [
+            120
+        ]
+    },
+    "dotnet.backgroundAnalysis.analyzerDiagnosticsScope": "fullSolution",
+    "dotnet.backgroundAnalysis.compilerDiagnosticsScope": "fullSolution"
 }
