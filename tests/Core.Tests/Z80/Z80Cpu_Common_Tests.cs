@@ -429,6 +429,8 @@ namespace RetroEmu
                     { new byte[] { 0xcb, 0xfd }, 8, null }, // SET 7, L
                     { new byte[] { 0xcb, 0xfe }, 15, static c => c.State.HL = 0x0100 }, // SET 7, (HL)
                     { new byte[] { 0xcb, 0xff }, 8, null }, // SET 7, A
+                    // DD Table
+                    { new byte[] { 0xdd, 0x21, 0x34, 0x12 }, 14, null }, // LD IX, nn
                     // ED Table
                     { new byte[] { 0xed, 0x41 }, 12, null }, // OUT (C), B
                     { new byte[] { 0xed, 0x43, 0x00, 0x01 }, 20, null }, // LD (nn), BC
@@ -464,6 +466,8 @@ namespace RetroEmu
                     { new byte[] { 0xed, 0x7b, 0x00, 0x01 }, 20, null }, // LD SP, (nn)
                     { new byte[] { 0xed, 0x7d }, 14, static c => c.State.SP = 0xfffe }, // RETN*
                     { new byte[] { 0xed, 0x7e }, 8, null }, // IM 2
+                    // FD Table
+                    { new byte[] { 0xfd, 0x21, 0x34, 0x12 }, 14, null }, // LD IX, nn
                 };
 
             [Theory]

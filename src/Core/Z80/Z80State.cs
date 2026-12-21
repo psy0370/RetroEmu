@@ -456,6 +456,41 @@ namespace RetroEmu
             public void SetRegisterLow(StackRegister16 register, byte value) =>
                 SetRegister(register, SetLow(GetRegister(register), value));
 
+            public ushort GetIndex(IndexRegister register) =>
+                register switch
+                {
+                    IndexRegister.IX => IX,
+                    IndexRegister.IY => IY,
+                    _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
+                };
+
+            public void SetIndex(IndexRegister register, ushort value)
+            {
+                switch (register)
+                {
+                    case IndexRegister.IX:
+                        IX = value;
+                        break;
+
+                    case IndexRegister.IY:
+                        IY = value;
+                        break;
+
+                    default:
+                        throw new ArgumentException($"未定義のレジスタ: {register}");
+                }
+            }
+
+            public byte GetIndexHigh(IndexRegister register) => GetHigh(GetIndex(register));
+
+            public byte GetIndexLow(IndexRegister register) => GetLow(GetIndex(register));
+
+            public void SetIndexHigh(IndexRegister register, byte value) =>
+                SetIndex(register, SetHigh(GetIndex(register), value));
+
+            public void SetIndexLow(IndexRegister register, byte value) =>
+                SetIndex(register, SetLow(GetIndex(register), value));
+
             /// <summary>キャリーフラグ</summary>
             public bool Carry
             {

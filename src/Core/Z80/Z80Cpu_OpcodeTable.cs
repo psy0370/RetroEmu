@@ -159,6 +159,8 @@ namespace RetroEmu
                 var table = new OpcodeEntry[256];
 
                 // 登録処理は共通でindexRegisterでIXとIYを振り分ける
+                // 16-Bit Load Group
+                RegisterIndexRegisterLoad16(table, indexRegister);
 
                 // CB Table（非公開命令の予約）
                 Register(table, new OpcodeEntry(0xcb, 4, [], cpu => cpu.HandleUnimplementedOpcode(0xcb)));

@@ -137,6 +137,23 @@ namespace RetroEmu
                     );
                 }
             }
+
+            private static void RegisterIndexRegisterLoad16(OpcodeEntry[] table, IndexRegister indexRegister)
+            {
+                // LD IX, nn
+                // LD IY, nn
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x21,
+                        4,
+                        [
+                            ReadImmediate(c => c._state.SetIndexLow(indexRegister, c._data)),
+                            ReadImmediate(c => c._state.SetIndexHigh(indexRegister, c._data)),
+                        ]
+                    )
+                );
+            }
         }
     }
 }
