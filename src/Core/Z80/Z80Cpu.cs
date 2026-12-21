@@ -9,6 +9,8 @@ namespace RetroEmu
         /// </summary>
         public partial class Z80Cpu : ICpu
         {
+            public event Action? OnReti;
+
 #if Z80_CMOS
             private const bool IsNmos = false;
 #else

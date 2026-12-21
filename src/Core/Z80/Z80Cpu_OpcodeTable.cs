@@ -132,6 +132,9 @@ namespace RetroEmu
                 // Rotate and Shift Group
                 RegisterEdPrefixRotateShift(table);
 
+                // Call and Return Group
+                RegisterEdPrefixCallReturn(table);
+
                 // Input and Output Group
                 RegisterEdPrefixInputOutput(table);
 

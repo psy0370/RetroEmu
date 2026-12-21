@@ -314,6 +314,97 @@ namespace RetroEmu
                 Assert.Equal(0x12, bus.ReadByte(0xfffd));
                 Assert.Equal(0xff, bus.ReadByte(0xfffc));
             }
+
+            [Theory]
+            [InlineData(0x4d, false, false, true)] // RETI
+            [InlineData(0x4d, false, true, true)] // RETI
+            [InlineData(0x4d, true, false, true)] // RETI
+            [InlineData(0x4d, true, true, true)] // RETI
+            [InlineData(0x45, false, false, false)] // RETN
+            [InlineData(0x45, false, true, false)] // RETN
+            [InlineData(0x45, true, false, false)] // RETN
+            [InlineData(0x45, true, true, false)] // RETN
+            [InlineData(0x55, true, true, false)] // RETN*
+            [InlineData(0x5d, true, true, false)] // RETN*
+            [InlineData(0x65, true, true, false)] // RETN*
+            [InlineData(0x6d, true, true, false)] // RETN*
+            [InlineData(0x75, true, true, false)] // RETN*
+            [InlineData(0x7d, true, true, false)] // RETN*
+            public void ReturnInterrupt_CompletesInFourteenTStates_AndAdvancesPcAndR(
+                byte opCode,
+                bool iff1,
+                bool iff2,
+                bool shouldNotify
+            )
+            {
+                var notifyCount = 0;
+
+                var bus = new TestBus();
+                bus.LoadAt(0x12fe, 0xed, opCode);
+                bus.LoadAt(0xfffc, 0x76, 0x98);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.OnReti += () => notifyCount++;
+                cpu.State.PC = 0x12fe;
+                cpu.State.SP = 0xfffc;
+                cpu.State.WZ = 0xa5a5;
+                cpu.State.IFF1 = iff1;
+                cpu.State.IFF2 = iff2;
+
+                // EDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x12ff, r: 0x01);
+                Assert.Equal(0xfffc, cpu.State.SP);
+                Assert.Equal(0xa5a5, cpu.State.WZ);
+                Assert.Equal(iff1, cpu.State.IFF1);
+                Assert.Equal(iff2, cpu.State.IFF2);
+                Assert.Equal(0, notifyCount);
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x12ff, r: 0x02);
+                    Assert.Equal(0xfffc, cpu.State.SP);
+                    Assert.Equal(0xa5a5, cpu.State.WZ);
+                    Assert.Equal(iff1, cpu.State.IFF1);
+                    Assert.Equal(iff2, cpu.State.IFF2);
+                    Assert.Equal(0, notifyCount);
+                }
+
+                // 8～10 Tステート目：OnRetiが発火し、PCが進んでMemoryReadへ遷移
+                for (var t = 8; t <= 10; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 8, 3, pc: 0x1300, r: 0x02);
+                    Assert.Equal(0xfffc, cpu.State.SP);
+                    Assert.Equal(0xa5a5, cpu.State.WZ);
+                    Assert.Equal(iff2, cpu.State.IFF1);
+                    Assert.Equal(iff2, cpu.State.IFF2);
+                    Assert.Equal(shouldNotify ? 1 : 0, notifyCount);
+                }
+
+                // 11～13 Tステート目：下位レジスタの代入とSPのインクリメントが完了し、次のMemoryReadへ遷移
+                for (var t = 11; t <= 13; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 11, 3, pc: 0x1300, r: 0x02);
+                    Assert.Equal(0xfffd, cpu.State.SP);
+                    Assert.Equal(0xa5, cpu.State.W);
+                    Assert.Equal(0x76, cpu.State.Z);
+                    Assert.Equal(iff2, cpu.State.IFF1);
+                    Assert.Equal(iff2, cpu.State.IFF2);
+                    Assert.Equal(shouldNotify ? 1 : 0, notifyCount);
+                }
+
+                // 14 Tステート目：上位レジスタの代入とSPのインクリメントとPCの代入が完了し、次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x9876, r: 0x02);
+                Assert.Equal(0xfffe, cpu.State.SP);
+                Assert.Equal(0x9876, cpu.State.WZ);
+                Assert.Equal(iff2, cpu.State.IFF1);
+                Assert.Equal(iff2, cpu.State.IFF2);
+                Assert.Equal(shouldNotify ? 1 : 0, notifyCount);
+            }
         }
     }
 }

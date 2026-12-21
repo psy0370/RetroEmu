@@ -32,24 +32,7 @@ namespace RetroEmu
                     );
 
                     // RET cc
-                    Register(
-                        table,
-                        new OpcodeEntry(
-                            (byte)(0xc0 | ((byte)condition << 3)),
-                            5,
-                            [
-                                .. Pop(
-                                    static c => c._state.Z = c._data,
-                                    static c =>
-                                    {
-                                        c._state.W = c._data;
-                                        c._state.PC = c._state.WZ;
-                                    }
-                                ),
-                            ],
-                            c => c.FinishUnless(condition)
-                        )
-                    );
+                    RegisterReturn(table, (byte)(0xc0 | ((byte)condition << 3)), c => c.FinishUnless(condition), 5);
                 }
 
                 for (var t = 0; t <= 7; t++)
@@ -96,11 +79,38 @@ namespace RetroEmu
                 );
 
                 // RET
+                RegisterReturn(table, 0xc9);
+            }
+
+            private static void RegisterEdPrefixCallReturn(OpcodeEntry[] table)
+            {
+                // RETI
+                RegisterReturn(table, 0x4d, static c =>
+                    {
+                        c.OnReti?.Invoke();
+                        c._state.IFF1 = c._state.IFF2;
+                    }
+                );
+
+                byte[] retnOpCodes = [0x45, 0x55, 0x5d, 0x65, 0x6d, 0x75, 0x7d];
+                foreach (var opCode in retnOpCodes)
+                {
+                    RegisterReturn(table, opCode, static c => c._state.IFF1 = c._state.IFF2);
+                }
+            }
+
+            private static void RegisterReturn(
+                OpcodeEntry[] table,
+                byte opCode,
+                Action<Z80Cpu>? action = null,
+                int fetchTStates = 4
+            )
+            {
                 Register(
                     table,
                     new OpcodeEntry(
-                        0xc9,
-                        4,
+                        opCode,
+                        fetchTStates,
                         [
                             .. Pop(
                                 static c => c._state.Z = c._data,
@@ -110,7 +120,8 @@ namespace RetroEmu
                                     c._state.PC = c._state.WZ;
                                 }
                             ),
-                        ]
+                        ],
+                        action
                     )
                 );
             }
