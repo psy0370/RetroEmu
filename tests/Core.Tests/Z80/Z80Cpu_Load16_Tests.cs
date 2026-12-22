@@ -757,6 +757,178 @@ namespace RetroEmu
                 Assert.Equal(0x9abc, cpu.State.IY);
                 Assert.Equal(index == IndexRegister.IX ? 0x5678 : 0x9abc, cpu.State.SP);
             }
+
+            [Theory]
+            [InlineData(0xdd, IndexRegister.IX, 0xffff, 0xfffe, 0xfffd)] // PUSH IX ;SP=ffffH
+            [InlineData(0xdd, IndexRegister.IX, 0x0000, 0xffff, 0xfffe)] // PUSH IX ;SP=0000H
+            [InlineData(0xdd, IndexRegister.IX, 0x0001, 0x0000, 0xffff)] // PUSH IX ;SP=0001H
+            [InlineData(0xfd, IndexRegister.IY, 0xffff, 0xfffe, 0xfffd)] // PUSH IY ;SP=ffffH
+            [InlineData(0xfd, IndexRegister.IY, 0x0000, 0xffff, 0xfffe)] // PUSH IY ;SP=0000H
+            [InlineData(0xfd, IndexRegister.IY, 0x0001, 0x0000, 0xffff)] // PUSH IY ;SP=0001H
+            public void PushIndex_CompletesInFifteenTStates_AndAdvancesPcAndR(
+                byte prefix,
+                IndexRegister register,
+                ushort startAddress,
+                ushort highAddress,
+                ushort lowAddress
+            )
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0100, prefix, 0xe5);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.HL = 0x1234;
+                cpu.State.IX = 0x5678;
+                cpu.State.IY = 0x9abc;
+                cpu.State.SP = startAddress;
+                cpu.State.PC = 0x0100;
+
+                var expectedLowValue = cpu.State.GetIndexLow(register);
+                var expectedHighValue = cpu.State.GetIndexHigh(register);
+
+                // DD/FDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0101, r: 0x01);
+                Assert.Equal(0x1234, cpu.State.HL);
+                Assert.Equal(0x5678, cpu.State.IX);
+                Assert.Equal(0x9abc, cpu.State.IY);
+                Assert.Equal(startAddress, cpu.State.SP);
+                Assert.Equal(0x00, bus.ReadByte(highAddress));
+                Assert.Equal(0x00, bus.ReadByte(lowAddress));
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0101, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(0x5678, cpu.State.IX);
+                    Assert.Equal(0x9abc, cpu.State.IY);
+                    Assert.Equal(startAddress, cpu.State.SP);
+                    Assert.Equal(0x00, bus.ReadByte(highAddress));
+                    Assert.Equal(0x00, bus.ReadByte(lowAddress));
+                }
+
+                // 8 Tステート目：PCが進んで必要Tステート数が延長される
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 4, 5, pc: 0x0102, r: 0x02);
+                Assert.Equal(0x1234, cpu.State.HL);
+                Assert.Equal(0x5678, cpu.State.IX);
+                Assert.Equal(0x9abc, cpu.State.IY);
+                Assert.Equal(startAddress, cpu.State.SP);
+                Assert.Equal(0x00, bus.ReadByte(highAddress));
+                Assert.Equal(0x00, bus.ReadByte(lowAddress));
+
+                // 9～11 Tステート目：SPのデクリメントが完了し、MemoryWriteへ遷移
+                for (var t = 9; t <= 11; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 9, 3, pc: 0x0102, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(0x5678, cpu.State.IX);
+                    Assert.Equal(0x9abc, cpu.State.IY);
+                    Assert.Equal(highAddress, cpu.State.SP);
+                    Assert.Equal(0x00, bus.ReadByte(highAddress));
+                    Assert.Equal(0x00, bus.ReadByte(lowAddress));
+                }
+
+                // 12～14 Tステート目：上位レジスタのメモリ書き込みとSPのデクリメントが完了し、次のMemoryWriteへ遷移
+                for (var t = 12; t <= 14; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 12, 3, pc: 0x0102, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(0x5678, cpu.State.IX);
+                    Assert.Equal(0x9abc, cpu.State.IY);
+                    Assert.Equal(lowAddress, cpu.State.SP);
+                    Assert.Equal(expectedHighValue, bus.ReadByte(highAddress));
+                    Assert.Equal(0x00, bus.ReadByte(lowAddress));
+                }
+
+                // 15 Tステート目：下位レジスタのメモリ書き込みが完了し、次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0102, r: 0x02);
+                Assert.Equal(0x1234, cpu.State.HL);
+                Assert.Equal(0x5678, cpu.State.IX);
+                Assert.Equal(0x9abc, cpu.State.IY);
+                Assert.Equal(lowAddress, cpu.State.SP);
+                Assert.Equal(expectedHighValue, bus.ReadByte(highAddress));
+                Assert.Equal(expectedLowValue, bus.ReadByte(lowAddress));
+            }
+
+            [Theory]
+            [InlineData(0xdd, IndexRegister.IX, 0xfffe, 0xffff, 0x0000)] // POP IX ;SP=fffeH
+            [InlineData(0xdd, IndexRegister.IX, 0xffff, 0x0000, 0x0001)] // POP IX ;SP=ffffH
+            [InlineData(0xdd, IndexRegister.IX, 0x0000, 0x0001, 0x0002)] // POP IX ;SP=0000H
+            [InlineData(0xfd, IndexRegister.IY, 0xfffe, 0xffff, 0x0000)] // POP IY ;SP=fffeH
+            [InlineData(0xfd, IndexRegister.IY, 0xffff, 0x0000, 0x0001)] // POP IY ;SP=ffffH
+            [InlineData(0xfd, IndexRegister.IY, 0x0000, 0x0001, 0x0002)] // POP IY ;SP=0000H
+            public void PopIndex_CompletesInFourteenTStates_AndAdvancesPcAndR(
+                byte prefix,
+                IndexRegister register,
+                ushort lowAddress,
+                ushort highAddress,
+                ushort finishAddress
+            )
+            {
+                var bus = new TestBus();
+                bus.LoadAt(lowAddress, 0x76);
+                bus.LoadAt(highAddress, 0x98);
+                bus.LoadAt(0x0100, prefix, 0xe1);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.HL = 0x1234;
+                cpu.State.IX = 0x5678;
+                cpu.State.IY = 0x9abc;
+                cpu.State.SP = lowAddress;
+                cpu.State.PC = 0x0100;
+
+                // DD/FDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0101, r: 0x01);
+                Assert.Equal(0x1234, cpu.State.HL);
+                Assert.Equal(0x5678, cpu.State.IX);
+                Assert.Equal(0x9abc, cpu.State.IY);
+                Assert.Equal(lowAddress, cpu.State.SP);
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0101, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(0x5678, cpu.State.IX);
+                    Assert.Equal(0x9abc, cpu.State.IY);
+                    Assert.Equal(lowAddress, cpu.State.SP);
+                }
+
+                // 8～10 Tステート目：PCが進んでMemoryReadへ遷移
+                for (var t = 8; t <= 10; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 8, 3, pc: 0x0102, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(0x5678, cpu.State.IX);
+                    Assert.Equal(0x9abc, cpu.State.IY);
+                    Assert.Equal(lowAddress, cpu.State.SP);
+                }
+
+                // 11～13 Tステート目：下位レジスタの代入とSPのインクリメントが完了し、次のMemoryReadへ遷移
+                for (var t = 11; t <= 13; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 11, 3, pc: 0x0102, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(register == IndexRegister.IX ? 0x5676 : 0x5678, cpu.State.IX);
+                    Assert.Equal(register == IndexRegister.IY ? 0x9a76 : 0x9abc, cpu.State.IY);
+                    Assert.Equal(highAddress, cpu.State.SP);
+                }
+
+                // 14 Tステート目：上位レジスタの代入とSPのインクリメントが完了し、次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0102, r: 0x02);
+                Assert.Equal(0x1234, cpu.State.HL);
+                Assert.Equal(register == IndexRegister.IX ? 0x9876 : 0x5678, cpu.State.IX);
+                Assert.Equal(register == IndexRegister.IY ? 0x9876 : 0x9abc, cpu.State.IY);
+                Assert.Equal(finishAddress, cpu.State.SP);
+            }
         }
     }
 }

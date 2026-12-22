@@ -157,6 +157,38 @@ namespace RetroEmu
                 // LD SP, IX
                 // LD SP, IY
                 Register(table, new OpcodeEntry(0xf9, 6, [], c => c._state.SP = c._state.GetIndex(indexRegister)));
+
+                // POP IX
+                // POP IY
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0xe1,
+                        4,
+                        [
+                        .. Pop(
+                            c => c._state.SetIndexLow(indexRegister, c._data),
+                            c => c._state.SetIndexHigh(indexRegister, c._data)
+                        ),
+                        ]
+                    )
+                 );
+
+                // PUSH IX
+                // PUSH IY
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0xe5,
+                        5,
+                        [
+                            .. Push(
+                                c => c._state.GetIndexHigh(indexRegister),
+                                c => c._state.GetIndexLow(indexRegister)
+                            ),
+                        ]
+                    )
+                );
             }
         }
     }
