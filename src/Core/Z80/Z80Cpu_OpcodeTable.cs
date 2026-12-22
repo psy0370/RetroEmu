@@ -46,11 +46,11 @@ namespace RetroEmu
 
             private static readonly OpcodeEntry[] CbPrefixOpcodeTable = BuildCbPrefixOpcodeTable();
 
-            private static readonly OpcodeEntry[] DdPrefixOpcodeTable = BuildIndexRegisterOpcodeTable(IndexRegister.IX);
+            private static readonly OpcodeEntry[] DdPrefixOpcodeTable = BuildIndexRegisterOpcodeTable(Register16.IX);
 
             private static readonly OpcodeEntry[] EdPrefixOpcodeTable = BuildEdPrefixOpcodeTable();
 
-            private static readonly OpcodeEntry[] FdPrefixOpcodeTable = BuildIndexRegisterOpcodeTable(IndexRegister.IY);
+            private static readonly OpcodeEntry[] FdPrefixOpcodeTable = BuildIndexRegisterOpcodeTable(Register16.IY);
 
             private static OpcodeEntry[] BuildMainOpcodeTable()
             {
@@ -154,19 +154,24 @@ namespace RetroEmu
                 return table;
             }
 
-            private static OpcodeEntry[] BuildIndexRegisterOpcodeTable(IndexRegister indexRegister)
+            private static OpcodeEntry[] BuildIndexRegisterOpcodeTable(Register16 register)
             {
+                if (register != Register16.IX && register != Register16.IY)
+                {
+                    throw new ArgumentException($"インデックスレジスタではない {register}");
+                }
+
                 var table = new OpcodeEntry[256];
 
-                // 登録処理は共通でindexRegisterでIXとIYを振り分ける
+                // 登録処理は共通でregisterでIXとIYを振り分ける
                 // 16-Bit Load Group
-                RegisterIndexRegisterLoad16(table, indexRegister);
+                RegisterIndexRegisterLoad16(table, register);
 
                 // 16-Bit Arithmetic Group
-                RegisterIndexRegisterArithmetic16(table, indexRegister);
+                RegisterIndexRegisterArithmetic16(table, register);
 
                 // Jump Group
-                RegisterIndexRegisterJump(table, indexRegister);
+                RegisterIndexRegisterJump(table, register);
 
                 // CB Table（非公開命令の予約）
                 Register(table, new OpcodeEntry(0xcb, 4, [], cpu => cpu.HandleUnimplementedOpcode(0xcb)));

@@ -44,12 +44,6 @@ namespace RetroEmu
             Internal,
         }
 
-        public enum IndexRegister
-        {
-            IX,
-            IY,
-        }
-
         /// <summary>
         /// 8ビットレジスタ
         /// </summary>
@@ -69,18 +63,21 @@ namespace RetroEmu
         /// </summary>
         public enum Register16 : byte
         {
-            BC = 0,
-            DE = 1,
-            HL = 2,
-            SP = 3,
+            BC,
+            DE,
+            HL,
+            AF,
+            SP,
+            IX,
+            IY,
         }
 
-        public enum StackRegister16 : byte
+        public enum Register16Group
         {
-            BC = 0,
-            DE = 1,
-            HL = 2,
-            AF = 3,
+            Default,
+            Stack,
+            IX,
+            IY,
         }
 
         [Flags]
@@ -366,13 +363,45 @@ namespace RetroEmu
                 }
             }
 
+            public static (byte Code, Register16 Register)[] GetRegister16List(Register16Group group) => group switch
+            {
+                Register16Group.Default => [
+                    (0, Register16.BC),
+                    (1, Register16.DE),
+                    (2, Register16.HL),
+                    (3, Register16.SP),
+                ],
+                Register16Group.Stack => [
+                    (0, Register16.BC),
+                    (1, Register16.DE),
+                    (2, Register16.HL),
+                    (3, Register16.AF),
+                ],
+                Register16Group.IX => [
+                    (0, Register16.BC),
+                    (1, Register16.DE),
+                    (2, Register16.IX),
+                    (3, Register16.SP),
+                ],
+                Register16Group.IY => [
+                    (0, Register16.BC),
+                    (1, Register16.DE),
+                    (2, Register16.IY),
+                    (3, Register16.SP),
+                ],
+                _ => throw new ArgumentOutOfRangeException(nameof(group)),
+            };
+
             public ushort GetRegister(Register16 register) =>
                 register switch
                 {
                     Register16.BC => BC,
                     Register16.DE => DE,
                     Register16.HL => HL,
+                    Register16.AF => AF,
                     Register16.SP => SP,
+                    Register16.IX => IX,
+                    Register16.IY => IY,
                     _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
                 };
 
@@ -392,8 +421,20 @@ namespace RetroEmu
                         HL = value;
                         break;
 
+                    case Register16.AF:
+                        AF = value;
+                        break;
+
                     case Register16.SP:
                         SP = value;
+                        break;
+
+                    case Register16.IX:
+                        IX = value;
+                        break;
+
+                    case Register16.IY:
+                        IY = value;
                         break;
 
                     default:
@@ -410,86 +451,6 @@ namespace RetroEmu
 
             public void SetRegisterLow(Register16 register, byte value) =>
                 SetRegister(register, SetLow(GetRegister(register), value));
-
-            public ushort GetRegister(StackRegister16 register) =>
-                register switch
-                {
-                    StackRegister16.BC => BC,
-                    StackRegister16.DE => DE,
-                    StackRegister16.HL => HL,
-                    StackRegister16.AF => AF,
-                    _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
-                };
-
-            public void SetRegister(StackRegister16 register, ushort value)
-            {
-                switch (register)
-                {
-                    case StackRegister16.BC:
-                        BC = value;
-                        break;
-
-                    case StackRegister16.DE:
-                        DE = value;
-                        break;
-
-                    case StackRegister16.HL:
-                        HL = value;
-                        break;
-
-                    case StackRegister16.AF:
-                        AF = value;
-                        break;
-
-                    default:
-                        throw new ArgumentException($"未定義のレジスタ: {register}");
-                }
-            }
-
-            public byte GetRegisterHigh(StackRegister16 register) => GetHigh(GetRegister(register));
-
-            public byte GetRegisterLow(StackRegister16 register) => GetLow(GetRegister(register));
-
-            public void SetRegisterHigh(StackRegister16 register, byte value) =>
-                SetRegister(register, SetHigh(GetRegister(register), value));
-
-            public void SetRegisterLow(StackRegister16 register, byte value) =>
-                SetRegister(register, SetLow(GetRegister(register), value));
-
-            public ushort GetIndex(IndexRegister register) =>
-                register switch
-                {
-                    IndexRegister.IX => IX,
-                    IndexRegister.IY => IY,
-                    _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
-                };
-
-            public void SetIndex(IndexRegister register, ushort value)
-            {
-                switch (register)
-                {
-                    case IndexRegister.IX:
-                        IX = value;
-                        break;
-
-                    case IndexRegister.IY:
-                        IY = value;
-                        break;
-
-                    default:
-                        throw new ArgumentException($"未定義のレジスタ: {register}");
-                }
-            }
-
-            public byte GetIndexHigh(IndexRegister register) => GetHigh(GetIndex(register));
-
-            public byte GetIndexLow(IndexRegister register) => GetLow(GetIndex(register));
-
-            public void SetIndexHigh(IndexRegister register, byte value) =>
-                SetIndex(register, SetHigh(GetIndex(register), value));
-
-            public void SetIndexLow(IndexRegister register, byte value) =>
-                SetIndex(register, SetLow(GetIndex(register), value));
 
             /// <summary>キャリーフラグ</summary>
             public bool Carry

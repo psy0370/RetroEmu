@@ -304,27 +304,27 @@ namespace RetroEmu
             }
 
             [Theory]
-            [InlineData(new byte[] { 0xdd, 0x23 }, IndexRegister.IX, 0x0000, 0x0001)] // INC IX
-            [InlineData(new byte[] { 0xdd, 0x23 }, IndexRegister.IX, 0x00ff, 0x0100)]
-            [InlineData(new byte[] { 0xdd, 0x23 }, IndexRegister.IX, 0xffff, 0x0000)]
-            [InlineData(new byte[] { 0xdd, 0x2b }, IndexRegister.IX, 0x0001, 0x0000)] // DEC IX
-            [InlineData(new byte[] { 0xdd, 0x2b }, IndexRegister.IX, 0x0100, 0x00ff)]
-            [InlineData(new byte[] { 0xdd, 0x2b }, IndexRegister.IX, 0x0000, 0xffff)]
-            [InlineData(new byte[] { 0xfd, 0x23 }, IndexRegister.IY, 0x0000, 0x0001)] // INC IY
-            [InlineData(new byte[] { 0xfd, 0x23 }, IndexRegister.IY, 0x00ff, 0x0100)]
-            [InlineData(new byte[] { 0xfd, 0x23 }, IndexRegister.IY, 0xffff, 0x0000)]
-            [InlineData(new byte[] { 0xfd, 0x2b }, IndexRegister.IY, 0x0001, 0x0000)] // DEC IY
-            [InlineData(new byte[] { 0xfd, 0x2b }, IndexRegister.IY, 0x0100, 0x00ff)]
-            [InlineData(new byte[] { 0xfd, 0x2b }, IndexRegister.IY, 0x0000, 0xffff)]
+            [InlineData(new byte[] { 0xdd, 0x23 }, Register16.IX, 0x0000, 0x0001)] // INC IX
+            [InlineData(new byte[] { 0xdd, 0x23 }, Register16.IX, 0x00ff, 0x0100)]
+            [InlineData(new byte[] { 0xdd, 0x23 }, Register16.IX, 0xffff, 0x0000)]
+            [InlineData(new byte[] { 0xdd, 0x2b }, Register16.IX, 0x0001, 0x0000)] // DEC IX
+            [InlineData(new byte[] { 0xdd, 0x2b }, Register16.IX, 0x0100, 0x00ff)]
+            [InlineData(new byte[] { 0xdd, 0x2b }, Register16.IX, 0x0000, 0xffff)]
+            [InlineData(new byte[] { 0xfd, 0x23 }, Register16.IY, 0x0000, 0x0001)] // INC IY
+            [InlineData(new byte[] { 0xfd, 0x23 }, Register16.IY, 0x00ff, 0x0100)]
+            [InlineData(new byte[] { 0xfd, 0x23 }, Register16.IY, 0xffff, 0x0000)]
+            [InlineData(new byte[] { 0xfd, 0x2b }, Register16.IY, 0x0001, 0x0000)] // DEC IY
+            [InlineData(new byte[] { 0xfd, 0x2b }, Register16.IY, 0x0100, 0x00ff)]
+            [InlineData(new byte[] { 0xfd, 0x2b }, Register16.IY, 0x0000, 0xffff)]
             public void IncDecIndex_CompletesInSixTStates_AndAdvancesPcAndR(
                 byte[] opCode,
-                IndexRegister register,
+                Register16 register,
                 ushort value,
                 ushort expected
             )
             {
-                var ixValue = register == IndexRegister.IX ? value : (ushort)0x5678;
-                var iyValue = register == IndexRegister.IY ? value : (ushort)0x9abc;
+                var ixValue = register == Register16.IX ? value : (ushort)0x5678;
+                var iyValue = register == Register16.IY ? value : (ushort)0x9abc;
 
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, opCode);
@@ -365,8 +365,8 @@ namespace RetroEmu
                 // 10 Tステート目：レジスタの増減が完了し、次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
                 Assert.Equal(0x1234, cpu.State.HL);
-                Assert.Equal(register == IndexRegister.IX ? expected : ixValue, cpu.State.IX);
-                Assert.Equal(register == IndexRegister.IY ? expected : iyValue, cpu.State.IY);
+                Assert.Equal(register == Register16.IX ? expected : ixValue, cpu.State.IX);
+                Assert.Equal(register == Register16.IY ? expected : iyValue, cpu.State.IY);
             }
         }
     }

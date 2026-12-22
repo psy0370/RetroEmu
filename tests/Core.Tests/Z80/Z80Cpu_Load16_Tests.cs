@@ -278,21 +278,21 @@ namespace RetroEmu
             }
 
             [Theory]
-            [InlineData(0xc5, StackRegister16.BC, 0xffff, 0xfffe, 0xfffd)] // PUSH BC ;SP=ffffH
-            [InlineData(0xc5, StackRegister16.BC, 0x0000, 0xffff, 0xfffe)] // PUSH BC ;SP=0000H
-            [InlineData(0xc5, StackRegister16.BC, 0x0001, 0x0000, 0xffff)] // PUSH BC ;SP=0001H
-            [InlineData(0xd5, StackRegister16.DE, 0xffff, 0xfffe, 0xfffd)] // PUSH DE ;SP=ffffH
-            [InlineData(0xd5, StackRegister16.DE, 0x0000, 0xffff, 0xfffe)] // PUSH DE ;SP=0000H
-            [InlineData(0xd5, StackRegister16.DE, 0x0001, 0x0000, 0xffff)] // PUSH DE ;SP=0001H
-            [InlineData(0xe5, StackRegister16.HL, 0xffff, 0xfffe, 0xfffd)] // PUSH HL ;SP=ffffH
-            [InlineData(0xe5, StackRegister16.HL, 0x0000, 0xffff, 0xfffe)] // PUSH HL ;SP=0000H
-            [InlineData(0xe5, StackRegister16.HL, 0x0001, 0x0000, 0xffff)] // PUSH HL ;SP=0001H
-            [InlineData(0xf5, StackRegister16.AF, 0xffff, 0xfffe, 0xfffd)] // PUSH AF ;SP=ffffH
-            [InlineData(0xf5, StackRegister16.AF, 0x0000, 0xffff, 0xfffe)] // PUSH AF ;SP=0000H
-            [InlineData(0xf5, StackRegister16.AF, 0x0001, 0x0000, 0xffff)] // PUSH AF ;SP=0001H
+            [InlineData(0xc5, Register16.BC, 0xffff, 0xfffe, 0xfffd)] // PUSH BC ;SP=ffffH
+            [InlineData(0xc5, Register16.BC, 0x0000, 0xffff, 0xfffe)] // PUSH BC ;SP=0000H
+            [InlineData(0xc5, Register16.BC, 0x0001, 0x0000, 0xffff)] // PUSH BC ;SP=0001H
+            [InlineData(0xd5, Register16.DE, 0xffff, 0xfffe, 0xfffd)] // PUSH DE ;SP=ffffH
+            [InlineData(0xd5, Register16.DE, 0x0000, 0xffff, 0xfffe)] // PUSH DE ;SP=0000H
+            [InlineData(0xd5, Register16.DE, 0x0001, 0x0000, 0xffff)] // PUSH DE ;SP=0001H
+            [InlineData(0xe5, Register16.HL, 0xffff, 0xfffe, 0xfffd)] // PUSH HL ;SP=ffffH
+            [InlineData(0xe5, Register16.HL, 0x0000, 0xffff, 0xfffe)] // PUSH HL ;SP=0000H
+            [InlineData(0xe5, Register16.HL, 0x0001, 0x0000, 0xffff)] // PUSH HL ;SP=0001H
+            [InlineData(0xf5, Register16.AF, 0xffff, 0xfffe, 0xfffd)] // PUSH AF ;SP=ffffH
+            [InlineData(0xf5, Register16.AF, 0x0000, 0xffff, 0xfffe)] // PUSH AF ;SP=0000H
+            [InlineData(0xf5, Register16.AF, 0x0001, 0x0000, 0xffff)] // PUSH AF ;SP=0001H
             public void Push_CompletesInElevenTStates_AndAdvancesPcAndR(
                 byte opCode,
-                StackRegister16 register,
+                Register16 register,
                 ushort startAddress,
                 ushort highAddress,
                 ushort lowAddress
@@ -360,21 +360,21 @@ namespace RetroEmu
             }
 
             [Theory]
-            [InlineData(0xc1, StackRegister16.BC, 0xfffe, 0xffff, 0x0000)] // POP BC ;SP=fffeH
-            [InlineData(0xc1, StackRegister16.BC, 0xffff, 0x0000, 0x0001)] // POP BC ;SP=ffffH
-            [InlineData(0xc1, StackRegister16.BC, 0x0000, 0x0001, 0x0002)] // POP BC ;SP=0000H
-            [InlineData(0xd1, StackRegister16.DE, 0xfffe, 0xffff, 0x0000)] // POP DE ;SP=fffeH
-            [InlineData(0xd1, StackRegister16.DE, 0xffff, 0x0000, 0x0001)] // POP DE ;SP=ffffH
-            [InlineData(0xd1, StackRegister16.DE, 0x0000, 0x0001, 0x0002)] // POP DE ;SP=0000H
-            [InlineData(0xe1, StackRegister16.HL, 0xfffe, 0xffff, 0x0000)] // POP HL ;SP=fffeH
-            [InlineData(0xe1, StackRegister16.HL, 0xffff, 0x0000, 0x0001)] // POP HL ;SP=ffffH
-            [InlineData(0xe1, StackRegister16.HL, 0x0000, 0x0001, 0x0002)] // POP HL ;SP=0000H
-            [InlineData(0xf1, StackRegister16.AF, 0xfffe, 0xffff, 0x0000)] // POP AF ;SP=fffeH
-            [InlineData(0xf1, StackRegister16.AF, 0xffff, 0x0000, 0x0001)] // POP AF ;SP=ffffH
-            [InlineData(0xf1, StackRegister16.AF, 0x0000, 0x0001, 0x0002)] // POP AF ;SP=0000H
+            [InlineData(0xc1, Register16.BC, 0xfffe, 0xffff, 0x0000)] // POP BC ;SP=fffeH
+            [InlineData(0xc1, Register16.BC, 0xffff, 0x0000, 0x0001)] // POP BC ;SP=ffffH
+            [InlineData(0xc1, Register16.BC, 0x0000, 0x0001, 0x0002)] // POP BC ;SP=0000H
+            [InlineData(0xd1, Register16.DE, 0xfffe, 0xffff, 0x0000)] // POP DE ;SP=fffeH
+            [InlineData(0xd1, Register16.DE, 0xffff, 0x0000, 0x0001)] // POP DE ;SP=ffffH
+            [InlineData(0xd1, Register16.DE, 0x0000, 0x0001, 0x0002)] // POP DE ;SP=0000H
+            [InlineData(0xe1, Register16.HL, 0xfffe, 0xffff, 0x0000)] // POP HL ;SP=fffeH
+            [InlineData(0xe1, Register16.HL, 0xffff, 0x0000, 0x0001)] // POP HL ;SP=ffffH
+            [InlineData(0xe1, Register16.HL, 0x0000, 0x0001, 0x0002)] // POP HL ;SP=0000H
+            [InlineData(0xf1, Register16.AF, 0xfffe, 0xffff, 0x0000)] // POP AF ;SP=fffeH
+            [InlineData(0xf1, Register16.AF, 0xffff, 0x0000, 0x0001)] // POP AF ;SP=ffffH
+            [InlineData(0xf1, Register16.AF, 0x0000, 0x0001, 0x0002)] // POP AF ;SP=0000H
             public void Pop_CompletesInTenTStates_AndAdvancesPcAndR(
                 byte opCode,
-                StackRegister16 register,
+                Register16 register,
                 ushort lowAddress,
                 ushort highAddress,
                 ushort finishAddress
@@ -649,9 +649,9 @@ namespace RetroEmu
             }
 
             [Theory]
-            [InlineData(0xdd, IndexRegister.IX)] // LD IX, nn
-            [InlineData(0xfd, IndexRegister.IY)] // LD IY, nn
-            public void LoadIndexImm16_CompletesInFourteenTStates_AndAdvancesPcAndR(byte prefix, IndexRegister index)
+            [InlineData(0xdd, Register16.IX)] // LD IX, nn
+            [InlineData(0xfd, Register16.IY)] // LD IY, nn
+            public void LoadIndexImm16_CompletesInFourteenTStates_AndAdvancesPcAndR(byte prefix, Register16 index)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, prefix, 0x21, 0x10, 0xfe);
@@ -694,21 +694,21 @@ namespace RetroEmu
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 11, 3, pc: 0x0003, r: 0x02);
                     Assert.Equal(0x1234, cpu.State.HL);
-                    Assert.Equal(index == IndexRegister.IX ? 0x5610 : 0x5678, cpu.State.IX);
-                    Assert.Equal(index == IndexRegister.IY ? 0x9a10 : 0x9abc, cpu.State.IY);
+                    Assert.Equal(index == Register16.IX ? 0x5610 : 0x5678, cpu.State.IX);
+                    Assert.Equal(index == Register16.IY ? 0x9a10 : 0x9abc, cpu.State.IY);
                 }
 
                 // 14 Tステート目：上位レジスタの代入が完了し、PCが進んで次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0004, r: 0x02);
                 Assert.Equal(0x1234, cpu.State.HL);
-                Assert.Equal(index == IndexRegister.IX ? 0xfe10 : 0x5678, cpu.State.IX);
-                Assert.Equal(index == IndexRegister.IY ? 0xfe10 : 0x9abc, cpu.State.IY);
+                Assert.Equal(index == Register16.IX ? 0xfe10 : 0x5678, cpu.State.IX);
+                Assert.Equal(index == Register16.IY ? 0xfe10 : 0x9abc, cpu.State.IY);
             }
 
             [Theory]
-            [InlineData(0xdd, IndexRegister.IX)] // LD SP, IX
-            [InlineData(0xfd, IndexRegister.IY)] // LD SP, IY
-            public void LoadSpIndex_CompletesInTenTStates_AndAdvancesPcAndR(byte prefix, IndexRegister index)
+            [InlineData(0xdd, Register16.IX)] // LD SP, IX
+            [InlineData(0xfd, Register16.IY)] // LD SP, IY
+            public void LoadSpIndex_CompletesInTenTStates_AndAdvancesPcAndR(byte prefix, Register16 index)
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, prefix, 0xf9);
@@ -755,19 +755,19 @@ namespace RetroEmu
                 Assert.Equal(0x1234, cpu.State.HL);
                 Assert.Equal(0x5678, cpu.State.IX);
                 Assert.Equal(0x9abc, cpu.State.IY);
-                Assert.Equal(index == IndexRegister.IX ? 0x5678 : 0x9abc, cpu.State.SP);
+                Assert.Equal(index == Register16.IX ? 0x5678 : 0x9abc, cpu.State.SP);
             }
 
             [Theory]
-            [InlineData(0xdd, IndexRegister.IX, 0xffff, 0xfffe, 0xfffd)] // PUSH IX ;SP=ffffH
-            [InlineData(0xdd, IndexRegister.IX, 0x0000, 0xffff, 0xfffe)] // PUSH IX ;SP=0000H
-            [InlineData(0xdd, IndexRegister.IX, 0x0001, 0x0000, 0xffff)] // PUSH IX ;SP=0001H
-            [InlineData(0xfd, IndexRegister.IY, 0xffff, 0xfffe, 0xfffd)] // PUSH IY ;SP=ffffH
-            [InlineData(0xfd, IndexRegister.IY, 0x0000, 0xffff, 0xfffe)] // PUSH IY ;SP=0000H
-            [InlineData(0xfd, IndexRegister.IY, 0x0001, 0x0000, 0xffff)] // PUSH IY ;SP=0001H
+            [InlineData(0xdd, Register16.IX, 0xffff, 0xfffe, 0xfffd)] // PUSH IX ;SP=ffffH
+            [InlineData(0xdd, Register16.IX, 0x0000, 0xffff, 0xfffe)] // PUSH IX ;SP=0000H
+            [InlineData(0xdd, Register16.IX, 0x0001, 0x0000, 0xffff)] // PUSH IX ;SP=0001H
+            [InlineData(0xfd, Register16.IY, 0xffff, 0xfffe, 0xfffd)] // PUSH IY ;SP=ffffH
+            [InlineData(0xfd, Register16.IY, 0x0000, 0xffff, 0xfffe)] // PUSH IY ;SP=0000H
+            [InlineData(0xfd, Register16.IY, 0x0001, 0x0000, 0xffff)] // PUSH IY ;SP=0001H
             public void PushIndex_CompletesInFifteenTStates_AndAdvancesPcAndR(
                 byte prefix,
-                IndexRegister register,
+                Register16 register,
                 ushort startAddress,
                 ushort highAddress,
                 ushort lowAddress
@@ -784,8 +784,8 @@ namespace RetroEmu
                 cpu.State.SP = startAddress;
                 cpu.State.PC = 0x0100;
 
-                var expectedLowValue = cpu.State.GetIndexLow(register);
-                var expectedHighValue = cpu.State.GetIndexHigh(register);
+                var expectedLowValue = cpu.State.GetRegisterLow(register);
+                var expectedHighValue = cpu.State.GetRegisterHigh(register);
 
                 // DD/FDプレフィクスをスキップ
                 TestHelper.AdvanceTicks(cpu, 4);
@@ -855,15 +855,15 @@ namespace RetroEmu
             }
 
             [Theory]
-            [InlineData(0xdd, IndexRegister.IX, 0xfffe, 0xffff, 0x0000)] // POP IX ;SP=fffeH
-            [InlineData(0xdd, IndexRegister.IX, 0xffff, 0x0000, 0x0001)] // POP IX ;SP=ffffH
-            [InlineData(0xdd, IndexRegister.IX, 0x0000, 0x0001, 0x0002)] // POP IX ;SP=0000H
-            [InlineData(0xfd, IndexRegister.IY, 0xfffe, 0xffff, 0x0000)] // POP IY ;SP=fffeH
-            [InlineData(0xfd, IndexRegister.IY, 0xffff, 0x0000, 0x0001)] // POP IY ;SP=ffffH
-            [InlineData(0xfd, IndexRegister.IY, 0x0000, 0x0001, 0x0002)] // POP IY ;SP=0000H
+            [InlineData(0xdd, Register16.IX, 0xfffe, 0xffff, 0x0000)] // POP IX ;SP=fffeH
+            [InlineData(0xdd, Register16.IX, 0xffff, 0x0000, 0x0001)] // POP IX ;SP=ffffH
+            [InlineData(0xdd, Register16.IX, 0x0000, 0x0001, 0x0002)] // POP IX ;SP=0000H
+            [InlineData(0xfd, Register16.IY, 0xfffe, 0xffff, 0x0000)] // POP IY ;SP=fffeH
+            [InlineData(0xfd, Register16.IY, 0xffff, 0x0000, 0x0001)] // POP IY ;SP=ffffH
+            [InlineData(0xfd, Register16.IY, 0x0000, 0x0001, 0x0002)] // POP IY ;SP=0000H
             public void PopIndex_CompletesInFourteenTStates_AndAdvancesPcAndR(
                 byte prefix,
-                IndexRegister register,
+                Register16 register,
                 ushort lowAddress,
                 ushort highAddress,
                 ushort finishAddress
@@ -917,16 +917,16 @@ namespace RetroEmu
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 11, 3, pc: 0x0102, r: 0x02);
                     Assert.Equal(0x1234, cpu.State.HL);
-                    Assert.Equal(register == IndexRegister.IX ? 0x5676 : 0x5678, cpu.State.IX);
-                    Assert.Equal(register == IndexRegister.IY ? 0x9a76 : 0x9abc, cpu.State.IY);
+                    Assert.Equal(register == Register16.IX ? 0x5676 : 0x5678, cpu.State.IX);
+                    Assert.Equal(register == Register16.IY ? 0x9a76 : 0x9abc, cpu.State.IY);
                     Assert.Equal(highAddress, cpu.State.SP);
                 }
 
                 // 14 Tステート目：上位レジスタの代入とSPのインクリメントが完了し、次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0102, r: 0x02);
                 Assert.Equal(0x1234, cpu.State.HL);
-                Assert.Equal(register == IndexRegister.IX ? 0x9876 : 0x5678, cpu.State.IX);
-                Assert.Equal(register == IndexRegister.IY ? 0x9876 : 0x9abc, cpu.State.IY);
+                Assert.Equal(register == Register16.IX ? 0x9876 : 0x5678, cpu.State.IX);
+                Assert.Equal(register == Register16.IY ? 0x9876 : 0x9abc, cpu.State.IY);
                 Assert.Equal(finishAddress, cpu.State.SP);
             }
         }

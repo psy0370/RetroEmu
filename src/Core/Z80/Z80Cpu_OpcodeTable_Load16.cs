@@ -6,31 +6,31 @@ namespace RetroEmu
         {
             private static void RegisterLoad16(OpcodeEntry[] table)
             {
-                foreach (var register in Enum.GetValues<Register16>())
+                foreach (var (ss, r) in Z80State.GetRegister16List(Register16Group.Default))
                 {
                     // LD dd, nn
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x01 | ((byte)register << 4)),
+                            (byte)(0x01 | (ss << 4)),
                             4,
                             [
-                                ReadImmediate(c => c._state.SetRegisterLow(register, c._data)),
-                                ReadImmediate(c => c._state.SetRegisterHigh(register, c._data)),
+                                ReadImmediate(c => c._state.SetRegisterLow(r, c._data)),
+                                ReadImmediate(c => c._state.SetRegisterHigh(r, c._data)),
                             ]
                         )
                     );
                 }
 
-                foreach (var register in Enum.GetValues<StackRegister16>())
+                foreach (var (qq, r) in Z80State.GetRegister16List(Register16Group.Stack))
                 {
                     // PUSH qq
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0xc5 | ((byte)register << 4)),
+                            (byte)(0xc5 | (qq << 4)),
                             5,
-                            [.. Push(c => c._state.GetRegisterHigh(register), c => c._state.GetRegisterLow(register))]
+                            [.. Push(c => c._state.GetRegisterHigh(r), c => c._state.GetRegisterLow(r))]
                         )
                     );
 
@@ -38,12 +38,12 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0xc1 | ((byte)register << 4)),
+                            (byte)(0xc1 | (qq << 4)),
                             4,
                             [
                                 .. Pop(
-                                    c => c._state.SetRegisterLow(register, c._data),
-                                    c => c._state.SetRegisterHigh(register, c._data)
+                                    c => c._state.SetRegisterLow(r, c._data),
+                                    c => c._state.SetRegisterHigh(r, c._data)
                                 ),
                             ]
                         )
@@ -93,13 +93,13 @@ namespace RetroEmu
 
             private static void RegisterEdPrefixLoad16(OpcodeEntry[] table)
             {
-                foreach (var register in Enum.GetValues<Register16>())
+                foreach (var (dd, r) in Z80State.GetRegister16List(Register16Group.Default))
                 {
                     // LD dd, (nn)
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x4b | ((byte)register << 4)),
+                            (byte)(0x4b | (dd << 4)),
                             4,
                             [
                                 ReadImmediate(static c => c._state.Z = c._data),
@@ -108,11 +108,11 @@ namespace RetroEmu
                                     static c => c._state.WZ,
                                     c =>
                                     {
-                                        c._state.SetRegisterLow(register, c._data);
+                                        c._state.SetRegisterLow(r, c._data);
                                         c._state.WZ++;
                                     }
                                 ),
-                                Read(static c => c._state.WZ, c => c._state.SetRegisterHigh(register, c._data)),
+                                Read(static c => c._state.WZ, c => c._state.SetRegisterHigh(r, c._data)),
                             ]
                         )
                     );
@@ -121,24 +121,24 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x43 | ((byte)register << 4)),
+                            (byte)(0x43 | (dd << 4)),
                             4,
                             [
                                 ReadImmediate(static c => c._state.Z = c._data),
                                 ReadImmediate(static c => c._state.W = c._data),
                                 Write(
                                     static c => c._state.WZ,
-                                    c => c._state.GetRegisterLow(register),
+                                    c => c._state.GetRegisterLow(r),
                                     static c => c._state.WZ++
                                 ),
-                                Write(static c => c._state.WZ, c => c._state.GetRegisterHigh(register)),
+                                Write(static c => c._state.WZ, c => c._state.GetRegisterHigh(r)),
                             ]
                         )
                     );
                 }
             }
 
-            private static void RegisterIndexRegisterLoad16(OpcodeEntry[] table, IndexRegister indexRegister)
+            private static void RegisterIndexRegisterLoad16(OpcodeEntry[] table, Register16 register)
             {
                 // LD IX, nn
                 // LD IY, nn
@@ -148,15 +148,15 @@ namespace RetroEmu
                         0x21,
                         4,
                         [
-                            ReadImmediate(c => c._state.SetIndexLow(indexRegister, c._data)),
-                            ReadImmediate(c => c._state.SetIndexHigh(indexRegister, c._data)),
+                            ReadImmediate(c => c._state.SetRegisterLow(register, c._data)),
+                            ReadImmediate(c => c._state.SetRegisterHigh(register, c._data)),
                         ]
                     )
                 );
 
                 // LD SP, IX
                 // LD SP, IY
-                Register(table, new OpcodeEntry(0xf9, 6, [], c => c._state.SP = c._state.GetIndex(indexRegister)));
+                Register(table, new OpcodeEntry(0xf9, 6, [], c => c._state.SP = c._state.GetRegister(register)));
 
                 // POP IX
                 // POP IY
@@ -167,8 +167,8 @@ namespace RetroEmu
                         4,
                         [
                         .. Pop(
-                            c => c._state.SetIndexLow(indexRegister, c._data),
-                            c => c._state.SetIndexHigh(indexRegister, c._data)
+                            c => c._state.SetRegisterLow(register, c._data),
+                            c => c._state.SetRegisterHigh(register, c._data)
                         ),
                         ]
                     )
@@ -183,8 +183,8 @@ namespace RetroEmu
                         5,
                         [
                             .. Push(
-                                c => c._state.GetIndexHigh(indexRegister),
-                                c => c._state.GetIndexLow(indexRegister)
+                                c => c._state.GetRegisterHigh(register),
+                                c => c._state.GetRegisterLow(register)
                             ),
                         ]
                     )

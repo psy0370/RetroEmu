@@ -6,31 +6,31 @@ namespace RetroEmu
         {
             private static void RegisterArithmetic16(OpcodeEntry[] table)
             {
-                foreach (var register in Enum.GetValues<Register16>())
+                foreach (var (ss, r) in Z80State.GetRegister16List(Register16Group.Default))
                 {
                     // ADD HL, ss
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x09 | ((byte)register << 4)),
+                            (byte)(0x09 | (ss << 4)),
                             4,
-                            [Internal(4, c => c.ApplyAddHlLow(register)), Internal(3, c => c.ApplyAddHlHigh(register))]
+                            [Internal(4, c => c.ApplyAddHlLow(r)), Internal(3, c => c.ApplyAddHlHigh(r))]
                         )
                     );
 
                     // INC ss
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x03 | ((byte)register << 4)), 6, [], c =>
-                            c._state.SetRegister(register, Increment16(c._state.GetRegister(register)))
+                        new OpcodeEntry((byte)(0x03 | (ss << 4)), 6, [], c =>
+                            c._state.SetRegister(r, Increment16(c._state.GetRegister(r)))
                         )
                     );
 
                     // DEC ss
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x0b | ((byte)register << 4)), 6, [], c =>
-                            c._state.SetRegister(register, Decrement16(c._state.GetRegister(register)))
+                        new OpcodeEntry((byte)(0x0b | (ss << 4)), 6, [], c =>
+                            c._state.SetRegister(r, Decrement16(c._state.GetRegister(r)))
                         )
                     );
                 }
@@ -38,19 +38,19 @@ namespace RetroEmu
 
             private static void RegisterEdPrefixArithmetic16(OpcodeEntry[] table)
             {
-                foreach (var register in Enum.GetValues<Register16>())
+                foreach (var (ss, r) in Z80State.GetRegister16List(Register16Group.Default))
                 {
                     // ADC HL, ss
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x4a | ((byte)register << 4)),
+                            (byte)(0x4a | (ss << 4)),
                             4,
                             [
-                                Internal(4, c => c.ApplyAddHlLow(register, withCarry: true)),
+                                Internal(4, c => c.ApplyAddHlLow(r, withCarry: true)),
                                 Internal(3, c =>
                                 {
-                                    c.ApplyAddHlHigh(register, withOverflow: true);
+                                    c.ApplyAddHlHigh(r, withOverflow: true);
                                     c.SetValueBasedFlags(c._state.HL);
                                 }),
                             ]
@@ -61,13 +61,13 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x42 | ((byte)register << 4)),
+                            (byte)(0x42 | (ss << 4)),
                             4,
                             [
-                                Internal(4, c => c.ApplySbcHlLow(register, withCarry: true)),
+                                Internal(4, c => c.ApplySbcHlLow(r, withCarry: true)),
                                 Internal(3, c =>
                                 {
-                                    c.ApplySbcHlHigh(register);
+                                    c.ApplySbcHlHigh(r);
                                     c.SetValueBasedFlags(c._state.HL);
                                 }),
                             ]
@@ -76,14 +76,14 @@ namespace RetroEmu
                 }
             }
 
-            private static void RegisterIndexRegisterArithmetic16(OpcodeEntry[] table, IndexRegister indexRegister)
+            private static void RegisterIndexRegisterArithmetic16(OpcodeEntry[] table, Register16 register)
             {
                 // INC IX
                 // INC IY
                 Register(
                     table,
                     new OpcodeEntry(0x23, 6, [], c =>
-                        c._state.SetIndex(indexRegister, Increment16(c._state.GetIndex(indexRegister)))
+                        c._state.SetRegister(register, Increment16(c._state.GetRegister(register)))
                     )
                 );
 
@@ -92,7 +92,7 @@ namespace RetroEmu
                 Register(
                     table,
                     new OpcodeEntry(0x2b, 6, [], c =>
-                        c._state.SetIndex(indexRegister, Decrement16(c._state.GetIndex(indexRegister)))
+                        c._state.SetRegister(register, Decrement16(c._state.GetRegister(register)))
                     )
                 );
             }

@@ -258,16 +258,16 @@ namespace RetroEmu
             }
 
             [Theory]
-            [InlineData(0xdd, IndexRegister.IX, 0x4321)] // JP (IX)
-            [InlineData(0xfd, IndexRegister.IY, 0xffff)] // JP (IY)
+            [InlineData(0xdd, Register16.IX, 0x4321)] // JP (IX)
+            [InlineData(0xfd, Register16.IY, 0xffff)] // JP (IY)
             public void JumpIndex_CompletesInFourTStates_AndLoadsPcFromIndex(
                 byte prefix,
-                IndexRegister register,
+                Register16 register,
                 ushort address
             )
             {
-                var ixValue = (ushort)(register == IndexRegister.IX ? address : 0x5678);
-                var iyValue = (ushort)(register == IndexRegister.IY ? address : 0x9abc);
+                var ixValue = (ushort)(register == Register16.IX ? address : 0x5678);
+                var iyValue = (ushort)(register == Register16.IY ? address : 0x9abc);
 
                 var bus = new TestBus();
                 bus.LoadAt(0x0000, prefix, 0xe9);

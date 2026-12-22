@@ -53,23 +53,23 @@ namespace RetroEmu
                     );
                 }
 
-                foreach (var register in Enum.GetValues<Register16>())
+                foreach (var (ss, r) in Z80State.GetRegister16List(Register16Group.Default))
                 {
-                    if (register <= Register16.DE)
+                    if (ss <= 0x01)
                     {
                         // LD A, (BC)
                         // LD A, (DE)
                         Register(
                             table,
                             new OpcodeEntry(
-                                (byte)(0x0a | ((byte)register << 4)),
+                                (byte)(0x0a | (ss << 4)),
                                 4,
                                 [
                                     Read(
-                                        c => c._state.GetRegister(register),
+                                        c => c._state.GetRegister(r),
                                         c =>
                                         {
-                                            c._state.WZ = (ushort)(c._state.GetRegister(register) + 1);
+                                            c._state.WZ = (ushort)(c._state.GetRegister(r) + 1);
                                             c._state.A = c._data;
                                         }
                                     ),
@@ -82,15 +82,15 @@ namespace RetroEmu
                         Register(
                             table,
                             new OpcodeEntry(
-                                (byte)(0x02 | ((byte)register << 4)),
+                                (byte)(0x02 | (ss << 4)),
                                 4,
                                 [
                                     Write(
-                                        c => c._state.GetRegister(register),
+                                        c => c._state.GetRegister(r),
                                         static c => c._state.A,
                                         c =>
                                         {
-                                            c._state.Z = (byte)(c._state.GetRegister(register) + 1);
+                                            c._state.Z = (byte)(c._state.GetRegister(r) + 1);
                                             c._state.W = c._state.A;
                                         }
                                     ),
