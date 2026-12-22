@@ -165,6 +165,9 @@ namespace RetroEmu
                 // 16-Bit Arithmetic Group
                 RegisterIndexRegisterArithmetic16(table, indexRegister);
 
+                // Jump Group
+                RegisterIndexRegisterJump(table, indexRegister);
+
                 // CB Table（非公開命令の予約）
                 Register(table, new OpcodeEntry(0xcb, 4, [], cpu => cpu.HandleUnimplementedOpcode(0xcb)));
 

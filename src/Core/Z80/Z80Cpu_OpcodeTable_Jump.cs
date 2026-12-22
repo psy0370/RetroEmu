@@ -77,6 +77,13 @@ namespace RetroEmu
                     )
                 );
             }
+
+            private static void RegisterIndexRegisterJump(OpcodeEntry[] table, IndexRegister indexRegister)
+            {
+                // JP (IX)
+                // JP (IY)
+                Register(table, new OpcodeEntry(0xe9, 4, [], c => c._state.PC = c._state.GetIndex(indexRegister)));
+            }
         }
     }
 }
