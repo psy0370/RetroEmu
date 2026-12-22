@@ -704,6 +704,59 @@ namespace RetroEmu
                 Assert.Equal(index == IndexRegister.IX ? 0xfe10 : 0x5678, cpu.State.IX);
                 Assert.Equal(index == IndexRegister.IY ? 0xfe10 : 0x9abc, cpu.State.IY);
             }
+
+            [Theory]
+            [InlineData(0xdd, IndexRegister.IX)] // LD SP, IX
+            [InlineData(0xfd, IndexRegister.IY)] // LD SP, IY
+            public void LoadSpIndex_CompletesInTenTStates_AndAdvancesPcAndR(byte prefix, IndexRegister index)
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, prefix, 0xf9);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.HL = 0x1234;
+                cpu.State.IX = 0x5678;
+                cpu.State.IY = 0x9abc;
+                cpu.State.SP = 0xdef0;
+
+                // DD/FDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
+                Assert.Equal(0x1234, cpu.State.HL);
+                Assert.Equal(0x5678, cpu.State.IX);
+                Assert.Equal(0x9abc, cpu.State.IY);
+                Assert.Equal(0xdef0, cpu.State.SP);
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0001, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(0x5678, cpu.State.IX);
+                    Assert.Equal(0x9abc, cpu.State.IY);
+                    Assert.Equal(0xdef0, cpu.State.SP);
+                }
+
+                // 8～9 Tステート目：PCが進んで必要Tステート数が延長される
+                for (var t = 8; t <= 9; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 6, pc: 0x0002, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(0x5678, cpu.State.IX);
+                    Assert.Equal(0x9abc, cpu.State.IY);
+                    Assert.Equal(0xdef0, cpu.State.SP);
+                }
+
+                // 10 Tステート目：レジスタの代入が完了し、次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
+                Assert.Equal(0x1234, cpu.State.HL);
+                Assert.Equal(0x5678, cpu.State.IX);
+                Assert.Equal(0x9abc, cpu.State.IY);
+                Assert.Equal(index == IndexRegister.IX ? 0x5678 : 0x9abc, cpu.State.SP);
+            }
         }
     }
 }

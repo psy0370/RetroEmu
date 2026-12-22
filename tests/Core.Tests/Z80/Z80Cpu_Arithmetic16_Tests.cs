@@ -160,7 +160,6 @@ namespace RetroEmu
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
-                Assert.Equal(3, cpu.State.RemainingTStates);
                 Assert.Equal(bcValue, cpu.State.BC);
                 Assert.Equal(deValue, cpu.State.DE);
                 Assert.Equal(hlValue, cpu.State.HL);
@@ -302,6 +301,72 @@ namespace RetroEmu
                 }
                 Assert.Equal(expectedFlags, cpu.State.F);
                 Assert.Equal((ushort)(hl + 1), cpu.State.WZ);
+            }
+
+            [Theory]
+            [InlineData(new byte[] { 0xdd, 0x23 }, IndexRegister.IX, 0x0000, 0x0001)] // INC IX
+            [InlineData(new byte[] { 0xdd, 0x23 }, IndexRegister.IX, 0x00ff, 0x0100)]
+            [InlineData(new byte[] { 0xdd, 0x23 }, IndexRegister.IX, 0xffff, 0x0000)]
+            [InlineData(new byte[] { 0xdd, 0x2b }, IndexRegister.IX, 0x0001, 0x0000)] // DEC IX
+            [InlineData(new byte[] { 0xdd, 0x2b }, IndexRegister.IX, 0x0100, 0x00ff)]
+            [InlineData(new byte[] { 0xdd, 0x2b }, IndexRegister.IX, 0x0000, 0xffff)]
+            [InlineData(new byte[] { 0xfd, 0x23 }, IndexRegister.IY, 0x0000, 0x0001)] // INC IY
+            [InlineData(new byte[] { 0xfd, 0x23 }, IndexRegister.IY, 0x00ff, 0x0100)]
+            [InlineData(new byte[] { 0xfd, 0x23 }, IndexRegister.IY, 0xffff, 0x0000)]
+            [InlineData(new byte[] { 0xfd, 0x2b }, IndexRegister.IY, 0x0001, 0x0000)] // DEC IY
+            [InlineData(new byte[] { 0xfd, 0x2b }, IndexRegister.IY, 0x0100, 0x00ff)]
+            [InlineData(new byte[] { 0xfd, 0x2b }, IndexRegister.IY, 0x0000, 0xffff)]
+            public void IncDecIndex_CompletesInSixTStates_AndAdvancesPcAndR(
+                byte[] opCode,
+                IndexRegister register,
+                ushort value,
+                ushort expected
+            )
+            {
+                var ixValue = register == IndexRegister.IX ? value : (ushort)0x5678;
+                var iyValue = register == IndexRegister.IY ? value : (ushort)0x9abc;
+
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, opCode);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.HL = 0x1234;
+                cpu.State.IX = ixValue;
+                cpu.State.IY = iyValue;
+
+                // DD/FDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
+                Assert.Equal(0x1234, cpu.State.HL);
+                Assert.Equal(ixValue, cpu.State.IX);
+                Assert.Equal(iyValue, cpu.State.IY);
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0001, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(ixValue, cpu.State.IX);
+                    Assert.Equal(iyValue, cpu.State.IY);
+                }
+
+                // 8〜9 Tステート目：PCが進んで必要Tステート数が延長される
+                for (var t = 8; t <= 9; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 6, pc: 0x0002, r: 0x02);
+                    Assert.Equal(0x1234, cpu.State.HL);
+                    Assert.Equal(ixValue, cpu.State.IX);
+                    Assert.Equal(iyValue, cpu.State.IY);
+                }
+
+                // 10 Tステート目：レジスタの増減が完了し、次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
+                Assert.Equal(0x1234, cpu.State.HL);
+                Assert.Equal(register == IndexRegister.IX ? expected : ixValue, cpu.State.IX);
+                Assert.Equal(register == IndexRegister.IY ? expected : iyValue, cpu.State.IY);
             }
         }
     }

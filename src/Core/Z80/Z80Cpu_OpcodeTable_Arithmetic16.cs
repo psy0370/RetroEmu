@@ -75,6 +75,27 @@ namespace RetroEmu
                     );
                 }
             }
+
+            private static void RegisterIndexRegisterArithmetic16(OpcodeEntry[] table, IndexRegister indexRegister)
+            {
+                // INC IX
+                // INC IY
+                Register(
+                    table,
+                    new OpcodeEntry(0x23, 6, [], c =>
+                        c._state.SetIndex(indexRegister, Increment16(c._state.GetIndex(indexRegister)))
+                    )
+                );
+
+                // DEC IX
+                // DEC IY
+                Register(
+                    table,
+                    new OpcodeEntry(0x2b, 6, [], c =>
+                        c._state.SetIndex(indexRegister, Decrement16(c._state.GetIndex(indexRegister)))
+                    )
+                );
+            }
         }
     }
 }

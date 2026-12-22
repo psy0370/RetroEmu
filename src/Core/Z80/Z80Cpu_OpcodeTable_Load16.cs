@@ -153,6 +153,10 @@ namespace RetroEmu
                         ]
                     )
                 );
+
+                // LD SP, IX
+                // LD SP, IY
+                Register(table, new OpcodeEntry(0xf9, 6, [], c => c._state.SP = c._state.GetIndex(indexRegister)));
             }
         }
     }

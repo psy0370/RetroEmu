@@ -466,8 +466,14 @@ namespace RetroEmu
                     { new byte[] { 0xed, 0x7e }, 8, null }, // IM 2
                     // DD Table
                     { new byte[] { 0xdd, 0x21, 0x34, 0x12 }, 14, null }, // LD IX, nn
+                    { new byte[] { 0xdd, 0x23 }, 10, null }, // INC IX
+                    { new byte[] { 0xdd, 0x2b }, 10, null }, // DEC IX
+                    { new byte[] { 0xdd, 0xf9 }, 10, null }, // LD SP, IX
                     // FD Table
                     { new byte[] { 0xfd, 0x21, 0x34, 0x12 }, 14, null }, // LD IY, nn
+                    { new byte[] { 0xfd, 0x23 }, 10, null }, // INC IY
+                    { new byte[] { 0xfd, 0x2b }, 10, null }, // DEC IY
+                    { new byte[] { 0xfd, 0xf9 }, 10, null }, // LD SP, IY
                 };
 
             [Theory]
@@ -990,8 +996,14 @@ namespace RetroEmu
                     }, // LDD
                     // DD Table
                     { new byte[] { 0xdd, 0x21, 0x34, 0x12 }, 14, null }, // LD IX, nn
+                    { new byte[] { 0xdd, 0x23 }, 10, null }, // INC IX
+                    { new byte[] { 0xdd, 0x2b }, 10, null }, // DEC IX
+                    { new byte[] { 0xdd, 0xf9 }, 10, null }, // LD SP, IX
                     // FD Table
                     { new byte[] { 0xfd, 0x21, 0x34, 0x12 }, 14, null }, // LD IY, nn
+                    { new byte[] { 0xfd, 0x23 }, 10, null }, // INC IY
+                    { new byte[] { 0xfd, 0x2b }, 10, null }, // DEC IY
+                    { new byte[] { 0xfd, 0xf9 }, 10, null }, // LD SP, IY
                 };
 
             [Theory]
