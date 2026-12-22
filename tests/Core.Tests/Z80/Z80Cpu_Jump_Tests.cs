@@ -240,25 +240,21 @@ namespace RetroEmu
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();
                 cpu.State.HL = hl;
-                cpu.State.WZ = 0xa5a5;
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
                 Assert.Equal(hl, cpu.State.HL);
-                Assert.Equal(0xa5a5, cpu.State.WZ);
 
                 // 2〜3 Tステート目：Rが進む
                 for (var t = 2; t <= 3; t++)
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x0000, r: 0x01);
                     Assert.Equal(hl, cpu.State.HL);
-                    Assert.Equal(0xa5a5, cpu.State.WZ);
                 }
 
                 // 4 Tステート目：PCの代入が完了し、PCが進んで次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: hl, r: 0x01);
                 Assert.Equal(hl, cpu.State.HL);
-                Assert.Equal(0xa5a5, cpu.State.WZ);
             }
         }
     }

@@ -268,10 +268,12 @@ namespace RetroEmu
                 cpu.Reset();
                 cpu.State.PC = 0x12fe;
                 cpu.State.SP = 0xfffe;
+                cpu.State.WZ = 0xa5a5;
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x12fe, r: 0x00);
                 Assert.Equal(0xfffe, cpu.State.SP);
+                Assert.Equal(0xa5a5, cpu.State.WZ);
                 Assert.Equal(0x00, bus.ReadByte(0xfffd));
                 Assert.Equal(0x00, bus.ReadByte(0xfffc));
 
@@ -280,6 +282,7 @@ namespace RetroEmu
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 4, pc: 0x12fe, r: 0x01);
                     Assert.Equal(0xfffe, cpu.State.SP);
+                    Assert.Equal(0xa5a5, cpu.State.WZ);
                     Assert.Equal(0x00, bus.ReadByte(0xfffd));
                     Assert.Equal(0x00, bus.ReadByte(0xfffc));
                 }
@@ -287,6 +290,7 @@ namespace RetroEmu
                 // 4 Tステート目：PCが進んで必要Tステート数が延長される
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 4, 5, pc: 0x12ff, r: 0x01);
                 Assert.Equal(0xfffe, cpu.State.SP);
+                Assert.Equal(0xa5a5, cpu.State.WZ);
                 Assert.Equal(0x00, bus.ReadByte(0xfffd));
                 Assert.Equal(0x00, bus.ReadByte(0xfffc));
 
@@ -295,6 +299,7 @@ namespace RetroEmu
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 5, 3, pc: 0x12ff, r: 0x01);
                     Assert.Equal(0xfffd, cpu.State.SP);
+                    Assert.Equal(0xa5a5, cpu.State.WZ);
                     Assert.Equal(0x00, bus.ReadByte(0xfffd));
                     Assert.Equal(0x00, bus.ReadByte(0xfffc));
                 }
@@ -304,6 +309,7 @@ namespace RetroEmu
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 8, 3, pc: 0x12ff, r: 0x01);
                     Assert.Equal(0xfffc, cpu.State.SP);
+                    Assert.Equal(0xa5a5, cpu.State.WZ);
                     Assert.Equal(0x12, bus.ReadByte(0xfffd));
                     Assert.Equal(0x00, bus.ReadByte(0xfffc));
                 }
@@ -311,6 +317,7 @@ namespace RetroEmu
                 // 11 Tステート目：下位レジスタのメモリ書き込みが完了し、次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: address, r: 0x01);
                 Assert.Equal(0xfffc, cpu.State.SP);
+                Assert.Equal(address, cpu.State.WZ);
                 Assert.Equal(0x12, bus.ReadByte(0xfffd));
                 Assert.Equal(0xff, bus.ReadByte(0xfffc));
             }

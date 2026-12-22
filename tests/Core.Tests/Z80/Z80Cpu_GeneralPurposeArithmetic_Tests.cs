@@ -134,6 +134,18 @@ namespace RetroEmu
 
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();
+                cpu.State.BC = 0x1234;
+                cpu.State.DE = 0x5678;
+                cpu.State.HL = 0x9abc;
+                cpu.State.AF = 0xdef0;
+                cpu.State.AltBC = 0xfedc;
+                cpu.State.AltDE = 0xfedc;
+                cpu.State.AltHL = 0xfedc;
+                cpu.State.AltAF = 0xfedc;
+                cpu.State.IX = 0x1122;
+                cpu.State.IY = 0x3344;
+                cpu.State.SP = 0x5566;
+                cpu.State.WZ = 0x7788;
 
                 // 1 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0000, r: 0x00);
@@ -146,6 +158,18 @@ namespace RetroEmu
 
                 // 4 Tステート目：完了し、PCが進んで次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
+                Assert.Equal(0x1234, cpu.State.BC);
+                Assert.Equal(0x5678, cpu.State.DE);
+                Assert.Equal(0x9abc, cpu.State.HL);
+                Assert.Equal(0xdef0, cpu.State.AF);
+                Assert.Equal(0xfedc, cpu.State.AltBC);
+                Assert.Equal(0xfedc, cpu.State.AltDE);
+                Assert.Equal(0xfedc, cpu.State.AltHL);
+                Assert.Equal(0xfedc, cpu.State.AltAF);
+                Assert.Equal(0x1122, cpu.State.IX);
+                Assert.Equal(0x3344, cpu.State.IY);
+                Assert.Equal(0x5566, cpu.State.SP);
+                Assert.Equal(0x7788, cpu.State.WZ);
             }
 
             [Fact]

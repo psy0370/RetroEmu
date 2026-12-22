@@ -152,9 +152,6 @@ namespace RetroEmu
                 Assert.Equal(0x3210, cpu.State.AltAF);
             }
 
-            public static TheoryData<ushort, byte> ExchangeIndirectSpHlCases =>
-                new() { { 0x1234, 0x00 }, { 0xffff, 0xff } };
-
             [Theory]
             [InlineData(0x1234)]
             [InlineData(0xffff)]
@@ -294,7 +291,6 @@ namespace RetroEmu
                 cpu.State.A = a;
                 cpu.State.F = flags;
                 cpu.State.PC = 0x0100;
-                cpu.State.WZ = 0x5a5a;
 
                 // EDプレフィクスをスキップ
                 TestHelper.AdvanceTicks(cpu, 4);
@@ -306,7 +302,6 @@ namespace RetroEmu
                 Assert.Equal(hl, cpu.State.HL);
                 Assert.Equal(a, cpu.State.A);
                 Assert.Equal(flags, cpu.State.F);
-                Assert.Equal(0x5a5a, cpu.State.WZ);
                 Assert.Equal(data, bus.ReadByte(hl));
                 Assert.Equal(de == hl ? data : 0x55, bus.ReadByte(de));
 
@@ -319,7 +314,6 @@ namespace RetroEmu
                     Assert.Equal(hl, cpu.State.HL);
                     Assert.Equal(a, cpu.State.A);
                     Assert.Equal(flags, cpu.State.F);
-                    Assert.Equal(0x5a5a, cpu.State.WZ);
                     Assert.Equal(data, bus.ReadByte(hl));
                     Assert.Equal(de == hl ? data : 0x55, bus.ReadByte(de));
                 }
@@ -333,7 +327,6 @@ namespace RetroEmu
                     Assert.Equal(hl, cpu.State.HL);
                     Assert.Equal(a, cpu.State.A);
                     Assert.Equal(flags, cpu.State.F);
-                    Assert.Equal(0x5a5a, cpu.State.WZ);
                     Assert.Equal(data, bus.ReadByte(hl));
                     Assert.Equal(de == hl ? data : 0x55, bus.ReadByte(de));
                 }
@@ -347,7 +340,6 @@ namespace RetroEmu
                     Assert.Equal((ushort)(hl + direction), cpu.State.HL);
                     Assert.Equal(a, cpu.State.A);
                     Assert.Equal(flags, cpu.State.F);
-                    Assert.Equal(0x5a5a, cpu.State.WZ);
                     Assert.Equal(data, bus.ReadByte(hl));
                     Assert.Equal(de == hl ? data : 0x55, bus.ReadByte(de));
                 }
@@ -359,7 +351,6 @@ namespace RetroEmu
                 Assert.Equal((ushort)(hl + direction), cpu.State.HL);
                 Assert.Equal(a, cpu.State.A);
                 Assert.Equal(expectedFlags, cpu.State.F);
-                Assert.Equal(0x5a5a, cpu.State.WZ);
                 Assert.Equal(data, bus.ReadByte(hl));
                 Assert.Equal(data, bus.ReadByte(de));
             }
