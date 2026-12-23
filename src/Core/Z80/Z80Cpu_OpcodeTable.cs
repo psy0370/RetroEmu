@@ -226,6 +226,12 @@ namespace RetroEmu
                     ),
                 ];
 
+            private static MicroCycle[] CalcIndexAddress(Register16 register) =>
+                [
+                    ReadImmediate(),
+                    Internal(5, c => c._state.WZ = (ushort)(c._state.GetRegister(register) + (sbyte)c._data)),
+                ];
+
             private static void RegisterModify8(OpcodeEntry[] table, byte opBase, Func<Z80Cpu, byte, byte> apply)
             {
                 foreach (var register in Enum.GetValues<Register8>())

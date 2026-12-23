@@ -476,6 +476,13 @@ namespace RetroEmu
                     { new byte[] { 0xdd, 0x5e, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD E, (IX+d)
                     { new byte[] { 0xdd, 0x66, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD H, (IX+d)
                     { new byte[] { 0xdd, 0x6e, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD L, (IX+d)
+                    { new byte[] { 0xdd, 0x70, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD (IX+d), B
+                    { new byte[] { 0xdd, 0x71, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD (IX+d), C
+                    { new byte[] { 0xdd, 0x72, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD (IX+d), D
+                    { new byte[] { 0xdd, 0x73, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD (IX+d), E
+                    { new byte[] { 0xdd, 0x74, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD (IX+d), H
+                    { new byte[] { 0xdd, 0x75, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD (IX+d), L
+                    { new byte[] { 0xdd, 0x77, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD (IX+d), A
                     { new byte[] { 0xdd, 0x7e, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD A, (IX+d)
                     { new byte[] { 0xdd, 0xe1 }, 14, static c => c.State.SP = 0xfffe }, // POP IX
                     { new byte[] { 0xdd, 0xe3 }, 23, static c => c.State.SP = 0xfffe }, // EX (SP), IX
@@ -495,6 +502,13 @@ namespace RetroEmu
                     { new byte[] { 0xfd, 0x66, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD H, (IY+d)
                     { new byte[] { 0xfd, 0x6e, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD L, (IY+d)
                     { new byte[] { 0xfd, 0x7e, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD A, (IY+d)
+                    { new byte[] { 0xfd, 0x70, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD (IY+d), B
+                    { new byte[] { 0xfd, 0x71, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD (IY+d), C
+                    { new byte[] { 0xfd, 0x72, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD (IY+d), D
+                    { new byte[] { 0xfd, 0x73, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD (IY+d), E
+                    { new byte[] { 0xfd, 0x74, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD (IY+d), H
+                    { new byte[] { 0xfd, 0x75, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD (IY+d), L
+                    { new byte[] { 0xfd, 0x77, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD (IY+d), A
                     { new byte[] { 0xfd, 0xe1 }, 14, static c => c.State.SP = 0xfffe }, // POP IY
                     { new byte[] { 0xfd, 0xe3 }, 23, static c => c.State.SP = 0xfffe }, // EX (SP), IY
                     { new byte[] { 0xfd, 0xe5 }, 15, static c => c.State.SP = 0xffff }, // PUSH IY

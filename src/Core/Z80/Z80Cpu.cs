@@ -33,6 +33,8 @@ namespace RetroEmu
             private bool _carryOrBorrow;
 
             /// <summary>現在のCPUの状態を取得します。</summary>
+            public IMemoryBus Memory => _memory;
+            public IIoBus Io => _io;
             public Z80State State => _state;
 
             /// <summary>

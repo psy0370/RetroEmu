@@ -171,9 +171,22 @@ namespace RetroEmu
                             (byte)(0x46 | ((byte)r << 3)),
                             4,
                             [
-                                ReadImmediate(),
-                                Internal(5, c => c._state.WZ = (ushort)(c._state.GetRegister(register) + (sbyte)c._data)),
+                                .. CalcIndexAddress(register),
                                 Read(static c => c._state.WZ, c => c._state.SetRegister(r, c._data)),
+                            ]
+                        )
+                    );
+
+                    // LD (IX+d), r
+                    // LD (IY+d), r
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0x70 | (byte)r),
+                            4,
+                            [
+                                .. CalcIndexAddress(register),
+                                Write(static c => c._state.WZ, c => c._state.GetRegister(r)),
                             ]
                         )
                     );
