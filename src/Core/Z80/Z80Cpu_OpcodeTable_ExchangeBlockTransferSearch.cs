@@ -76,6 +76,33 @@ namespace RetroEmu
                 RegisterSearch(table, 0xb9, static c => c._state.HL--, static c => c._state.WZ--, repeat: true);
             }
 
+            private static void RegisterIndexRegisterExchangeBlockTransferSearch(
+                OpcodeEntry[] table,
+                Register16 register
+            )
+            {
+                // EX (SP), IX
+                // EX (SP), IY
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0xe3,
+                        4,
+                        [
+                            Read(static c => c._state.SP, static c => c._state.Z = c._data),
+                            Read(static c => (ushort)(c._state.SP + 1), static c => c._state.W = c._data, 4),
+                            Write(static c => (ushort)(c._state.SP + 1), c => c._state.GetRegisterHigh(register)),
+                            Write(
+                                static c => c._state.SP,
+                                c => c._state.GetRegisterLow(register),
+                                c => c._state.SetRegister(register, c._state.WZ),
+                                5
+                            ),
+                        ]
+                    )
+                );
+            }
+
             private static void AddMachineCycleForRepeat(List<MicroCycle> mc)
             {
                 mc.Add(

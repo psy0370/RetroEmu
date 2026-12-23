@@ -167,6 +167,9 @@ namespace RetroEmu
                 // 16-Bit Load Group
                 RegisterIndexRegisterLoad16(table, register);
 
+                // Exchange, Block Transfer, Search Group
+                RegisterIndexRegisterExchangeBlockTransferSearch(table, register);
+
                 // 16-Bit Arithmetic Group
                 RegisterIndexRegisterArithmetic16(table, register);
 
