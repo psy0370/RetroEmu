@@ -363,6 +363,13 @@ namespace RetroEmu
                 }
             }
 
+            public static (byte Code, Register16 Register)[] GetRegister16List(Register16 register) => register switch
+            {
+                Register16.IX => GetRegister16List(Register16Group.IX),
+                Register16.IY => GetRegister16List(Register16Group.IY),
+                _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
+            };
+
             public static (byte Code, Register16 Register)[] GetRegister16List(Register16Group group) => group switch
             {
                 Register16Group.Default => [

@@ -140,14 +140,14 @@ namespace RetroEmu
                 return result;
             }
 
-            private void ApplyAddHlLow(Register16 source, bool withCarry = false)
+            private void ApplyAdd16Low(Register16 register, byte value, bool withCarry = false)
             {
-                _state.WZ = (ushort)(_state.HL + 1);
-                _state.L = ApplyAddOrAdcLow(_state.L, _state.GetRegisterLow(source), withCarry);
+                _state.WZ = (ushort)(_state.GetRegister(register) + 1);
+                _state.SetRegisterLow(register, ApplyAddOrAdcLow(_state.GetRegisterLow(register), value, withCarry));
             }
 
-            private void ApplyAddHlHigh(Register16 source, bool withOverflow = false) =>
-                _state.H = ApplyAddOrAdcHigh(_state.H, _state.GetRegisterHigh(source), withOverflow);
+            private void ApplyAdd16High(Register16 register, byte value, bool withOverflow = false) =>
+                _state.SetRegisterHigh(register, ApplyAddOrAdcHigh(_state.GetRegisterHigh(register), value, withOverflow));
 
             private void ApplySbcHlLow(Register16 source, bool withCarry = false)
             {

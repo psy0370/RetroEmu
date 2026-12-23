@@ -14,7 +14,10 @@ namespace RetroEmu
                         new OpcodeEntry(
                             (byte)(0x09 | (ss << 4)),
                             4,
-                            [Internal(4, c => c.ApplyAddHlLow(r)), Internal(3, c => c.ApplyAddHlHigh(r))]
+                            [
+                                Internal(4, c => c.ApplyAdd16Low(Register16.HL, c._state.GetRegisterLow(r))),
+                                Internal(3, c => c.ApplyAdd16High(Register16.HL, c._state.GetRegisterHigh(r))),
+                            ]
                         )
                     );
 
@@ -47,10 +50,13 @@ namespace RetroEmu
                             (byte)(0x4a | (ss << 4)),
                             4,
                             [
-                                Internal(4, c => c.ApplyAddHlLow(r, withCarry: true)),
+                                Internal(4, c =>
+                                {
+                                    c.ApplyAdd16Low(Register16.HL, c._state.GetRegisterLow(r), withCarry: true);
+                                }),
                                 Internal(3, c =>
                                 {
-                                    c.ApplyAddHlHigh(r, withOverflow: true);
+                                    c.ApplyAdd16High(Register16.HL, c._state.GetRegisterHigh(r), withOverflow: true);
                                     c.SetValueBasedFlags(c._state.HL);
                                 }),
                             ]
@@ -78,6 +84,23 @@ namespace RetroEmu
 
             private static void RegisterIndexRegisterArithmetic16(OpcodeEntry[] table, Register16 register)
             {
+                foreach (var (pq, r) in Z80State.GetRegister16List(register))
+                {
+                    // ADD IX, pp
+                    // ADD IY, qq
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0x09 | (pq << 4)),
+                            4,
+                            [
+                                Internal(4, c => c.ApplyAdd16Low(register, c._state.GetRegisterLow(r))),
+                                Internal(3, c => c.ApplyAdd16High(register, c._state.GetRegisterHigh(r))),
+                            ]
+                        )
+                    );
+                }
+
                 // INC IX
                 // INC IY
                 Register(
