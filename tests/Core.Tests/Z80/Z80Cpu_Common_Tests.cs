@@ -470,6 +470,7 @@ namespace RetroEmu
                     { new byte[] { 0xdd, 0x23 }, 10, null }, // INC IX
                     { new byte[] { 0xdd, 0x2a, 0x00, 0x01 }, 20, null }, // LD IX, (nn)
                     { new byte[] { 0xdd, 0x2b }, 10, null }, // DEC IX
+                    { new byte[] { 0xdd, 0x36, 0x00, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD (IX+d), n
                     { new byte[] { 0xdd, 0x46, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD B, (IX+d)
                     { new byte[] { 0xdd, 0x4e, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD C, (IX+d)
                     { new byte[] { 0xdd, 0x56, 0x00 }, 19, static c => c.State.IX = 0x0100 }, // LD D, (IX+d)
@@ -495,6 +496,7 @@ namespace RetroEmu
                     { new byte[] { 0xfd, 0x23 }, 10, null }, // INC IY
                     { new byte[] { 0xfd, 0x2a, 0x00, 0x01 }, 20, null }, // LD IY, (nn)
                     { new byte[] { 0xfd, 0x2b }, 10, null }, // DEC IY
+                    { new byte[] { 0xfd, 0x36, 0x00, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD (IY+d), n
                     { new byte[] { 0xfd, 0x46, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD B, (IY+d)
                     { new byte[] { 0xfd, 0x4e, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD C, (IY+d)
                     { new byte[] { 0xfd, 0x56, 0x00 }, 19, static c => c.State.IY = 0x0100 }, // LD D, (IY+d)

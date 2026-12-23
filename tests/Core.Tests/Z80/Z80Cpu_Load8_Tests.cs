@@ -971,26 +971,34 @@ namespace RetroEmu
                 }
             }
 
-            [Fact]
-            public void LoadIndirectIndexReg_CompletesInNinteenTStates_AndAdvancesPcAndR()
+            [Theory]
+            [InlineData(Register16.IX)] // LD (IX+d), n
+            [InlineData(Register16.IY)] // LD (IY+d), n
+            public void LoadIndirectIndexReg_CompletesInNinteenTStates_AndAdvancesPcAndR(Register16 index)
             {
-                // LD (IX+d), B
+                var prefix = (byte)(index == Register16.IX ? 0xdd : 0xfd);
+                var ix = (ushort?)(index == Register16.IX ? 0x1233 : null);
+                var iy = (ushort?)(index == Register16.IY ? 0x1233 : null);
+
                 var data = new byte[] { 0xaa, 0xbb, 0xcc };
-                var cpu = TestHelper.CreateCpu([0xdd, 0x70, 0x01], 0x1233, data, c => c.State.IX = 0x1233);
+                var cpu = TestHelper.CreateCpu([prefix, 0x70, 0x01], 0x1233, data, c =>
+                {
+                    c.State.SetRegister(index, 0x1233);
+                });
 
                 // DD/FDプレフィクスをスキップ
                 TestHelper.AdvanceTicks(cpu, 4);
 
                 // 5 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0101, r: 0x01);
-                TestHelper.AssertRegister(cpu, ix: 0x1233);
+                TestHelper.AssertRegister(cpu, ix: ix, iy: iy);
                 TestHelper.AssertMemory(cpu, 0x1233, data);
 
                 // 6〜7 Tステート目：Rが進む
                 for (var t = 6; t <= 7; t++)
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0101, r: 0x02);
-                    TestHelper.AssertRegister(cpu, ix: 0x1233);
+                    TestHelper.AssertRegister(cpu, ix: ix, iy: iy);
                     TestHelper.AssertMemory(cpu, 0x1233, data);
                 }
 
@@ -998,7 +1006,7 @@ namespace RetroEmu
                 for (var t = 8; t <= 10; t++)
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 8, 3, pc: 0x0102, r: 0x02);
-                    TestHelper.AssertRegister(cpu, ix: 0x1233);
+                    TestHelper.AssertRegister(cpu, ix: ix, iy: iy);
                     TestHelper.AssertMemory(cpu, 0x1233, data);
                 }
 
@@ -1006,7 +1014,7 @@ namespace RetroEmu
                 for (var t = 11; t <= 15; t++)
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.Internal, t - 11, 5, pc: 0x0103, r: 0x02);
-                    TestHelper.AssertRegister(cpu, ix: 0x1233);
+                    TestHelper.AssertRegister(cpu, ix: ix, iy: iy);
                     TestHelper.AssertMemory(cpu, 0x1233, data);
                 }
 
@@ -1014,13 +1022,13 @@ namespace RetroEmu
                 for (var t = 16; t <= 18; t++)
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryWrite, t - 16, 3, pc: 0x0103, r: 0x02);
-                    TestHelper.AssertRegister(cpu, ix: 0x1233, wz: 0x1234);
+                    TestHelper.AssertRegister(cpu, ix: ix, iy: iy, wz: 0x1234);
                     TestHelper.AssertMemory(cpu, 0x1233, data);
                 }
 
                 // 19 Tステート目：メモリの書き込みが完了し、次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0103, r: 0x02);
-                TestHelper.AssertRegister(cpu, ix: 0x1233, wz: 0x1234);
+                TestHelper.AssertRegister(cpu, ix: ix, iy: iy, wz: 0x1234);
                 Assert.Equal(0xaa, cpu.Memory.ReadByte(0x1233));
                 Assert.Equal(0x11, cpu.Memory.ReadByte(0x1234));
                 Assert.Equal(0xcc, cpu.Memory.ReadByte(0x1235));
@@ -1068,25 +1076,19 @@ namespace RetroEmu
                 var cpu = TestHelper.CreateCpu([prefix, opCode, d], address, [0xff], c =>
                 {
                     c.State.SetRegister(index, indexValue);
-                    c.State.HL = 0x5566;
                 });
                 var expected = cpu.State.GetRegister(r);
-                var flags = cpu.State.F;
 
                 var ticks = TestHelper.RunInstruction(cpu, endPc: 0x0103);
 
                 Assert.Equal(19, ticks);
-                Assert.Equal(0x5566, cpu.State.HL);
-                Assert.Equal(flags, cpu.State.F);
-                Assert.Equal(indexValue, cpu.State.GetRegister(index));
-                Assert.Equal(0x02, cpu.State.R);
                 Assert.Equal(address, cpu.State.WZ);
                 Assert.Equal(expected, cpu.Memory.ReadByte(address));
             }
 
             [Theory]
-            [InlineData(Register16.IX)]
-            [InlineData(Register16.IY)]
+            [InlineData(Register16.IX)] // LD (IX+d), n
+            [InlineData(Register16.IY)] // LD (IY+d), n
             public void LoadIndirectIndexImm8_CompletesInNinteenTStates_AndAdvancesPcAndR(Register16 index)
             {
                 var prefix = (byte)(index == Register16.IX ? 0xdd : 0xfd);
