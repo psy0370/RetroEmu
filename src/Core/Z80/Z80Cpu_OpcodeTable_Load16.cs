@@ -154,6 +154,49 @@ namespace RetroEmu
                     )
                 );
 
+                // LD IX, (nn)
+                // LD IY, (nn)
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x2a,
+                        4,
+                        [
+                            ReadImmediate(static c => c._state.Z = c._data),
+                            ReadImmediate(static c => c._state.W = c._data),
+                            Read(
+                                static c => c._state.WZ,
+                                c =>
+                                {
+                                    c._state.SetRegisterLow(register, c._data);
+                                    c._state.WZ++;
+                                }
+                            ),
+                            Read(static c => c._state.WZ, c => c._state.SetRegisterHigh(register, c._data)),
+                        ]
+                    )
+                );
+
+                // LD (nn), IX
+                // LD (nn), IY
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x22,
+                        4,
+                        [
+                            ReadImmediate(static c => c._state.Z = c._data),
+                            ReadImmediate(static c => c._state.W = c._data),
+                            Write(
+                                static c => c._state.WZ,
+                                c => c._state.GetRegisterLow(register),
+                                static c => c._state.WZ++
+                            ),
+                            Write(static c => c._state.WZ, c => c._state.GetRegisterHigh(register)),
+                        ]
+                    )
+                );
+
                 // LD SP, IX
                 // LD SP, IY
                 Register(table, new OpcodeEntry(0xf9, 6, [], c => c._state.SP = c._state.GetRegister(register)));
