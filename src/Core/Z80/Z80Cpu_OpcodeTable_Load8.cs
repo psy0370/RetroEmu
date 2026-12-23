@@ -191,6 +191,27 @@ namespace RetroEmu
                         )
                     );
                 }
+
+                // LD (IX+d), n
+                // LD (IY+d), n
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x36,
+                        4,
+                        [
+                            ReadImmediate(static c => c._state.Z = c._data),
+                            ReadImmediate(
+                                c =>
+                                {
+                                    c._state.WZ = (ushort)(c._state.GetRegister(register) + (sbyte)c._state.Z);
+                                },
+                                t: 5
+                            ),
+                            Write(static c => c._state.WZ),
+                        ]
+                    )
+                );
             }
         }
     }
