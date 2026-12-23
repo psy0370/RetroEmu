@@ -164,6 +164,9 @@ namespace RetroEmu
                 var table = new OpcodeEntry[256];
 
                 // 登録処理は共通でregisterでIXとIYを振り分ける
+                // 8-Bit Load Group
+                RegisterIndexRegisterLoad8(table, register);
+
                 // 16-Bit Load Group
                 RegisterIndexRegisterLoad16(table, register);
 

@@ -44,6 +44,44 @@ namespace RetroEmu
             {
                 return (byte)((r & 0x80) | (((r & 0x7f) + d) & 0x7f));
             }
+
+            public static int RunInstruction(Z80Cpu cpu, ushort endPc)
+            {
+                var ticks = 0;
+                do
+                {
+                    cpu.Tick();
+                    ticks++;
+                    Assert.True(ticks <= 30, "命令が終わらない");
+                }
+                while (!(cpu.State.PC == endPc
+                    && cpu.State.MachineCycle == MachineCycleKind.OpCodeFetch
+                    && cpu.State.ElapsedTStates == 0));
+
+                return ticks;
+            }
+
+            public static Z80Cpu CreateCpu(byte[] code, ushort address, byte data, Action<Z80Cpu> init)
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0100, code);
+                bus.LoadAt(address, data);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.PC = 0x0100;
+                cpu.State.B = 0x11;
+                cpu.State.C = 0x22;
+                cpu.State.D = 0x33;
+                cpu.State.E = 0x44;
+                cpu.State.H = 0x55;
+                cpu.State.L = 0x66;
+                cpu.State.A = 0x77;
+                cpu.State.F = 0xa5;
+                cpu.State.WZ = 0xa5a5;
+                init(cpu);
+                return cpu;
+            }
         }
     }
 }

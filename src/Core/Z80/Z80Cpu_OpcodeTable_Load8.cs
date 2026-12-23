@@ -161,6 +161,27 @@ namespace RetroEmu
                 // LD R, A
                 Register(table, new OpcodeEntry(0x4f, 5, [], static c => c._state.R = c._state.A));
             }
+
+            private static void RegisterIndexRegisterLoad8(OpcodeEntry[] table, Register16 register)
+            {
+                foreach (var r in Enum.GetValues<Register8>())
+                {
+                    // LD r, (IX+d)
+                    // LD r, (IY+d)
+                    Register(
+                        table,
+                        new OpcodeEntry(
+                            (byte)(0x46 | ((byte)r << 3)),
+                            4,
+                            [
+                                ReadImmediate(),
+                                Internal(5, c => c._state.WZ = (ushort)(c._state.GetRegister(register) + (sbyte)c._data)),
+                                Read(static c => c._state.WZ, c => c._state.SetRegister(r, c._data)),
+                            ]
+                        )
+                    );
+                }
+            }
         }
     }
 }
