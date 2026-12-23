@@ -6,21 +6,21 @@ namespace RetroEmu
         {
             private static void RegisterArithmetic8(OpcodeEntry[] table)
             {
-                foreach (var register in Enum.GetValues<Register8>())
+                foreach (var r in Enum.GetValues<Register8>())
                 {
                     // INC r
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x04 | ((byte)register << 3)), 4, [], c =>
-                            c._state.SetRegister(register, c.ApplyInc8(c._state.GetRegister(register)))
+                        new OpcodeEntry((byte)(0x04 | ((byte)r << 3)), 4, [], c =>
+                            c._state.SetRegister(r, c.ApplyInc8(c._state.GetRegister(r)))
                         )
                     );
 
                     // DEC r
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x05 | ((byte)register << 3)), 4, [], c =>
-                            c._state.SetRegister(register, c.ApplyDec8(c._state.GetRegister(register)))
+                        new OpcodeEntry((byte)(0x05 | ((byte)r << 3)), 4, [], c =>
+                            c._state.SetRegister(r, c.ApplyDec8(c._state.GetRegister(r)))
                         )
                     );
                 }

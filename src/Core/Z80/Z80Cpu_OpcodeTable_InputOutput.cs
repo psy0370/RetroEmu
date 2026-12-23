@@ -54,13 +54,13 @@ namespace RetroEmu
 
             private static void RegisterEdPrefixInputOutput(OpcodeEntry[] table)
             {
-                foreach (var register in Enum.GetValues<Register8>())
+                foreach (var r in Enum.GetValues<Register8>())
                 {
                     // IN r, (C)
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x40 | ((byte)register << 3)),
+                            (byte)(0x40 | ((byte)r << 3)),
                             4,
                             [
                                 In(
@@ -68,7 +68,7 @@ namespace RetroEmu
                                     c =>
                                     {
                                         c._state.WZ = (ushort)(c._state.BC + 1);
-                                        c._state.SetRegister(register, c._data);
+                                        c._state.SetRegister(r, c._data);
                                         c.ApplyInFlags(c._data);
                                     }
                                 ),
@@ -80,12 +80,12 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x41 | ((byte)register << 3)),
+                            (byte)(0x41 | ((byte)r << 3)),
                             4,
                             [
                                 Out(
                                     static c => c._state.BC,
-                                    c => c._state.GetRegister(register),
+                                    c => c._state.GetRegister(r),
                                     static c => c._state.WZ = (ushort)(c._state.BC + 1)
                                 ),
                             ]
