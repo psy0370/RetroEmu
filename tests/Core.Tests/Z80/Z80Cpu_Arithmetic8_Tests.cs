@@ -612,18 +612,13 @@ namespace RetroEmu
                     Assert.Equal(value, bus.ReadByte(0x1234));
                 }
 
-                // 4～6 Tステート目：PCが進んでMemoryReadへ遷移
-                for (var t = 4; t <= 6; t++)
+                // 4～7 Tステート目：PCが進んでMemoryReadへ遷移
+                for (var t = 4; t <= 7; t++)
                 {
-                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 4, 3, pc: 0x0001, r: 0x01);
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 4, 4, pc: 0x0001, r: 0x01);
                     Assert.Equal(0xff, cpu.State.F);
                     Assert.Equal(value, bus.ReadByte(0x1234));
                 }
-
-                // 7 Tステート目：Internalへ遷移
-                TestHelper.AssertCycle(cpu, MachineCycleKind.Internal, 0, 1, pc: 0x0001, r: 0x01);
-                Assert.Equal(0xff, cpu.State.F);
-                Assert.Equal(value, bus.ReadByte(0x1234));
 
                 // 8～10 Tステート目：フラグレジスタの更新が完了し、MemoryWriteへ遷移
                 for (var t = 8; t <= 10; t++)

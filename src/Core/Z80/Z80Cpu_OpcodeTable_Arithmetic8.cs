@@ -72,9 +72,8 @@ namespace RetroEmu
                         0x34,
                         4,
                         [
-                            Read(static c => c._state.HL),
-                            Internal(1, c => c._data = c.ApplyInc8(c._data)),
-                            Write(static c => c._state.HL),
+                            Read(static c => c._state.HL, t: 4),
+                            Write(static c => c._state.HL, c => c.ApplyInc8(c._data)),
                         ]
                     )
                 );
@@ -86,9 +85,8 @@ namespace RetroEmu
                         0x35,
                         4,
                         [
-                            Read(static c => c._state.HL),
-                            Internal(1, c => c._data = c.ApplyDec8(c._data)),
-                            Write(static c => c._state.HL),
+                            Read(static c => c._state.HL, t: 4),
+                            Write(static c => c._state.HL, c => c.ApplyDec8(c._data)),
                         ]
                     )
                 );
