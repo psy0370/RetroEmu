@@ -92,6 +92,39 @@ namespace RetroEmu
                 );
             }
 
+            private static void RegisterIndexRegisterArithmetic8(OpcodeEntry[] table, Register16 register)
+            {
+                // INC (IX+d)
+                // INC (IY+d)
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x34,
+                        4,
+                        [
+                            .. CalcIndexAddress(register),
+                            Read(static c => c._state.WZ, t: 4),
+                            Write(static c => c._state.WZ, c => c.ApplyInc8(c._data)),
+                        ]
+                    )
+                );
+
+                // DEC (IX+d)
+                // DEC (IY+d)
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        0x35,
+                        4,
+                        [
+                            .. CalcIndexAddress(register),
+                            Read(static c => c._state.WZ, t: 4),
+                            Write(static c => c._state.WZ, c => c.ApplyDec8(c._data)),
+                        ]
+                    )
+                );
+            }
+
             private static void RegisterAlu(OpcodeEntry[] table, int op, Action<Z80Cpu, byte> apply)
             {
                 var row = op << 3;

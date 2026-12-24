@@ -173,6 +173,9 @@ namespace RetroEmu
                 // Exchange, Block Transfer, Search Group
                 RegisterIndexRegisterExchangeBlockTransferSearch(table, register);
 
+                // 8-Bit Arithmetic and Logical Group
+                RegisterIndexRegisterArithmetic8(table, register);
+
                 // 16-Bit Arithmetic Group
                 RegisterIndexRegisterArithmetic16(table, register);
 
