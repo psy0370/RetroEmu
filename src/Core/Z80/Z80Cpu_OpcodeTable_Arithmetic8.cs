@@ -94,6 +94,38 @@ namespace RetroEmu
 
             private static void RegisterIndexRegisterArithmetic8(OpcodeEntry[] table, Register16 register)
             {
+                // ADD A, (IX+d)
+                // ADD A, (IY+d)
+                RegisterIndexAlu(table, register, 0, static (c, v) => c.ApplyAddA(v));
+
+                // ADC A, (IX+d)
+                // ADC A, (IY+d)
+                RegisterIndexAlu(table, register, 1, static (c, v) => c.ApplyAdcA(v));
+
+                // SUB (IX+d)
+                // SUB (IY+d)
+                RegisterIndexAlu(table, register, 2, static (c, v) => c.ApplySubA(v));
+
+                // SBC A, (IX+d)
+                // SBC A, (IY+d)
+                RegisterIndexAlu(table, register, 3, static (c, v) => c.ApplySbcA(v));
+
+                // AND (IX+d)
+                // AND (IY+d)
+                RegisterIndexAlu(table, register, 4, static (c, v) => c.ApplyAndA(v));
+
+                // OR (IX+d)
+                // OR (IY+d)
+                RegisterIndexAlu(table, register, 6, static (c, v) => c.ApplyOrA(v));
+
+                // XOR (IX+d)
+                // XOR (IY+d)
+                RegisterIndexAlu(table, register, 5, static (c, v) => c.ApplyXorA(v));
+
+                // CP (IX+d)
+                // CP (IY+d)
+                RegisterIndexAlu(table, register, 7, static (c, v) => c.ApplyCpA(v));
+
                 // INC (IX+d)
                 // INC (IY+d)
                 Register(
@@ -145,6 +177,28 @@ namespace RetroEmu
                 );
 
                 Register(table, new OpcodeEntry((byte)(0xc6 | row), 4, [ReadImmediate(c => apply(c, c._data))]));
+            }
+
+            private static void RegisterIndexAlu(
+                OpcodeEntry[] table,
+                Register16 register,
+                int op,
+                Action<Z80Cpu, byte> apply
+            )
+            {
+                var row = op << 3;
+
+                Register(
+                    table,
+                    new OpcodeEntry(
+                        (byte)(0x86 | row),
+                        4,
+                        [
+                            .. CalcIndexAddress(register),
+                            Read(static c => c._state.WZ, c => apply(c, c._data)),
+                        ]
+                    )
+                );
             }
         }
     }
