@@ -32,12 +32,15 @@ namespace RetroEmu
             private byte _data;
             private bool _carryOrBorrow;
 
+            private bool _afterEi;
             private bool _nmiPending;
 
             /// <summary>現在のCPUの状態を取得します。</summary>
             public IMemoryBus Memory => _memory;
             public IIoBus Io => _io;
             public Z80State State => _state;
+
+            public bool IntLine { get; set; }
 
             /// <summary>
             /// Z80 CPU
@@ -57,6 +60,7 @@ namespace RetroEmu
             public void Reset()
             {
                 _currentTable = MainOpcodeTable;
+                _afterEi = false;
                 _nmiPending = false;
 
                 _state.PC = 0x0000;
@@ -100,10 +104,18 @@ namespace RetroEmu
             {
                 if (_currentTable == MainOpcodeTable)
                 {
+                    var intBlocked = _afterEi;
+                    _afterEi = false;
+
                     if (_nmiPending)
                     {
                         _nmiPending = false;
                         BeginNmiAcknowledge();
+                        return;
+                    }
+                    if (!intBlocked && IntLine && _state.IFF1)
+                    {
+                        BeginIntAcknowledge();
                         return;
                     }
                 }
@@ -206,6 +218,21 @@ namespace RetroEmu
                 _state.Halted = false;
 
                 _cycles = NmiCycles;
+                _step = 0;
+                BeginNextCycle();
+            }
+
+            private void BeginIntAcknowledge()
+            {
+                _state.Halted = false;
+
+                _cycles = _state.IM switch
+                {
+                    // InterruptMode.IM0 => IntIm0Cycles,
+                    InterruptMode.IM1 => IntIm1Cycles,
+                    // InterruptMode.IM2 => IntIm2Cycles,
+                    _ => throw new NotSupportedException(),
+                };
                 _step = 0;
                 BeginNextCycle();
             }

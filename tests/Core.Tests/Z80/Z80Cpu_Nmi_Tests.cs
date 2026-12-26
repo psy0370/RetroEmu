@@ -172,6 +172,49 @@ namespace RetroEmu
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0001, r: 0x01);
                 Assert.Equal(0x0000, cpu.State.SP);
             }
+
+            [Fact]
+            public void Nmi_ImmediatelyAfterEi_OccursWithoutDelay()
+            {
+                var cpu = TestHelper.CreateCpu([0xfb, 0x00]);
+
+                TestHelper.AdvanceTicks(cpu, 2);
+                cpu.RequestNmi(); // NMI割り込み発生
+                TestHelper.AdvanceTicks(cpu, 2);
+
+                // 割り込みが遅延せず処理が開始される
+                TestHelper.AssertCycle(cpu, MachineCycleKind.InterruptAcknowledge, 1, 5, pc: 0x0101, r: 0x01);
+                TestHelper.AdvanceTicks(cpu, 9);
+
+                // 11Tステート経過で通常のNMI割り込み終了時点と同じ状態になる
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0066, r: 0x02);
+                TestHelper.AssertMemory(cpu, 0xfffe, [0x01, 0x01]);
+                Assert.Equal(0xfffe, cpu.State.SP);
+            }
+
+            [Fact]
+            public void NmiAndInt_WhenTriggeredSimultaneously_NmiTakesPriority()
+            {
+                var cpu = TestHelper.CreateCpu([0x00], init: c =>
+                {
+                    c.State.IM = InterruptMode.IM1;
+                    c.State.IFF1 = true;
+                });
+
+                TestHelper.AdvanceTicks(cpu, 2);
+                cpu.RequestNmi(); // NMI割り込み発生
+                cpu.IntLine = true; // INT(IM1)発生
+                TestHelper.AdvanceTicks(cpu, 2);
+
+                // NMI割り込みが優先的に開始される
+                TestHelper.AssertCycle(cpu, MachineCycleKind.InterruptAcknowledge, 1, 5, pc: 0x0101, r: 0x01);
+                TestHelper.AdvanceTicks(cpu, 9);
+
+                // 11Tステート経過で通常のNMI割り込み終了時点と同じ状態になる
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0066, r: 0x02);
+                TestHelper.AssertMemory(cpu, 0xfffe, [0x01, 0x01]);
+                Assert.Equal(0xfffe, cpu.State.SP);
+            }
         }
     }
 }

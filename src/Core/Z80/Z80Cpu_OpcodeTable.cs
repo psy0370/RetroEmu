@@ -65,6 +65,26 @@ namespace RetroEmu
                 ),
             ];
 
+            private static readonly MicroCycle[] IntIm1Cycles = [
+                InterruptAcknowledge(
+                    7,
+                    static c =>
+                    {
+                        c._state.IFF1 = false;
+                        c._state.IFF2 = false;
+                    }
+                ),
+                .. Push(
+                    static c => c._state.PCH,
+                    static c => c._state.PCL,
+                    static c =>
+                    {
+                        c._state.WZ = 0x0038;
+                        c._state.PC = c._state.WZ;
+                    }
+                ),
+            ];
+
             private static readonly OpcodeEntry[] MainOpcodeTable = BuildMainOpcodeTable();
 
             private static readonly OpcodeEntry[] CbPrefixOpcodeTable = BuildCbPrefixOpcodeTable();
