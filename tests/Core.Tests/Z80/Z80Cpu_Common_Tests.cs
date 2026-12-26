@@ -1381,33 +1381,33 @@ namespace RetroEmu
                     // FD Table
                     { new byte[] { 0xfd, 0x21, 0x34, 0x12 }, 14, null }, // LD IY, nn
                     { new byte[] { 0xfd, 0x23 }, 10, null }, // INC IY
-                    { new byte[] { 0xfd, 0x26, 0x00 }, 11, null }, // LD IXH, n*
+                    { new byte[] { 0xfd, 0x26, 0x00 }, 11, null }, // LD IYH, n*
                     { new byte[] { 0xfd, 0x2b }, 10, null }, // DEC IY
-                    { new byte[] { 0xfd, 0x2e, 0x00 }, 11, null }, // LD IXL, n*
-                    { new byte[] { 0xfd, 0x44 }, 8, null }, // LD B, IXh*
-                    { new byte[] { 0xfd, 0x45 }, 8, null }, // LD B, IXl*
-                    { new byte[] { 0xfd, 0x4c }, 8, null }, // LD C, IXh*
-                    { new byte[] { 0xfd, 0x4d }, 8, null }, // LD C, IXl*
-                    { new byte[] { 0xfd, 0x54 }, 8, null }, // LD D, IXh*
-                    { new byte[] { 0xfd, 0x55 }, 8, null }, // LD D, IXl*
-                    { new byte[] { 0xfd, 0x5c }, 8, null }, // LD E, IXh*
-                    { new byte[] { 0xfd, 0x5d }, 8, null }, // LD E, IXl*
-                    { new byte[] { 0xfd, 0x60 }, 8, null }, // LD IXh, B*
-                    { new byte[] { 0xfd, 0x61 }, 8, null }, // LD IXh, C*
-                    { new byte[] { 0xfd, 0x62 }, 8, null }, // LD IXh, D*
-                    { new byte[] { 0xfd, 0x63 }, 8, null }, // LD IXh, E*
-                    { new byte[] { 0xfd, 0x64 }, 8, null }, // LD IXh, IXh*
-                    { new byte[] { 0xfd, 0x65 }, 8, null }, // LD IXh, IXl*
-                    { new byte[] { 0xfd, 0x67 }, 8, null }, // LD IXh, A*
-                    { new byte[] { 0xfd, 0x68 }, 8, null }, // LD IXl, B*
-                    { new byte[] { 0xfd, 0x69 }, 8, null }, // LD IXl, C*
-                    { new byte[] { 0xfd, 0x6a }, 8, null }, // LD IXl, D*
-                    { new byte[] { 0xfd, 0x6b }, 8, null }, // LD IXl, E*
-                    { new byte[] { 0xfd, 0x6c }, 8, null }, // LD IXl, IXh*
-                    { new byte[] { 0xfd, 0x6d }, 8, null }, // LD IXl, IXl*
-                    { new byte[] { 0xfd, 0x6f }, 8, null }, // LD IXl, A*
-                    { new byte[] { 0xfd, 0x7c }, 8, null }, // LD A, IXh*
-                    { new byte[] { 0xfd, 0x7d }, 8, null }, // LD A, IXl*
+                    { new byte[] { 0xfd, 0x2e, 0x00 }, 11, null }, // LD IYL, n*
+                    { new byte[] { 0xfd, 0x44 }, 8, null }, // LD B, IYh*
+                    { new byte[] { 0xfd, 0x45 }, 8, null }, // LD B, IYl*
+                    { new byte[] { 0xfd, 0x4c }, 8, null }, // LD C, IYh*
+                    { new byte[] { 0xfd, 0x4d }, 8, null }, // LD C, IYl*
+                    { new byte[] { 0xfd, 0x54 }, 8, null }, // LD D, IYh*
+                    { new byte[] { 0xfd, 0x55 }, 8, null }, // LD D, IYl*
+                    { new byte[] { 0xfd, 0x5c }, 8, null }, // LD E, IYh*
+                    { new byte[] { 0xfd, 0x5d }, 8, null }, // LD E, IYl*
+                    { new byte[] { 0xfd, 0x60 }, 8, null }, // LD IYh, B*
+                    { new byte[] { 0xfd, 0x61 }, 8, null }, // LD IYh, C*
+                    { new byte[] { 0xfd, 0x62 }, 8, null }, // LD IYh, D*
+                    { new byte[] { 0xfd, 0x63 }, 8, null }, // LD IYh, E*
+                    { new byte[] { 0xfd, 0x64 }, 8, null }, // LD IYh, IXh*
+                    { new byte[] { 0xfd, 0x65 }, 8, null }, // LD IYh, IXl*
+                    { new byte[] { 0xfd, 0x67 }, 8, null }, // LD IYh, A*
+                    { new byte[] { 0xfd, 0x68 }, 8, null }, // LD IYl, B*
+                    { new byte[] { 0xfd, 0x69 }, 8, null }, // LD IYl, C*
+                    { new byte[] { 0xfd, 0x6a }, 8, null }, // LD IYl, D*
+                    { new byte[] { 0xfd, 0x6b }, 8, null }, // LD IYl, E*
+                    { new byte[] { 0xfd, 0x6c }, 8, null }, // LD IYl, IXh*
+                    { new byte[] { 0xfd, 0x6d }, 8, null }, // LD IYl, IXl*
+                    { new byte[] { 0xfd, 0x6f }, 8, null }, // LD IYl, A*
+                    { new byte[] { 0xfd, 0x7c }, 8, null }, // LD A, IYh*
+                    { new byte[] { 0xfd, 0x7d }, 8, null }, // LD A, IYl*
                     { new byte[] { 0xfd, 0xe1 }, 14, static c => c.State.SP = 0xfffe }, // POP IY
                     { new byte[] { 0xfd, 0xe5 }, 15, static c => c.State.SP = 0xffff }, // PUSH IY
                     { new byte[] { 0xfd, 0xe9 }, 8, static c => c.State.IY = 0x0100 }, // JP (IY)
