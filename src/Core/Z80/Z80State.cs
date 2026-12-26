@@ -582,6 +582,9 @@ namespace RetroEmu
 
             private void SetFlag(FRegisterFlags flag, bool value) =>
                 F = value ? (byte)(F | (byte)flag) : (byte)(F & (byte)~flag);
+
+            public static bool IsPartIndexRegister(Register8 register) =>
+                register is Register8.IXH or Register8.IXL or Register8.IYH or Register8.IYL;
         }
     }
 }

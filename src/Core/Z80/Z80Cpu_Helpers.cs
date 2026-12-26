@@ -36,9 +36,6 @@ namespace RetroEmu
                 _state.A = value;
             }
 
-            private static bool IsPartIndexRegister(Register8 register) =>
-                register is Register8.IXH or Register8.IXL or Register8.IYH or Register8.IYL;
-
             private void ApplyAddA(byte value) => _state.A = ApplyAddOrAdc(_state.A, value);
 
             private void ApplyAdcA(byte value) => _state.A = ApplyAddOrAdc(_state.A, value, true);

@@ -166,7 +166,7 @@ namespace RetroEmu
                     // LD p, p' / LD q, q'
                     foreach (var (code2, rr) in Z80State.GetRegister8List(register))
                     {
-                        if (IsPartIndexRegister(r) || IsPartIndexRegister(rr))
+                        if (Z80State.IsPartIndexRegister(r) || Z80State.IsPartIndexRegister(rr))
                         {
                             Register(
                                 table,
@@ -177,7 +177,7 @@ namespace RetroEmu
                         }
                     }
 
-                    if (IsPartIndexRegister(r))
+                    if (Z80State.IsPartIndexRegister(r))
                     {
                         // LD p, n / LD q, n
                         Register(
