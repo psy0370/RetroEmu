@@ -401,6 +401,105 @@ namespace RetroEmu
                 Assert.Equal(hl.State.A, ix.State.A);
                 Assert.Equal(hl.State.F, ix.State.F);
             }
+
+            [Theory]
+            [InlineData(Register16.IX, 0x24, Register8.IXH, 0x89, 0x89)] // INC IXh*
+            [InlineData(Register16.IX, 0x25, Register8.IXH, 0x87, 0x83)] // DEC IXh*
+            [InlineData(Register16.IX, 0x2c, Register8.IXL, 0x9a, 0x89)] // INC IXl*
+            [InlineData(Register16.IX, 0x2d, Register8.IXL, 0x98, 0x8b)] // DEC IXl*
+            [InlineData(Register16.IY, 0x24, Register8.IYH, 0xab, 0xa9)] // INC IYh*
+            [InlineData(Register16.IY, 0x25, Register8.IYH, 0xa9, 0xab)] // DEC IYh*
+            [InlineData(Register16.IY, 0x2c, Register8.IYL, 0xbc, 0xa9)] // INC IYl*
+            [InlineData(Register16.IY, 0x2d, Register8.IYL, 0xba, 0xab)] // DEC IYl*
+            public void IncDecIndex_CompletesInEightTStates_AndAdvancesPcAndR(
+                Register16 index,
+                byte opCode,
+                Register8 register,
+                byte expectedValue,
+                byte expectedFlags
+            )
+            {
+                var prefix = (byte)(index == Register16.IX ? 0xdd : 0xfd);
+
+                var cpu = TestHelper.CreateCpu([prefix, opCode]);
+
+                // DD/FDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0101, r: 0x01);
+                TestHelper.AssertRegister(cpu);
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0101, r: 0x02);
+                    TestHelper.AssertRegister(cpu);
+                }
+
+                // 8 Tステート目：レジスタの増減が完了し、PCが進んで次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0102, r: 0x02);
+                TestHelper.AssertRegister(cpu, f: expectedFlags, assignList: [(register, expectedValue)]);
+            }
+
+            public static TheoryData<Register16, byte, byte, byte, Register8> IncDecIndexCases()
+            {
+                var data = new TheoryData<Register16, byte, byte, byte, Register8>();
+
+                foreach (var index in new[] { Register16.IX, Register16.IY })
+                {
+                    foreach (var opBase in new byte[] { 0x04, 0x05 })
+                    {
+                        foreach (var (code, r) in Z80State.GetRegister8List(index))
+                        {
+                            if (Z80State.IsPartIndexRegister(r))
+                            {
+                                for (var v = 0; v <= 0xff; v++)
+                                {
+                                    foreach (var flags in new byte[] { 0x00, 0xff })
+                                    {
+                                        data.Add(index, (byte)(opBase | (code << 3)), (byte)v, flags, r);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return data;
+            }
+
+            [Theory]
+            [MemberData(nameof(IncDecIndexCases))]
+            public void IncDecIndex_MatchesIncDecHl(
+                Register16 index,
+                byte opCode,
+                byte initialValue,
+                byte initialFlags,
+                Register8 register
+            )
+            {
+                var prefix = (byte)(index == Register16.IX ? 0xdd : 0xfd);
+                var dstRegHl = (register is Register8.IXH or Register8.IYH) ? Register8.H : Register8.L;
+
+                var hl = TestHelper.CreateCpu([opCode], init: c =>
+                {
+                    c.State.SetRegister(dstRegHl, initialValue);
+                    c.State.F = initialFlags;
+                });
+                var hlTicks = TestHelper.RunInstruction(hl, endPc: 0x0101);
+
+                var ix = TestHelper.CreateCpu([prefix, opCode], init: c =>
+                {
+                    c.State.SetRegister(register, initialValue);
+                    c.State.F = initialFlags;
+                });
+                var ixTicks = TestHelper.RunInstruction(ix, endPc: 0x0102);
+
+                Assert.Equal(hlTicks + 4, ixTicks);
+                Assert.Equal(hl.State.GetRegister(dstRegHl), ix.State.GetRegister(register));
+                Assert.Equal(hl.State.F, ix.State.F);
+            }
         }
     }
 }

@@ -94,6 +94,30 @@ namespace RetroEmu
 
             private static void RegisterIndexRegisterArithmetic8(OpcodeEntry[] table, Register16 register)
             {
+                foreach (var (code, r) in Z80State.GetRegister8List(register))
+                {
+                    if (Z80State.IsPartIndexRegister(r))
+                    {
+                        // INC p
+                        // INC q
+                        Register(
+                            table,
+                            new OpcodeEntry((byte)(0x04 | (code << 3)), 4, [], c =>
+                                c._state.SetRegister(r, c.ApplyInc8(c._state.GetRegister(r)))
+                            )
+                        );
+
+                        // DEC p
+                        // DEC q
+                        Register(
+                            table,
+                            new OpcodeEntry((byte)(0x05 | (code << 3)), 4, [], c =>
+                                c._state.SetRegister(r, c.ApplyDec8(c._state.GetRegister(r)))
+                            )
+                        );
+                    }
+                }
+
                 // ADD A, (IX+d)
                 // ADD A, (IY+d)
                 RegisterIndexAlu(table, register, 0, static (c, v) => c.ApplyAddA(v));
