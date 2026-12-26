@@ -188,6 +188,19 @@ namespace RetroEmu
             {
                 var row = op << 3;
 
+                foreach (var (code, r) in Z80State.GetRegister8List(register))
+                {
+                    if (Z80State.IsPartIndexRegister(r))
+                    {
+                        Register(
+                            table,
+                            new OpcodeEntry((byte)(0x80 | row | code), 4, [], c =>
+                                apply(c, c._state.GetRegister(r))
+                            )
+                        );
+                    }
+                }
+
                 Register(
                     table,
                     new OpcodeEntry(

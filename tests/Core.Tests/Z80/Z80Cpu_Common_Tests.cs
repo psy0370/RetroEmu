@@ -1374,6 +1374,22 @@ namespace RetroEmu
                     { new byte[] { 0xdd, 0x6f }, 8, null }, // LD IXl, A*
                     { new byte[] { 0xdd, 0x7c }, 8, null }, // LD A, IXh*
                     { new byte[] { 0xdd, 0x7d }, 8, null }, // LD A, IXl*
+                    { new byte[] { 0xdd, 0x84 }, 8, null }, // ADD A, IXh*
+                    { new byte[] { 0xdd, 0x85 }, 8, null }, // ADD A, IXl*
+                    { new byte[] { 0xdd, 0x8c }, 8, null }, // ADC A, IXh*
+                    { new byte[] { 0xdd, 0x8d }, 8, null }, // ADC A, IXl*
+                    { new byte[] { 0xdd, 0x94 }, 8, null }, // SUB IXh*
+                    { new byte[] { 0xdd, 0x95 }, 8, null }, // SUB IXl*
+                    { new byte[] { 0xdd, 0x9c }, 8, null }, // SBC A, IXh*
+                    { new byte[] { 0xdd, 0x9d }, 8, null }, // SBC A, IXl*
+                    { new byte[] { 0xdd, 0xa4 }, 8, null }, // AND IXh*
+                    { new byte[] { 0xdd, 0xa5 }, 8, null }, // AND IXl*
+                    { new byte[] { 0xdd, 0xac }, 8, null }, // XOR IXh*
+                    { new byte[] { 0xdd, 0xad }, 8, null }, // XOR IXl*
+                    { new byte[] { 0xdd, 0xb4 }, 8, null }, // OR IXh*
+                    { new byte[] { 0xdd, 0xb5 }, 8, null }, // OR IXl*
+                    { new byte[] { 0xdd, 0xbc }, 8, null }, // CP IXh*
+                    { new byte[] { 0xdd, 0xbd }, 8, null }, // CP IXl*
                     { new byte[] { 0xdd, 0xe1 }, 14, static c => c.State.SP = 0xfffe }, // POP IX
                     { new byte[] { 0xdd, 0xe5 }, 15, static c => c.State.SP = 0xffff }, // PUSH IX
                     { new byte[] { 0xdd, 0xe9 }, 8, static c => c.State.IX = 0x0100 }, // JP (IX)
@@ -1408,6 +1424,22 @@ namespace RetroEmu
                     { new byte[] { 0xfd, 0x6f }, 8, null }, // LD IYl, A*
                     { new byte[] { 0xfd, 0x7c }, 8, null }, // LD A, IYh*
                     { new byte[] { 0xfd, 0x7d }, 8, null }, // LD A, IYl*
+                    { new byte[] { 0xfd, 0x84 }, 8, null }, // ADD A, IYh*
+                    { new byte[] { 0xfd, 0x85 }, 8, null }, // ADD A, IYl*
+                    { new byte[] { 0xfd, 0x8c }, 8, null }, // ADC A, IYh*
+                    { new byte[] { 0xfd, 0x8d }, 8, null }, // ADC A, IYl*
+                    { new byte[] { 0xfd, 0x94 }, 8, null }, // SUB IYh*
+                    { new byte[] { 0xfd, 0x95 }, 8, null }, // SUB IYl*
+                    { new byte[] { 0xfd, 0x9c }, 8, null }, // SBC A, IYh*
+                    { new byte[] { 0xfd, 0x9d }, 8, null }, // SBC A, IYl*
+                    { new byte[] { 0xfd, 0xa4 }, 8, null }, // AND IYh*
+                    { new byte[] { 0xfd, 0xa5 }, 8, null }, // AND IYl*
+                    { new byte[] { 0xfd, 0xac }, 8, null }, // XOR IYh*
+                    { new byte[] { 0xfd, 0xad }, 8, null }, // XOR IYl*
+                    { new byte[] { 0xfd, 0xb4 }, 8, null }, // OR IYh*
+                    { new byte[] { 0xfd, 0xb5 }, 8, null }, // OR IYl*
+                    { new byte[] { 0xfd, 0xbc }, 8, null }, // CP IYh*
+                    { new byte[] { 0xfd, 0xbd }, 8, null }, // CP IYl*
                     { new byte[] { 0xfd, 0xe1 }, 14, static c => c.State.SP = 0xfffe }, // POP IY
                     { new byte[] { 0xfd, 0xe5 }, 15, static c => c.State.SP = 0xffff }, // PUSH IY
                     { new byte[] { 0xfd, 0xe9 }, 8, static c => c.State.IY = 0x0100 }, // JP (IY)
