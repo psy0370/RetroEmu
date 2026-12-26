@@ -34,12 +34,14 @@ namespace RetroEmu
 
             private bool _afterEi;
             private bool _nmiPending;
+            private byte _vectorLow;
 
             /// <summary>現在のCPUの状態を取得します。</summary>
             public IMemoryBus Memory => _memory;
             public IIoBus Io => _io;
             public Z80State State => _state;
 
+            public Func<byte>? FetchInterruptVector { get; set; }
             public bool IntLine { get; set; }
 
             /// <summary>
@@ -230,7 +232,7 @@ namespace RetroEmu
                 {
                     // InterruptMode.IM0 => IntIm0Cycles,
                     InterruptMode.IM1 => IntIm1Cycles,
-                    // InterruptMode.IM2 => IntIm2Cycles,
+                    InterruptMode.IM2 => IntIm2Cycles,
                     _ => throw new NotSupportedException(),
                 };
                 _step = 0;
