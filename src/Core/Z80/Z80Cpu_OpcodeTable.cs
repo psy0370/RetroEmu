@@ -42,6 +42,29 @@ namespace RetroEmu
             private static MicroCycle Internal(int t, Action<Z80Cpu>? done = null) =>
                 new(MachineCycleKind.Internal, t, Complete: done);
 
+            private static MicroCycle InterruptAcknowledge(int t, Action<Z80Cpu>? done = null) =>
+                new(MachineCycleKind.InterruptAcknowledge, t, Complete: done);
+
+            private static readonly MicroCycle[] NmiCycles = [
+                InterruptAcknowledge(
+                    5,
+                    static c =>
+                    {
+                        c._state.IFF2 = c._state.IFF1;
+                        c._state.IFF1 = false;
+                    }
+                ),
+                .. Push(
+                    static c => c._state.PCH,
+                    static c => c._state.PCL,
+                    static c =>
+                    {
+                        c._state.WZ = 0x0066;
+                        c._state.PC = c._state.WZ;
+                    }
+                ),
+            ];
+
             private static readonly OpcodeEntry[] MainOpcodeTable = BuildMainOpcodeTable();
 
             private static readonly OpcodeEntry[] CbPrefixOpcodeTable = BuildCbPrefixOpcodeTable();

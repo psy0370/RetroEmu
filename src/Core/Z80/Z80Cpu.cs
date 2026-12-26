@@ -32,6 +32,8 @@ namespace RetroEmu
             private byte _data;
             private bool _carryOrBorrow;
 
+            private bool _nmiPending;
+
             /// <summary>現在のCPUの状態を取得します。</summary>
             public IMemoryBus Memory => _memory;
             public IIoBus Io => _io;
@@ -55,6 +57,7 @@ namespace RetroEmu
             public void Reset()
             {
                 _currentTable = MainOpcodeTable;
+                _nmiPending = false;
 
                 _state.PC = 0x0000;
                 _state.I = 0x00;
@@ -77,7 +80,8 @@ namespace RetroEmu
 
                 _state.ElapsedTStates++;
 
-                if (_state.MachineCycle == MachineCycleKind.OpCodeFetch && _state.ElapsedTStates == 2)
+                if ((_state.MachineCycle is MachineCycleKind.OpCodeFetch or MachineCycleKind.InterruptAcknowledge) &&
+                    _state.ElapsedTStates == 2)
                 {
                     IncrementRefreshRegister();
                 }
@@ -90,8 +94,20 @@ namespace RetroEmu
                 CompleteCurrentCycle();
             }
 
+            public void RequestNmi() => _nmiPending = true;
+
             private void BeginOpCodeFetch()
             {
+                if (_currentTable == MainOpcodeTable)
+                {
+                    if (_nmiPending)
+                    {
+                        _nmiPending = false;
+                        BeginNmiAcknowledge();
+                        return;
+                    }
+                }
+
                 _state.MachineCycle = MachineCycleKind.OpCodeFetch;
                 _state.RequiredTStates = 4;
                 _state.ElapsedTStates = 0;
@@ -140,6 +156,7 @@ namespace RetroEmu
                         _io.WriteIo(_address, _data);
                         break;
                     case MachineCycleKind.Internal:
+                    case MachineCycleKind.InterruptAcknowledge:
                         break;
                     default:
                         throw new NotSupportedException();
@@ -182,6 +199,15 @@ namespace RetroEmu
                 var bit7 = _state.R & 0x80;
                 var low7 = ((_state.R & 0x7f) + 1) & 0x7f;
                 _state.R = (byte)(bit7 | low7);
+            }
+
+            private void BeginNmiAcknowledge()
+            {
+                _state.Halted = false;
+
+                _cycles = NmiCycles;
+                _step = 0;
+                BeginNextCycle();
             }
         }
     }
