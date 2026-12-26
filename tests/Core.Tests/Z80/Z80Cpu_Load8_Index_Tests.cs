@@ -384,6 +384,125 @@ namespace RetroEmu
                 Assert.Equal(address, cpu.State.WZ);
                 Assert.Equal(0x3c, cpu.Memory.ReadByte(address));
             }
+
+            [Theory]
+            [InlineData(Register16.IX, 0x44, Register8.B, Register8.IXH)] // LD B, IXh*
+            [InlineData(Register16.IX, 0x45, Register8.B, Register8.IXL)] // LD B, IXl*
+            [InlineData(Register16.IX, 0x4c, Register8.C, Register8.IXH)] // LD C, IXh*
+            [InlineData(Register16.IX, 0x4d, Register8.C, Register8.IXL)] // LD C, IXl*
+            [InlineData(Register16.IX, 0x54, Register8.D, Register8.IXH)] // LD D, IXh*
+            [InlineData(Register16.IX, 0x55, Register8.D, Register8.IXL)] // LD D, IXl*
+            [InlineData(Register16.IX, 0x5c, Register8.E, Register8.IXH)] // LD E, IXh*
+            [InlineData(Register16.IX, 0x5d, Register8.E, Register8.IXL)] // LD E, IXl*
+            [InlineData(Register16.IX, 0x60, Register8.IXH, Register8.B)] // LD IXh, B*
+            [InlineData(Register16.IX, 0x61, Register8.IXH, Register8.C)] // LD IXh, C*
+            [InlineData(Register16.IX, 0x62, Register8.IXH, Register8.D)] // LD IXh, D*
+            [InlineData(Register16.IX, 0x63, Register8.IXH, Register8.E)] // LD IXh, E*
+            [InlineData(Register16.IX, 0x64, Register8.IXH, Register8.IXH)] // LD IXh, IXh*
+            [InlineData(Register16.IX, 0x65, Register8.IXH, Register8.IXL)] // LD IXh, IXl*
+            [InlineData(Register16.IX, 0x67, Register8.IXH, Register8.A)] // LD IXh, A*
+            [InlineData(Register16.IX, 0x68, Register8.IXL, Register8.B)] // LD IXl, B*
+            [InlineData(Register16.IX, 0x69, Register8.IXL, Register8.C)] // LD IXl, C*
+            [InlineData(Register16.IX, 0x6a, Register8.IXL, Register8.D)] // LD IXl, D*
+            [InlineData(Register16.IX, 0x6b, Register8.IXL, Register8.E)] // LD IXl, E*
+            [InlineData(Register16.IX, 0x6c, Register8.IXL, Register8.IXH)] // LD IXl, IXh*
+            [InlineData(Register16.IX, 0x6d, Register8.IXL, Register8.IXL)] // LD IXl, IXl*
+            [InlineData(Register16.IX, 0x6f, Register8.IXL, Register8.A)] // LD IXl, A*
+            [InlineData(Register16.IX, 0x7c, Register8.A, Register8.IXH)] // LD A, IXh*
+            [InlineData(Register16.IX, 0x7d, Register8.A, Register8.IXL)] // LD A, IXl*
+            [InlineData(Register16.IY, 0x44, Register8.B, Register8.IYH)] // LD B, IYh*
+            [InlineData(Register16.IY, 0x60, Register8.IYH, Register8.B)] // LD IYh, B*
+            public void LoadRegIndex_CompletesInEightTStates_AndAdvancesPcAndR(
+                Register16 index,
+                byte opCode,
+                Register8 dstReg,
+                Register8 srcReg
+            )
+            {
+                var prefix = (byte)(index == Register16.IX ? 0xdd : 0xfd);
+
+                var cpu = TestHelper.CreateCpu([prefix, opCode]);
+                var expectedValue = cpu.State.GetRegister(srcReg);
+
+                // DD/FDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0101, r: 0x01);
+                TestHelper.AssertRegister(cpu);
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0101, r: 0x02);
+                    TestHelper.AssertRegister(cpu);
+                }
+
+                // 8 Tステート目：レジスタの代入が完了し、PCが進んで次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0102, r: 0x02);
+                TestHelper.AssertRegister(cpu, assignList: [(dstReg, expectedValue)]);
+            }
+
+            [Theory]
+            [InlineData(Register16.IX, 0x26, Register8.IXH)] // LD IXH, n*
+            [InlineData(Register16.IX, 0x2e, Register8.IXL)] // LD IXL, n*
+            [InlineData(Register16.IY, 0x26, Register8.IYH)] // LD IYH, n*
+            [InlineData(Register16.IY, 0x2e, Register8.IYL)] // LD IYL, n*
+            public void LoadIndexImm8_CompletesInElevenTStates_AndAdvancesPcAndR(
+                Register16 index,
+                byte opCode,
+                Register8 dstReg
+            )
+            {
+                var prefix = (byte)(index == Register16.IX ? 0xdd : 0xfd);
+
+                var cpu = TestHelper.CreateCpu([prefix, opCode, 0x3c]);
+
+                // DD/FDプレフィクスをスキップ
+                TestHelper.AdvanceTicks(cpu, 4);
+
+                // 5 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0101, r: 0x01);
+                TestHelper.AssertRegister(cpu);
+
+                // 6〜7 Tステート目：Rが進む
+                for (var t = 6; t <= 7; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0101, r: 0x02);
+                    TestHelper.AssertRegister(cpu);
+                }
+
+                // 8～10 Tステート目：PCが進んでMemoryReadへ遷移
+                for (var t = 8; t <= 10; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.MemoryRead, t - 8, 3, pc: 0x0102, r: 0x02);
+                    TestHelper.AssertRegister(cpu);
+                }
+
+                // 11 Tステート目：レジスタの代入が完了し、PCが進んで次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0103, r: 0x02);
+                TestHelper.AssertRegister(cpu, assignList: [(dstReg, 0x3c)]);
+            }
+
+            [Fact]
+            public void LoadRegReg_WithoutIndexHalf_FallsBackToMainTable()
+            {
+                var cpu = TestHelper.CreateCpu([0xdd, 0x41]);
+
+                TestHelper.AdvanceTicks(cpu, 7);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0102, r: 0x02);
+                TestHelper.AssertRegister(cpu, assignList: [(Register8.B, cpu.State.GetRegister(Register8.C))]);
+            }
+
+            [Fact]
+            public void LoadRegImm8_WithoutIndexHalf_FallsBackToMainTable()
+            {
+                var cpu = TestHelper.CreateCpu([0xdd, 0x06, 0x3c]);
+
+                TestHelper.AdvanceTicks(cpu, 10);
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0103, r: 0x02);
+                TestHelper.AssertRegister(cpu, assignList: [(Register8.B, 0x3c)]);
+            }
         }
     }
 }

@@ -161,6 +161,36 @@ namespace RetroEmu
 
             private static void RegisterIndexRegisterLoad8(OpcodeEntry[] table, Register16 register)
             {
+                foreach (var (code, r) in Z80State.GetRegister8List(register))
+                {
+                    // LD p, p' / LD q, q'
+                    foreach (var (code2, rr) in Z80State.GetRegister8List(register))
+                    {
+                        if (IsPartIndexRegister(r) || IsPartIndexRegister(rr))
+                        {
+                            Register(
+                                table,
+                                new OpcodeEntry((byte)(0x40 | (code << 3) | code2), 4, [], c =>
+                                    c._state.SetRegister(r, c._state.GetRegister(rr))
+                                )
+                            );
+                        }
+                    }
+
+                    if (IsPartIndexRegister(r))
+                    {
+                        // LD p, n / LD q, n
+                        Register(
+                            table,
+                            new OpcodeEntry(
+                                (byte)(0x06 | (code << 3)),
+                                4,
+                                [ReadImmediate(c => c._state.SetRegister(r, c._data))]
+                            )
+                        );
+                    }
+                }
+
                 foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     // LD r, (IX+d)
