@@ -65,6 +65,8 @@ namespace RetroEmu
                 ),
             ];
 
+            private static readonly MicroCycle[] IntIm0Cycles = [InterruptAcknowledge(7, static c => AcceptIm0Vector(c))];
+
             private static readonly MicroCycle[] IntIm1Cycles = [
                 InterruptAcknowledge(
                     7,
@@ -110,6 +112,21 @@ namespace RetroEmu
                     }
                 ),
             ];
+
+            private static void AcceptIm0Vector(Z80Cpu c)
+            {
+                var opCode = c.FetchInterruptVector?.Invoke() ?? 0xff;
+                if ((opCode & 0xc7) != 0xc7)
+                {
+                    throw new NotSupportedException($"未対応のオペコード 0x{opCode:X2}");
+                }
+                c._state.IFF1 = false;
+                c._state.IFF2 = false;
+                c._currentEntry = MainOpcodeTable[opCode];
+                c._cycles = c._currentEntry.MicroCycles;
+                c._step = 0;
+                c._currentEntry.OnFetch?.Invoke(c);
+            }
 
             private static readonly OpcodeEntry[] MainOpcodeTable = BuildMainOpcodeTable();
 

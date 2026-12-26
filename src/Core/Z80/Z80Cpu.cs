@@ -230,7 +230,7 @@ namespace RetroEmu
 
                 _cycles = _state.IM switch
                 {
-                    // InterruptMode.IM0 => IntIm0Cycles,
+                    InterruptMode.IM0 => IntIm0Cycles,
                     InterruptMode.IM1 => IntIm1Cycles,
                     InterruptMode.IM2 => IntIm2Cycles,
                     _ => throw new NotSupportedException(),
