@@ -182,8 +182,23 @@ namespace RetroEmu
                 // Jump Group
                 RegisterIndexRegisterJump(table, register);
 
-                // CB Table（非公開命令の予約）
-                Register(table, new OpcodeEntry(0xcb, 4, [], cpu => cpu.HandleUnimplementedOpcode(0xcb)));
+                // CB Table
+                Register(table, new OpcodeEntry(
+                    0xcb,
+                    4,
+                    [
+                        ReadImmediate(static c => c._state.Z = c._data),
+                        ReadImmediate(
+                            c =>
+                            {
+                                c._state.WZ = (ushort)(c._state.GetRegister(register) + (sbyte)c._state.Z);
+                                c._cycles = IndexCbTailTable[c._data];
+                                c._step = 0;
+                            },
+                            t: 5
+                        ),
+                    ]
+                ));
 
                 // DD Prefix
                 Register(table, new OpcodeEntry(0xdd, 4, [], static c => c._currentTable = DdPrefixOpcodeTable));
