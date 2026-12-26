@@ -6,12 +6,12 @@ namespace RetroEmu
         {
             private static void RegisterArithmetic8(OpcodeEntry[] table)
             {
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     // INC r
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x04 | ((byte)r << 3)), 4, [], c =>
+                        new OpcodeEntry((byte)(0x04 | (code << 3)), 4, [], c =>
                             c._state.SetRegister(r, c.ApplyInc8(c._state.GetRegister(r)))
                         )
                     );
@@ -19,7 +19,7 @@ namespace RetroEmu
                     // DEC r
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x05 | ((byte)r << 3)), 4, [], c =>
+                        new OpcodeEntry((byte)(0x05 | (code << 3)), 4, [], c =>
                             c._state.SetRegister(r, c.ApplyDec8(c._state.GetRegister(r)))
                         )
                     );
@@ -161,12 +161,12 @@ namespace RetroEmu
             {
                 var row = op << 3;
 
-                foreach (var register in Enum.GetValues<Register8>())
+                foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     Register(
                         table,
-                        new OpcodeEntry((byte)(0x80 | row | (byte)register), 4, [], c =>
-                            apply(c, c._state.GetRegister(register))
+                        new OpcodeEntry((byte)(0x80 | row | code), 4, [], c =>
+                            apply(c, c._state.GetRegister(r))
                         )
                     );
                 }

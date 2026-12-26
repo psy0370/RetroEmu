@@ -144,9 +144,9 @@ namespace RetroEmu
                 var address = (ushort)(indexValue + (sbyte)d);
                 var prefix = (byte)(index == Register16.IX ? 0xdd : 0xfd);
 
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
-                    var opCode = (byte)(0x46 | ((byte)r << 3));
+                    var opCode = (byte)(0x46 | (code << 3));
 
                     // 基準：LD r,(HL)
                     var hl = TestHelper.CreateCpu([opCode], address, [0xff], c => c.State.HL = address);
@@ -239,9 +239,9 @@ namespace RetroEmu
                 Assert.Equal(0xcc, cpu.Memory.ReadByte(0x1235));
             }
 
-            public static TheoryData<Register16, ushort, byte, Register8> IndexedStoreCases()
+            public static TheoryData<Register16, ushort, byte, Register8, byte> IndexedStoreCases()
             {
-                var data = new TheoryData<Register16, ushort, byte, Register8>();
+                var data = new TheoryData<Register16, ushort, byte, Register8, byte>();
                 (Register16, ushort, byte)[] rows =
                 [
                     (Register16.IX, 0x1234, 0x00),
@@ -256,9 +256,9 @@ namespace RetroEmu
 
                 foreach (var (index, value, d) in rows)
                 {
-                    foreach (var r in Enum.GetValues<Register8>())
+                    foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                     {
-                        data.Add(index, value, d, r);
+                        data.Add(index, value, d, r, code);
                     }
                 }
 
@@ -271,12 +271,13 @@ namespace RetroEmu
                 Register16 index,
                 ushort indexValue,
                 byte d,
-                Register8 r
+                Register8 r,
+                byte code
             )
             {
                 var address = (ushort)(indexValue + (sbyte)d);
                 var prefix = (byte)(index == Register16.IX ? 0xdd : 0xfd);
-                var opCode = (byte)(0x70 | (byte)r);
+                var opCode = (byte)(0x70 | code);
 
                 var cpu = TestHelper.CreateCpu([prefix, opCode, d], address, [0xff], c =>
                 {

@@ -7,15 +7,116 @@ namespace RetroEmu
         public class Z80State_Tests
         {
             [Fact]
-            public void Register8_MatchesOpcodeEncoding()
+            public void Register8List_MatchesOpcodeEncoding()
             {
-                Assert.Equal(0, (byte)Register8.B);
-                Assert.Equal(1, (byte)Register8.C);
-                Assert.Equal(2, (byte)Register8.D);
-                Assert.Equal(3, (byte)Register8.E);
-                Assert.Equal(4, (byte)Register8.H);
-                Assert.Equal(5, (byte)Register8.L);
-                Assert.Equal(7, (byte)Register8.A);
+                Assert.Equal(
+                    [
+                        (0, Register8.B),
+                        (1, Register8.C),
+                        (2, Register8.D),
+                        (3, Register8.E),
+                        (4, Register8.H),
+                        (5, Register8.L),
+                        (7, Register8.A),
+                    ], Z80State.GetRegister8List(RegisterGroup.Default)
+                );
+                Assert.Equal(
+                    [
+                        (0, Register8.B),
+                        (1, Register8.C),
+                        (2, Register8.D),
+                        (3, Register8.E),
+                        (4, Register8.IXH),
+                        (5, Register8.IXL),
+                        (7, Register8.A),
+                    ], Z80State.GetRegister8List(RegisterGroup.IX)
+                );
+                Assert.Equal(
+                    [
+                        (0, Register8.B),
+                        (1, Register8.C),
+                        (2, Register8.D),
+                        (3, Register8.E),
+                        (4, Register8.IYH),
+                        (5, Register8.IYL),
+                        (7, Register8.A),
+                    ], Z80State.GetRegister8List(RegisterGroup.IY)
+                );
+                Assert.Equal(
+                    [
+                        (0, Register8.B),
+                        (1, Register8.C),
+                        (2, Register8.D),
+                        (3, Register8.E),
+                        (4, Register8.IXH),
+                        (5, Register8.IXL),
+                        (7, Register8.A),
+                    ], Z80State.GetRegister8List(Register16.IX)
+                );
+                Assert.Equal(
+                    [
+                        (0, Register8.B),
+                        (1, Register8.C),
+                        (2, Register8.D),
+                        (3, Register8.E),
+                        (4, Register8.IYH),
+                        (5, Register8.IYL),
+                        (7, Register8.A),
+                    ], Z80State.GetRegister8List(Register16.IY)
+                );
+            }
+
+            [Fact]
+            public void Register16List_MatchesOpcodeEncoding()
+            {
+                Assert.Equal(
+                    [
+                        (0, Register16.BC),
+                        (1, Register16.DE),
+                        (2, Register16.HL),
+                        (3, Register16.SP),
+                    ], Z80State.GetRegister16List(RegisterGroup.Default)
+                );
+                Assert.Equal(
+                    [
+                        (0, Register16.BC),
+                        (1, Register16.DE),
+                        (2, Register16.HL),
+                        (3, Register16.AF),
+                    ], Z80State.GetRegister16List(RegisterGroup.Stack)
+                );
+                Assert.Equal(
+                    [
+                        (0, Register16.BC),
+                        (1, Register16.DE),
+                        (2, Register16.IX),
+                        (3, Register16.SP),
+                    ], Z80State.GetRegister16List(RegisterGroup.IX)
+                );
+                Assert.Equal(
+                    [
+                        (0, Register16.BC),
+                        (1, Register16.DE),
+                        (2, Register16.IY),
+                        (3, Register16.SP),
+                    ], Z80State.GetRegister16List(RegisterGroup.IY)
+                );
+                Assert.Equal(
+                    [
+                        (0, Register16.BC),
+                        (1, Register16.DE),
+                        (2, Register16.IX),
+                        (3, Register16.SP),
+                    ], Z80State.GetRegister16List(Register16.IX)
+                );
+                Assert.Equal(
+                    [
+                        (0, Register16.BC),
+                        (1, Register16.DE),
+                        (2, Register16.IY),
+                        (3, Register16.SP),
+                    ], Z80State.GetRegister16List(Register16.IY)
+                );
             }
 
             [Fact]

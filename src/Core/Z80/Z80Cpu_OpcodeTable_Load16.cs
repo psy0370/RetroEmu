@@ -6,7 +6,7 @@ namespace RetroEmu
         {
             private static void RegisterLoad16(OpcodeEntry[] table)
             {
-                foreach (var (ss, r) in Z80State.GetRegister16List(Register16Group.Default))
+                foreach (var (ss, r) in Z80State.GetRegister16List(RegisterGroup.Default))
                 {
                     // LD dd, nn
                     Register(
@@ -22,7 +22,7 @@ namespace RetroEmu
                     );
                 }
 
-                foreach (var (qq, r) in Z80State.GetRegister16List(Register16Group.Stack))
+                foreach (var (qq, r) in Z80State.GetRegister16List(RegisterGroup.Stack))
                 {
                     // PUSH qq
                     Register(
@@ -93,7 +93,7 @@ namespace RetroEmu
 
             private static void RegisterEdPrefixLoad16(OpcodeEntry[] table)
             {
-                foreach (var (dd, r) in Z80State.GetRegister16List(Register16Group.Default))
+                foreach (var (dd, r) in Z80State.GetRegister16List(RegisterGroup.Default))
                 {
                     // LD dd, (nn)
                     Register(

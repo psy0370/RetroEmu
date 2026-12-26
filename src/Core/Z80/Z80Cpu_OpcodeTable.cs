@@ -252,12 +252,12 @@ namespace RetroEmu
 
             private static void RegisterModify8(OpcodeEntry[] table, byte opBase, Func<Z80Cpu, byte, byte> apply)
             {
-                foreach (var register in Enum.GetValues<Register8>())
+                foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     Register(
                         table,
-                        new OpcodeEntry((byte)(opBase | (byte)register), 4, [], c =>
-                            c._state.SetRegister(register, apply(c, c._state.GetRegister(register)))
+                        new OpcodeEntry((byte)(opBase | code), 4, [], c =>
+                            c._state.SetRegister(r, apply(c, c._state.GetRegister(r)))
                         )
                     );
                 }

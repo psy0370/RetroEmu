@@ -117,7 +117,7 @@ namespace RetroEmu
             [InlineData(0x7f, Register8.A, 7)] // BIT 7, A
             public void BitRegTarget_CompletesInEightTStates_AndAdvancesPcAndR(byte opCode, Register8 register, int bit)
             {
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (_, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     for (var b = 0; b <= 7; b++)
                     {
@@ -285,7 +285,7 @@ namespace RetroEmu
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();
 
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (_, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     cpu.State.SetRegister(r, 0xaa);
                 }
@@ -295,7 +295,7 @@ namespace RetroEmu
 
                 // 5 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (_, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     Assert.Equal(0xaa, cpu.State.GetRegister(r));
                 }
@@ -304,7 +304,7 @@ namespace RetroEmu
                 for (var t = 6; t <= 7; t++)
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0001, r: 0x02);
-                    foreach (var r in Enum.GetValues<Register8>())
+                    foreach (var (_, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                     {
                         Assert.Equal(0xaa, cpu.State.GetRegister(r));
                     }
@@ -312,7 +312,7 @@ namespace RetroEmu
 
                 // 8 Tステート目：ビットセットが完了し、PCが進んで次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (_, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     Assert.Equal(r == register ? 0xaa | (0x01 << bit) : 0xaa, cpu.State.GetRegister(r));
                 }
@@ -445,7 +445,7 @@ namespace RetroEmu
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();
 
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (_, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     cpu.State.SetRegister(r, 0xaa);
                 }
@@ -455,7 +455,7 @@ namespace RetroEmu
 
                 // 5 Tステート目：完了しない
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 4, pc: 0x0001, r: 0x01);
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (_, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     Assert.Equal(0xaa, cpu.State.GetRegister(r));
                 }
@@ -464,7 +464,7 @@ namespace RetroEmu
                 for (var t = 6; t <= 7; t++)
                 {
                     TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t - 4, 4, pc: 0x0001, r: 0x02);
-                    foreach (var r in Enum.GetValues<Register8>())
+                    foreach (var (_, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                     {
                         Assert.Equal(0xaa, cpu.State.GetRegister(r));
                     }
@@ -472,7 +472,7 @@ namespace RetroEmu
 
                 // 8 Tステート目：ビットリセットが完了し、PCが進んで次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0002, r: 0x02);
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (_, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     Assert.Equal(r == register ? 0xaa & ~(0x01 << bit) : 0xaa, cpu.State.GetRegister(r));
                 }

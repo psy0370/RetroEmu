@@ -64,9 +64,9 @@ namespace RetroEmu
 
             private static void CbModify8(MicroCycle[][] table, byte opBase, Func<Z80Cpu, byte, byte> apply)
             {
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
-                    table[opBase | (byte)r] = [
+                    table[opBase | code] = [
                         Read(static c => c._state.WZ, t: 4),
                         Write(static c => c._state.WZ, c => apply(c, c._data), c => c._state.SetRegister(r, c._data)),
                     ];

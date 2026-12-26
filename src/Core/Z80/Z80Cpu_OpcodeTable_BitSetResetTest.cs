@@ -25,12 +25,12 @@ namespace RetroEmu
                 {
                     var b = bit;
 
-                    foreach (var register in Enum.GetValues<Register8>())
+                    foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                     {
                         Register(
                             table,
-                            new OpcodeEntry((byte)(opBase | ((byte)b << 3) | (byte)register), 4, [], c =>
-                                apply(c, b, c._state.GetRegister(register), c._state.GetRegister(register))
+                            new OpcodeEntry((byte)(opBase | ((byte)b << 3) | code), 4, [], c =>
+                                apply(c, b, c._state.GetRegister(r), c._state.GetRegister(r))
                             )
                         );
                     }

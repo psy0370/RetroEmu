@@ -6,14 +6,14 @@ namespace RetroEmu
         {
             private static void RegisterLoad8(OpcodeEntry[] table)
             {
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     // LD r, r'
-                    foreach (var rr in Enum.GetValues<Register8>())
+                    foreach (var (code2, rr) in Z80State.GetRegister8List(RegisterGroup.Default))
                     {
                         Register(
                             table,
-                            new OpcodeEntry((byte)(0x40 | ((byte)r << 3) | (byte)rr), 4, [], c =>
+                            new OpcodeEntry((byte)(0x40 | (code << 3) | code2), 4, [], c =>
                                 c._state.SetRegister(r, c._state.GetRegister(rr))
                             )
                         );
@@ -23,7 +23,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x06 | ((byte)r << 3)),
+                            (byte)(0x06 | (code << 3)),
                             4,
                             [ReadImmediate(c => c._state.SetRegister(r, c._data))]
                         )
@@ -33,7 +33,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x46 | ((byte)r << 3)),
+                            (byte)(0x46 | (code << 3)),
                             4,
                             [Read(static c => c._state.HL, c => c._state.SetRegister(r, c._data))]
                         )
@@ -43,14 +43,14 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x70 | (byte)r),
+                            (byte)(0x70 | code),
                             4,
                             [Write(static c => c._state.HL, c => c._state.GetRegister(r))]
                         )
                     );
                 }
 
-                foreach (var (ss, r) in Z80State.GetRegister16List(Register16Group.Default))
+                foreach (var (ss, r) in Z80State.GetRegister16List(RegisterGroup.Default))
                 {
                     if (ss <= 0x01)
                     {
@@ -161,14 +161,14 @@ namespace RetroEmu
 
             private static void RegisterIndexRegisterLoad8(OpcodeEntry[] table, Register16 register)
             {
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     // LD r, (IX+d)
                     // LD r, (IY+d)
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x46 | ((byte)r << 3)),
+                            (byte)(0x46 | (code << 3)),
                             4,
                             [
                                 .. CalcIndexAddress(register),
@@ -182,7 +182,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x70 | (byte)r),
+                            (byte)(0x70 | code),
                             4,
                             [
                                 .. CalcIndexAddress(register),

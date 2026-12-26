@@ -6,7 +6,7 @@ namespace RetroEmu
         {
             private static void RegisterArithmetic16(OpcodeEntry[] table)
             {
-                foreach (var (ss, r) in Z80State.GetRegister16List(Register16Group.Default))
+                foreach (var (ss, r) in Z80State.GetRegister16List(RegisterGroup.Default))
                 {
                     // ADD HL, ss
                     Register(
@@ -41,7 +41,7 @@ namespace RetroEmu
 
             private static void RegisterEdPrefixArithmetic16(OpcodeEntry[] table)
             {
-                foreach (var (ss, r) in Z80State.GetRegister16List(Register16Group.Default))
+                foreach (var (ss, r) in Z80State.GetRegister16List(RegisterGroup.Default))
                 {
                     // ADC HL, ss
                     Register(

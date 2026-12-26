@@ -54,13 +54,13 @@ namespace RetroEmu
 
             private static void RegisterEdPrefixInputOutput(OpcodeEntry[] table)
             {
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     // IN r, (C)
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x40 | ((byte)r << 3)),
+                            (byte)(0x40 | (code << 3)),
                             4,
                             [
                                 In(
@@ -80,7 +80,7 @@ namespace RetroEmu
                     Register(
                         table,
                         new OpcodeEntry(
-                            (byte)(0x41 | ((byte)r << 3)),
+                            (byte)(0x41 | (code << 3)),
                             4,
                             [
                                 Out(

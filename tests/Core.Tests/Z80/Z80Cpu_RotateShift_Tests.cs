@@ -224,14 +224,14 @@ namespace RetroEmu
 
                 var cpu = new Z80Cpu(bus, bus);
                 cpu.Reset();
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (_, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     cpu.State.SetRegister(r, (byte)(r == register ? value : 0x5a));
                 }
 
                 TestHelper.AdvanceTicks(cpu, 8);
 
-                foreach (var r in Enum.GetValues<Register8>())
+                foreach (var (_, r) in Z80State.GetRegister8List(RegisterGroup.Default))
                 {
                     Assert.Equal(r == register ? expectedValue : 0x5a, cpu.State.GetRegister(r));
                 }

@@ -47,21 +47,25 @@ namespace RetroEmu
         /// <summary>
         /// 8ビットレジスタ
         /// </summary>
-        public enum Register8 : byte
+        public enum Register8
         {
-            B = 0,
-            C = 1,
-            D = 2,
-            E = 3,
-            H = 4,
-            L = 5,
-            A = 7,
+            B,
+            C,
+            D,
+            E,
+            H,
+            L,
+            A,
+            IXH,
+            IXL,
+            IYH,
+            IYL,
         }
 
         /// <summary>
         /// 16ビットレジスタ
         /// </summary>
-        public enum Register16 : byte
+        public enum Register16
         {
             BC,
             DE,
@@ -72,7 +76,7 @@ namespace RetroEmu
             IY,
         }
 
-        public enum Register16Group
+        public enum RegisterGroup
         {
             Default,
             Stack,
@@ -323,6 +327,10 @@ namespace RetroEmu
                     Register8.H => H,
                     Register8.L => L,
                     Register8.A => A,
+                    Register8.IXH => IXH,
+                    Register8.IXL => IXL,
+                    Register8.IYH => IYH,
+                    Register8.IYL => IYL,
                     _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
                 };
 
@@ -358,39 +366,94 @@ namespace RetroEmu
                         A = value;
                         break;
 
+                    case Register8.IXH:
+                        IXH = value;
+                        break;
+
+                    case Register8.IXL:
+                        IXL = value;
+                        break;
+
+                    case Register8.IYH:
+                        IYH = value;
+                        break;
+
+                    case Register8.IYL:
+                        IYL = value;
+                        break;
+
                     default:
                         throw new ArgumentException($"未定義のレジスタ: {register}");
                 }
             }
 
-            public static (byte Code, Register16 Register)[] GetRegister16List(Register16 register) => register switch
+            public static (byte Code, Register8 Register)[] GetRegister8List(Register16 register) => register switch
             {
-                Register16.IX => GetRegister16List(Register16Group.IX),
-                Register16.IY => GetRegister16List(Register16Group.IY),
+                Register16.IX => GetRegister8List(RegisterGroup.IX),
+                Register16.IY => GetRegister8List(RegisterGroup.IY),
                 _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
             };
 
-            public static (byte Code, Register16 Register)[] GetRegister16List(Register16Group group) => group switch
+            public static (byte Code, Register8 Register)[] GetRegister8List(RegisterGroup group) => group switch
             {
-                Register16Group.Default => [
+                RegisterGroup.Default => [
+                    (0, Register8.B),
+                    (1, Register8.C),
+                    (2, Register8.D),
+                    (3, Register8.E),
+                    (4, Register8.H),
+                    (5, Register8.L),
+                    (7, Register8.A),
+                ],
+                RegisterGroup.IX => [
+                    (0, Register8.B),
+                    (1, Register8.C),
+                    (2, Register8.D),
+                    (3, Register8.E),
+                    (4, Register8.IXH),
+                    (5, Register8.IXL),
+                    (7, Register8.A),
+                ],
+                RegisterGroup.IY => [
+                    (0, Register8.B),
+                    (1, Register8.C),
+                    (2, Register8.D),
+                    (3, Register8.E),
+                    (4, Register8.IYH),
+                    (5, Register8.IYL),
+                    (7, Register8.A),
+                ],
+                _ => throw new ArgumentOutOfRangeException(nameof(group)),
+            };
+
+            public static (byte Code, Register16 Register)[] GetRegister16List(Register16 register) => register switch
+            {
+                Register16.IX => GetRegister16List(RegisterGroup.IX),
+                Register16.IY => GetRegister16List(RegisterGroup.IY),
+                _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
+            };
+
+            public static (byte Code, Register16 Register)[] GetRegister16List(RegisterGroup group) => group switch
+            {
+                RegisterGroup.Default => [
                     (0, Register16.BC),
                     (1, Register16.DE),
                     (2, Register16.HL),
                     (3, Register16.SP),
                 ],
-                Register16Group.Stack => [
+                RegisterGroup.Stack => [
                     (0, Register16.BC),
                     (1, Register16.DE),
                     (2, Register16.HL),
                     (3, Register16.AF),
                 ],
-                Register16Group.IX => [
+                RegisterGroup.IX => [
                     (0, Register16.BC),
                     (1, Register16.DE),
                     (2, Register16.IX),
                     (3, Register16.SP),
                 ],
-                Register16Group.IY => [
+                RegisterGroup.IY => [
                     (0, Register16.BC),
                     (1, Register16.DE),
                     (2, Register16.IY),
