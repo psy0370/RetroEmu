@@ -109,9 +109,12 @@ namespace RetroEmu
                 ushort? af = null,
                 ushort? ix = null,
                 ushort? iy = null,
-                ushort? wz = null
+                ushort? wz = null,
+                IEnumerable<(Register8 Register, byte Value)>? assignList = null
             )
             {
+                var map = assignList?.ToDictionary(x => x.Register, x => x.Value) ?? [];
+
                 if (
                     (bc is not null && (b is not null || c is not null)) ||
                     (de is not null && (d is not null || e is not null)) ||
@@ -119,7 +122,15 @@ namespace RetroEmu
                     (af is not null && (a is not null || f is not null)) ||
                     (ix is not null && (ixh is not null || ixl is not null)) ||
                     (iy is not null && (iyh is not null || iyl is not null)) ||
-                    (wz is not null && (w is not null || z is not null))
+                    (wz is not null && (w is not null || z is not null)) ||
+                    (assignList?.DistinctBy(x => x.Register).Count() is { } count && count != assignList.Count()) ||
+                    (map.ContainsKey(Register8.B) && (b is not null || bc is not null)) ||
+                    (map.ContainsKey(Register8.C) && (c is not null || bc is not null)) ||
+                    (map.ContainsKey(Register8.D) && (d is not null || de is not null)) ||
+                    (map.ContainsKey(Register8.E) && (e is not null || de is not null)) ||
+                    (map.ContainsKey(Register8.H) && (h is not null || hl is not null)) ||
+                    (map.ContainsKey(Register8.L) && (l is not null || hl is not null)) ||
+                    (map.ContainsKey(Register8.A) && (a is not null || af is not null))
                 )
                 {
                     throw new ArgumentException("両立しないパラメータが指定されました。");
@@ -131,8 +142,8 @@ namespace RetroEmu
                 }
                 else
                 {
-                    Assert.Equal(b ?? 0x11, cpu.State.B);
-                    Assert.Equal(c ?? 0x22, cpu.State.C);
+                    Assert.Equal(map.TryGetValue(Register8.B, out var assignedB) ? assignedB : (b ?? 0x11), cpu.State.B);
+                    Assert.Equal(map.TryGetValue(Register8.C, out var assignedC) ? assignedC : (c ?? 0x22), cpu.State.C);
                 }
                 if (de is not null)
                 {
@@ -140,8 +151,8 @@ namespace RetroEmu
                 }
                 else
                 {
-                    Assert.Equal(d ?? 0x33, cpu.State.D);
-                    Assert.Equal(e ?? 0x44, cpu.State.E);
+                    Assert.Equal(map.TryGetValue(Register8.D, out var assignedD) ? assignedD : (d ?? 0x33), cpu.State.D);
+                    Assert.Equal(map.TryGetValue(Register8.E, out var assignedE) ? assignedE : (e ?? 0x44), cpu.State.E);
                 }
                 if (hl is not null)
                 {
@@ -149,8 +160,8 @@ namespace RetroEmu
                 }
                 else
                 {
-                    Assert.Equal(h ?? 0x55, cpu.State.H);
-                    Assert.Equal(l ?? 0x66, cpu.State.L);
+                    Assert.Equal(map.TryGetValue(Register8.H, out var assignedH) ? assignedH : (h ?? 0x55), cpu.State.H);
+                    Assert.Equal(map.TryGetValue(Register8.L, out var assignedL) ? assignedL : (l ?? 0x66), cpu.State.L);
                 }
                 if (af is not null)
                 {
@@ -158,7 +169,7 @@ namespace RetroEmu
                 }
                 else
                 {
-                    Assert.Equal(a ?? 0x77, cpu.State.A);
+                    Assert.Equal(map.TryGetValue(Register8.A, out var assignedA) ? assignedA : (a ?? 0x77), cpu.State.A);
                     Assert.Equal(f ?? 0xa5, cpu.State.F);
                 }
                 if (ix is not null)
