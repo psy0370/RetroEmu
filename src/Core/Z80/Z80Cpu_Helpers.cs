@@ -27,13 +27,9 @@ namespace RetroEmu
 
             private void FinishInstruction() => _step = _cycles.Length;
 
-            /// <remarks>
-            /// TODO: IsNmos による P/V フラグの処理切り替え対応<br />
-            /// NMOS では、LD A, I / LD A, R の直後に割り込みを受け付けると P/V フラグが0になる癖がある。<br />
-            /// 現在は未実装のため、IFF2 の値をそのまま使用しているが、将来的に処理を切り替える予定。<br />
-            /// </remarks>
             private void ApplyLdAIR(byte value)
             {
+                _ldAirExecuting = true;
                 _state.HalfCarry = false;
                 _state.ParityOverflow = _state.IFF2;
                 _state.Negative = false;

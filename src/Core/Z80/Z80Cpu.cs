@@ -13,9 +13,9 @@ namespace RetroEmu
 
             // NMOS 固有の癖は、各命令側のコメントを参照
 #if Z80_CMOS
-            private const bool IsNmos = false;
+            public const bool IsNmos = false;
 #else
-            private const bool IsNmos = true;
+            public const bool IsNmos = true;
 #endif
 
             public const byte ED71OutValue = IsNmos ? 0x00 : 0xff;
@@ -36,6 +36,7 @@ namespace RetroEmu
             private bool _afterEi;
             private bool _nmiPending;
             private byte _vectorLow;
+            private bool _ldAirExecuting;
 
             /// <summary>現在のCPUの状態を取得します。</summary>
             public IMemoryBus Memory => _memory;
@@ -65,6 +66,7 @@ namespace RetroEmu
                 _currentTable = MainOpcodeTable;
                 _afterEi = false;
                 _nmiPending = false;
+                _ldAirExecuting = false;
 
                 _state.PC = 0x0000;
                 _state.I = 0x00;
@@ -75,6 +77,7 @@ namespace RetroEmu
                 _state.IM = InterruptMode.IM0;
                 _state.Halted = false;
                 _state.FlagsWritten = false;
+                _state.PrevInstructionLdAIR = false;
 
                 BeginOpCodeFetch();
             }
@@ -109,6 +112,9 @@ namespace RetroEmu
             {
                 _state.Q = _state.FlagsWritten ? _state.F : (byte)0x00;
                 _state.FlagsWritten = false;
+
+                _state.PrevInstructionLdAIR = _ldAirExecuting;
+                _ldAirExecuting = false;
 
                 if (_currentTable == MainOpcodeTable)
                 {
@@ -242,6 +248,12 @@ namespace RetroEmu
                     _ => throw new NotSupportedException(),
                 };
                 _step = 0;
+
+                if (_state.PrevInstructionLdAIR && IsNmos)
+                {
+                    _state.ParityOverflow = false;
+                }
+
                 BeginNextCycle();
             }
         }

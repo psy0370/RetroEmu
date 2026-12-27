@@ -224,6 +224,63 @@ namespace RetroEmu
                 Assert.Equal(0x1003, cpu.State.DE);
                 Assert.Equal(0x2003, cpu.State.HL);
             }
+
+            [Theory]
+            [InlineData(0x57)]
+            [InlineData(0x5f)]
+            public void Im1AndLdAIR_FollowedImmediatelyByInterrupt_ResetsPVFlag(byte code)
+            {
+                var cpu = TestHelper.CreateCpu([0xed, code], init: c =>
+                {
+                    c.State.IM = InterruptMode.IM1;
+                    c.State.IFF1 = true;
+                    c.State.IFF2 = true;
+                });
+
+                TestHelper.AdvanceTicks(cpu, 8);
+                cpu.IntLine = true; // LD A, I / LD A, R の最後の1Tステートで割り込みを発生させる
+                TestHelper.AdvanceTicks(cpu, 1);
+
+                // 割り込み処理移行時にPVフラグがリセット
+                Assert.Equal(!Z80Cpu.IsNmos, cpu.State.ParityOverflow);
+            }
+
+            [Theory]
+            [InlineData(0x57)]
+            [InlineData(0x5f)]
+            public void Im1AndLdAIR_FollowedByNopThenInterrupt_PreservesPVFlag(byte code)
+            {
+                var cpu = TestHelper.CreateCpu([0xed, code, 0x00], init: c =>
+                {
+                    c.State.IM = InterruptMode.IM1;
+                    c.State.IFF1 = true;
+                    c.State.IFF2 = true;
+                });
+
+                TestHelper.AdvanceTicks(cpu, 12);
+                cpu.IntLine = true; // LD A, I の次の NOP の最後の1Tステートで割り込みを発生させる
+                TestHelper.AdvanceTicks(cpu, 1);
+
+                // 割り込み処理移行時にPVフラグがリセットされない
+                Assert.True(cpu.State.ParityOverflow);
+            }
+
+            [Theory]
+            [InlineData(0x57)]
+            [InlineData(0x5f)]
+            public void NmiAndLdAIR_PreservesPVFlag(byte code)
+            {
+                var cpu = TestHelper.CreateCpu([0xed, code], init: c =>
+                {
+                    c.State.IFF2 = true;
+                });
+
+                TestHelper.AdvanceTicks(cpu, 8);
+                cpu.RequestNmi(); // LD A, I の最後の1Tステートで割り込みを発生させる
+                TestHelper.AdvanceTicks(cpu, 1);
+
+                Assert.True(cpu.State.ParityOverflow);
+            }
         }
     }
 }

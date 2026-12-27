@@ -174,7 +174,11 @@ namespace RetroEmu
             /// <summary>HALT命令による停止状態</summary>
             public bool Halted;
 
+            /// <summary>Fレジスタ更新フラグ</summary>
             public bool FlagsWritten;
+
+            /// <summary>直前の命令が LD A, I または LD A, R</summary>
+            public bool PrevInstructionLdAIR;
 
             /// <summary>マシンサイクル</summary>
             public MachineCycleKind MachineCycle;
