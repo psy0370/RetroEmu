@@ -118,7 +118,7 @@ namespace SingleStepTests
             cpu.State.AltDE = state.De_;
             cpu.State.AltHL = state.Hl_;
             cpu.State.IM = ConvertToInterruptMode(state.Im);
-            // state.P
+            cpu.State.PrevInstructionLdAIR = ConvertToBool(state.P);
             cpu.State.Q = state.Q;
             cpu.State.IFF1 = ConvertToBool(state.Iff1);
             cpu.State.IFF2 = ConvertToBool(state.Iff2);
@@ -210,7 +210,14 @@ namespace SingleStepTests
             {
                 failure.Add(ResultText("IM", ConvertToInterruptMode(state.Im).ToString(), cpu.State.IM.ToString()));
             }
-            // state.P
+            if (cpu.State.PrevInstructionLdAIR != ConvertToBool(state.P))
+            {
+                failure.Add(ResultText(
+                    "PrevInstructionLdAIR",
+                    ConvertToBool(state.P).ToString(),
+                    cpu.State.PrevInstructionLdAIR.ToString()
+                ));
+            }
             if (cpu.State.Q != state.Q)
             {
                 failure.Add(ResultText("Q", $"0x{state.Q:X2}", $"0x{cpu.State.Q:X2}"));
