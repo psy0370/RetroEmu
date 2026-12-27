@@ -4,6 +4,9 @@
     <Project Path="src/Core/Abstraction/Abstraction.csproj" />
     <Project Path="src/Core/Z80/Z80.csproj" />
   </Folder>
+  <Folder Name="/src/Machine/">
+    <Project Path="src/Machine/X1/X1.csproj" />
+  </Folder>
   <Folder Name="/tests/" />
   <Folder Name="/tests/Core.Tests/">
     <Project Path="tests/Core.Tests/Core.tests.csproj" />
