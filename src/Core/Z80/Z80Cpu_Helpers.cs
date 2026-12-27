@@ -307,7 +307,7 @@ namespace RetroEmu
                     adjusted = _state.B;
                 }
                 _state.ParityOverflow ^= (BitOperations.PopCount((uint)(adjusted & 0x07)) & 1) != 0;
-                ApplyXyFlags(_state.W);
+                ApplyXyFlags(_state.PCH);
             }
 
             private byte ApplyAddOrAdcLow(byte lhs, byte rhs, bool withCarry)

@@ -110,7 +110,7 @@ namespace RetroEmu
                     {
                         c._state.PC -= 2;
                         c._state.WZ = (ushort)(c._state.PC + 1);
-                        c.ApplyXyFlags(c._state.W); // PC+1の上位バイト
+                        c.ApplyXyFlags(c._state.PCH); // PCの上位バイト
                     })
                 );
             }
