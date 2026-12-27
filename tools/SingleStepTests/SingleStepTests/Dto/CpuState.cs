@@ -68,10 +68,10 @@ namespace SingleStepTests.Dto
         public int Im { get; init; }
 
         [JsonPropertyName("p")]
-        public ushort P { get; init; }
+        public byte P { get; init; }
 
         [JsonPropertyName("q")]
-        public ushort Q { get; init; }
+        public byte Q { get; init; }
 
         [JsonPropertyName("iff1")]
         public int Iff1 { get; init; }

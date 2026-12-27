@@ -112,9 +112,10 @@ namespace SingleStepTests
             cpu.State.AltHL = state.Hl_;
             cpu.State.IM = ConvertToInterruptMode(state.Im);
             // state.P
-            // state.Q
+            cpu.State.Q = state.Q;
             cpu.State.IFF1 = ConvertToBool(state.Iff1);
             cpu.State.IFF2 = ConvertToBool(state.Iff2);
+            cpu.State.FlagsWritten = false;
         }
 
         private static bool AssertState(Z80Cpu cpu, CpuState state, out List<string> failure)
@@ -203,7 +204,10 @@ namespace SingleStepTests
                 failure.Add(ResultText("IM", ConvertToInterruptMode(state.Im).ToString(), cpu.State.IM.ToString()));
             }
             // state.P
-            // state.Q
+            if (cpu.State.Q != state.Q)
+            {
+                failure.Add(ResultText("Q", $"0x{state.Q:X2}", $"0x{cpu.State.Q:X2}"));
+            }
             if (cpu.State.IFF1 != ConvertToBool(state.Iff1))
             {
                 failure.Add(ResultText("IFF1", ConvertToBool(state.Iff1).ToString(), cpu.State.IFF1.ToString()));
