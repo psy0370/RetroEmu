@@ -48,14 +48,16 @@ namespace SingleStepTests
 
             var bus = new Bus(testCase);
             var cpu = new Z80Cpu(bus, bus);
+            bus.GetTick = t => t - (cpu.State.RequiredTStates - 1);
             cpu.Reset();
             ApplyState(cpu, testCase.Initial!);
 
             try
             {
                 // Cycles配列の長さ（Tステート数）だけ1クロックずつ進める
-                foreach (var cycle in testCase.Cycles)
+                for (var ticks = 0; ticks < testCase.Cycles.Length; ticks++)
                 {
+                    bus.CurrentTick = ticks;
                     cpu.Tick();
                 }
             }
@@ -71,7 +73,8 @@ namespace SingleStepTests
             }
 
             if (AssertState(cpu, testCase.Final!, out var stateFailure) &
-                AssertMemory(bus, testCase.Final!, out var memoryFailure))
+                AssertMemory(bus, testCase.Final!, out var memoryFailure) &
+                AssertAccess(bus, testCase, out var accessFailure))
             {
                 Console.WriteLine(" - ok");
                 return;
@@ -85,6 +88,10 @@ namespace SingleStepTests
             foreach (var text in memoryFailure)
             {
                 Console.WriteLine(text);
+            }
+            if (!string.IsNullOrEmpty(accessFailure))
+            {
+                Console.WriteLine(accessFailure);
             }
         }
 
@@ -230,7 +237,7 @@ namespace SingleStepTests
 
             foreach (var (address, data) in state.Ram)
             {
-                var d = bus.ReadByte(address);
+                var d = bus.ReadByte(address, recordHistory: false);
                 if (d != data)
                 {
                     failure.Add($"        0x{address:X4} : 0x{data:X2} => 0x{d:X2}");
@@ -238,6 +245,33 @@ namespace SingleStepTests
             }
 
             return failure.Count == 0;
+        }
+
+        private static bool AssertAccess(Bus bus, TestCase testCase, out string failure)
+        {
+            failure = string.Empty;
+
+            var expectedList = ConvertCycles(testCase.Cycles);
+            if (expectedList.Count != bus.AccessHistory.Count)
+            {
+                failure = $"        cycle mismatch";
+                return false;
+            }
+
+            foreach (var (index, expected) in expectedList.Index())
+            {
+                var (tick, address, data, pins) = bus.AccessHistory[index];
+                if (tick != expected.Tick ||
+                    pins != expected.Pins ||
+                    address != expected.Address ||
+                    data != expected.Data)
+                {
+                    failure = $"        {expected} => {bus.AccessHistory[index]}";
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private static bool ConvertToBool(int value) => value switch
@@ -254,5 +288,32 @@ namespace SingleStepTests
             2 => InterruptMode.IM2,
             _ => throw new NotSupportedException(),
         };
+
+        private static List<(int Tick, ushort Address, byte? Data, string Pins)> ConvertCycles(
+            (ushort Address, byte? Data, string Pins)[] cycles
+        )
+        {
+            var result = new List<(int Tick, ushort Address, byte? Data, string Pins)>();
+
+            for (var i = 0; i < cycles.Length; i++)
+            {
+                var (address, data, pins) = cycles[i];
+
+                var isRead = pins is "r-m-" or "r--i";
+                var isWrite = pins is "-wm-" or "-w-i";
+                var isMemory = pins is "r-m-" or "-wm-";
+
+                if (isRead || isWrite)
+                {
+                    var targetData = isRead
+                        ? (i + 1 < cycles.Length ? cycles[i + 1].Data : data)
+                        : data;
+
+                    result.Add((i - (isMemory ? 1 : 2), address, targetData, pins));
+                }
+            }
+
+            return result;
+        }
     }
 }
