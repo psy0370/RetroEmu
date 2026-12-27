@@ -11,6 +11,7 @@ namespace RetroEmu
         {
             public event Action? OnReti;
 
+            // NMOS 固有の癖は、各命令側のコメントを参照
 #if Z80_CMOS
             private const bool IsNmos = false;
 #else
