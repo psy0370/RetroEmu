@@ -69,10 +69,12 @@ namespace RetroEmu
                 _state.PC = 0x0000;
                 _state.I = 0x00;
                 _state.R = 0x00;
+                _state.Q = 0x00;
                 _state.IFF1 = false;
                 _state.IFF2 = false;
                 _state.IM = InterruptMode.IM0;
                 _state.Halted = false;
+                _state.FlagsWritten = false;
 
                 BeginOpCodeFetch();
             }
@@ -105,6 +107,9 @@ namespace RetroEmu
 
             private void BeginOpCodeFetch()
             {
+                _state.Q = _state.FlagsWritten ? _state.F : (byte)0x00;
+                _state.FlagsWritten = false;
+
                 if (_currentTable == MainOpcodeTable)
                 {
                     var intBlocked = _afterEi;

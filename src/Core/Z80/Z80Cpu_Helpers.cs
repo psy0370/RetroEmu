@@ -192,18 +192,20 @@ namespace RetroEmu
 
             private void ApplyCcf()
             {
+                var f = _state.F;
                 _state.HalfCarry = _state.Carry;
                 _state.Negative = false;
                 _state.Carry = !_state.Carry;
-                ApplyXyFlags(_state.A); // 現時点でQは未対応（X・YはAのコピーからセット）
+                ApplyXyFlags((byte)(_state.A | (f ^ _state.Q)));
             }
 
             private void ApplyScf()
             {
+                var f = _state.F;
                 _state.HalfCarry = false;
                 _state.Negative = false;
                 _state.Carry = true;
-                ApplyXyFlags(_state.A); // 現時点でQは未対応（X・YはAのコピーからセット）
+                ApplyXyFlags((byte)(_state.A | (f ^ _state.Q)));
             }
 
             private void ApplyRlcA()

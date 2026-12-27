@@ -159,6 +159,9 @@ namespace RetroEmu
             /// <summary>内部一時レジスタ WZ（MEMPTR）</summary>
             public ushort WZ;
 
+            /// <summary>内部レジスタ Q</summary>
+            public byte Q;
+
             /// <summary>マスク可能割り込み（INT）の有効状態</summary>
             public bool IFF1;
 
@@ -170,6 +173,8 @@ namespace RetroEmu
 
             /// <summary>HALT命令による停止状態</summary>
             public bool Halted;
+
+            public bool FlagsWritten;
 
             /// <summary>マシンサイクル</summary>
             public MachineCycleKind MachineCycle;
@@ -193,8 +198,15 @@ namespace RetroEmu
             /// <summary>フラグレジスタ F</summary>
             public byte F
             {
-                get => GetLow(AF);
-                set => AF = SetLow(AF, value);
+                get
+                {
+                    return GetLow(AF);
+                }
+                set
+                {
+                    AF = SetLow(AF, value);
+                    FlagsWritten = true;
+                }
             }
 
             /// <summary>汎用レジスタ B</summary>
