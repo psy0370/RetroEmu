@@ -109,7 +109,7 @@ namespace SingleStepTests
             cpu.State.L = state.L;
             cpu.State.I = state.I;
             cpu.State.R = state.R;
-            // state.Ei
+            cpu.State.PrevInstructionEi = ConvertToBool(state.Ei);
             cpu.State.WZ = state.Wz;
             cpu.State.IX = state.Ix;
             cpu.State.IY = state.Iy;
@@ -177,7 +177,14 @@ namespace SingleStepTests
             {
                 failure.Add(ResultText("R", $"0x{state.R:X2}", $"0x{cpu.State.R:X2}"));
             }
-            // state.Ei
+            if (cpu.State.PrevInstructionEi != ConvertToBool(state.Ei))
+            {
+                failure.Add(ResultText(
+                    "PrevInstructionEi",
+                    ConvertToBool(state.Ei).ToString(),
+                    cpu.State.PrevInstructionEi.ToString()
+                ));
+            }
             if (cpu.State.WZ != state.Wz)
             {
                 failure.Add(ResultText("WZ", $"0x{state.Wz:X4}", $"0x{cpu.State.WZ:X4}"));
