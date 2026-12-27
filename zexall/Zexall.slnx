@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="../src/Core/Abstraction/Abstraction.csproj" />
+  <Project Path="../src/Core/Z80/Z80.csproj" />
+  <Project Path="Zexall/Zexall.csproj" />
+</Solution>
