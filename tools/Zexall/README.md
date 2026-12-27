@@ -5,5 +5,5 @@
 # 実行方法
 
 ```sh
-dotnet run -c Release --project zexall/Zexall -- <zexdoc.conm または zexall.com のフルパス>
+dotnet run -c Release --project tools/zexall/Zexall -- <zexdoc.conm または zexall.com のフルパス>
 ```
