@@ -38,11 +38,14 @@ namespace RetroEmu
             private bool _ldAirExecuting;
             private bool _eiExecuting;
 
+            private int _currentM1WaitStates;
+
             /// <summary>現在のCPUの状態を取得します。</summary>
             public IMemoryBus Memory => _memory;
             public IIoBus Io => _io;
             public Z80State State => _state;
 
+            public Func<int>? FetchM1WaitStates { get; set; }
             public Func<byte>? FetchInterruptVector { get; set; }
             public bool IntLine { get; set; }
 
@@ -137,8 +140,9 @@ namespace RetroEmu
                     }
                 }
 
+                _currentM1WaitStates = FetchM1WaitStates?.Invoke() ?? 0;
                 _state.MachineCycle = MachineCycleKind.OpCodeFetch;
-                _state.RequiredTStates = 4;
+                _state.RequiredTStates = 4 + _currentM1WaitStates;
                 _state.ElapsedTStates = 0;
             }
 
@@ -197,7 +201,7 @@ namespace RetroEmu
 
             private void ExecuteOpCodeFetch()
             {
-                if (_state.ElapsedTStates == 4)
+                if (_state.ElapsedTStates == 4 + _currentM1WaitStates)
                 {
                     var opcode = _memory.ReadByte(_state.PC);
                     if (_state.Halted)
@@ -212,7 +216,7 @@ namespace RetroEmu
                     _currentTable = MainOpcodeTable;
                     if (_currentEntry.FetchTStates > 4)
                     {
-                        _state.RequiredTStates = _currentEntry.FetchTStates;
+                        _state.RequiredTStates = _currentEntry.FetchTStates + _currentM1WaitStates;
                         return;
                     }
                 }

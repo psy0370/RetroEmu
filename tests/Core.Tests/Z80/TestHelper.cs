@@ -65,8 +65,9 @@ namespace RetroEmu
                 byte[] code,
                 ushort? address = null,
                 byte[]? data = null,
-                Action<Z80Cpu>? init = null
-            )
+                Action<Z80Cpu>? init = null,
+                Action<Z80Cpu>? pre = null
+           )
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0100, code);
@@ -76,6 +77,7 @@ namespace RetroEmu
                 }
 
                 var cpu = new Z80Cpu(bus, bus);
+                pre?.Invoke(cpu);
                 cpu.Reset();
                 cpu.State.B = 0x11;
                 cpu.State.C = 0x22;
@@ -89,7 +91,6 @@ namespace RetroEmu
                 cpu.State.IY = 0xaabb;
                 cpu.State.WZ = 0xa5a5;
                 cpu.State.PC = 0x0100;
-
                 init?.Invoke(cpu);
 
                 return cpu;

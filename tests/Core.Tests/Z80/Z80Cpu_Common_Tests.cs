@@ -23,6 +23,73 @@ namespace RetroEmu
                 Assert.Equal(0x01, cpu.State.A);
             }
 
+            [Fact]
+            public void M1WaitStates_ExtendRequiredTStates()
+            {
+                var cpu = TestHelper.CreateCpu([0x00], pre: c =>
+                {
+                    c.FetchM1WaitStates = () => 1;
+                });
+
+                // 1 Tステート目：完了しない
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 1, 5, pc: 0x0100, r: 0x00);
+
+                // 2〜4 Tステート目：Rが進む
+                for (var t = 2; t <= 4; t++)
+                {
+                    TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, t, 5, pc: 0x0100, r: 0x01);
+                }
+
+                // 5 Tステート目：完了し、PCが進んで次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 5, pc: 0x0101, r: 0x01);
+            }
+
+            [Theory]
+            [InlineData(0x03, 7)]
+            [InlineData(0xc5, 12)]
+            public void M1WaitStates_ExtendRequiredTStatesExcept4(byte opCode, int requiredTState)
+            {
+                var cpu = TestHelper.CreateCpu([opCode], pre: c =>
+                {
+                    c.FetchM1WaitStates = () => 1;
+                });
+
+                TestHelper.AdvanceTicks(cpu, requiredTState - 1);
+
+                // 通常+1経過で次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 5, pc: 0x0101, r: 0x01);
+            }
+
+            [Fact]
+            public void M1WaitStates_ExtendPrefixRequiredTStates()
+            {
+                var cpu = TestHelper.CreateCpu([0xdd, 0x09], pre: c =>
+                {
+                    c.FetchM1WaitStates = () => 1;
+                });
+
+                TestHelper.AdvanceTicks(cpu, 16);
+
+                // 17 Tステート目：通常15+2経過で次のOpCodeFetchへ遷移
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 5, pc: 0x0102, r: 0x02);
+            }
+
+            [Fact]
+            public void M1WaitStates_ChangeWaitStates()
+            {
+                var cpu = TestHelper.CreateCpu([0x00], pre: c =>
+                {
+                    c.FetchM1WaitStates = () => 1;
+                });
+
+                TestHelper.AdvanceTicks(cpu, 2);
+                cpu.FetchM1WaitStates = null;
+                TestHelper.AdvanceTicks(cpu, 2);
+
+                // 5 Tステート目：次のOpCodeFetchの必要Tステートが4になる
+                TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0101, r: 0x01);
+            }
+
             public static TheoryData<byte> EdPrefixUnimplementedOpcode =>
                 [
                     0x00, 0x01, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x0e, 0x0f,
