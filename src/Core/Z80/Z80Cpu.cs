@@ -33,10 +33,10 @@ namespace RetroEmu
             private byte _data;
             private bool _carryOrBorrow;
 
-            private bool _afterEi;
             private bool _nmiPending;
             private byte _vectorLow;
             private bool _ldAirExecuting;
+            private bool _eiExecuting;
 
             /// <summary>現在のCPUの状態を取得します。</summary>
             public IMemoryBus Memory => _memory;
@@ -64,9 +64,9 @@ namespace RetroEmu
             public void Reset()
             {
                 _currentTable = MainOpcodeTable;
-                _afterEi = false;
                 _nmiPending = false;
                 _ldAirExecuting = false;
+                _eiExecuting = false;
 
                 _state.PC = 0x0000;
                 _state.I = 0x00;
@@ -78,6 +78,7 @@ namespace RetroEmu
                 _state.Halted = false;
                 _state.FlagsWritten = false;
                 _state.PrevInstructionLdAIR = false;
+                _state.PrevInstructionEi = false;
 
                 BeginOpCodeFetch();
             }
@@ -116,10 +117,12 @@ namespace RetroEmu
                 _state.PrevInstructionLdAIR = _ldAirExecuting;
                 _ldAirExecuting = false;
 
+                _state.PrevInstructionEi = _eiExecuting;
+                _eiExecuting = false;
+
                 if (_currentTable == MainOpcodeTable)
                 {
-                    var intBlocked = _afterEi;
-                    _afterEi = false;
+                    var intBlocked = _state.PrevInstructionEi;
 
                     if (_nmiPending)
                     {

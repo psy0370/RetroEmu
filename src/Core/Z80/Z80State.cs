@@ -180,6 +180,9 @@ namespace RetroEmu
             /// <summary>直前の命令が LD A, I または LD A, R</summary>
             public bool PrevInstructionLdAIR;
 
+            /// <summary>直前の命令が EI</summary>
+            public bool PrevInstructionEi;
+
             /// <summary>マシンサイクル</summary>
             public MachineCycleKind MachineCycle;
 

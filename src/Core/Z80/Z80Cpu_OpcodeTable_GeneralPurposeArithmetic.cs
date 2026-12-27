@@ -36,7 +36,7 @@ namespace RetroEmu
                     {
                         c._state.IFF1 = true;
                         c._state.IFF2 = true;
-                        c._afterEi = true;
+                        c._eiExecuting = true;
                     }));
             }
 
