@@ -61,7 +61,12 @@ namespace RetroEmu
                 return ticks;
             }
 
-            public static Z80Cpu CreateCpu(byte[] code, ushort? address = null, byte[]? data = null, Action<Z80Cpu>? init = null)
+            public static Z80Cpu CreateCpu(
+                byte[] code,
+                ushort? address = null,
+                byte[]? data = null,
+                Action<Z80Cpu>? init = null
+            )
             {
                 var bus = new TestBus();
                 bus.LoadAt(0x0100, code);
@@ -149,8 +154,14 @@ namespace RetroEmu
                 }
                 else
                 {
-                    Assert.Equal(map.TryGetValue(Register8.B, out var assignedB) ? assignedB : (b ?? 0x11), cpu.State.B);
-                    Assert.Equal(map.TryGetValue(Register8.C, out var assignedC) ? assignedC : (c ?? 0x22), cpu.State.C);
+                    Assert.Equal(
+                        map.TryGetValue(Register8.B, out var assignedB) ? assignedB : (b ?? 0x11),
+                        cpu.State.B
+                    );
+                    Assert.Equal(
+                        map.TryGetValue(Register8.C, out var assignedC) ? assignedC : (c ?? 0x22),
+                        cpu.State.C
+                    );
                 }
                 if (de is not null)
                 {
@@ -158,8 +169,14 @@ namespace RetroEmu
                 }
                 else
                 {
-                    Assert.Equal(map.TryGetValue(Register8.D, out var assignedD) ? assignedD : (d ?? 0x33), cpu.State.D);
-                    Assert.Equal(map.TryGetValue(Register8.E, out var assignedE) ? assignedE : (e ?? 0x44), cpu.State.E);
+                    Assert.Equal(
+                        map.TryGetValue(Register8.D, out var assignedD) ? assignedD : (d ?? 0x33),
+                        cpu.State.D
+                    );
+                    Assert.Equal(
+                        map.TryGetValue(Register8.E, out var assignedE) ? assignedE : (e ?? 0x44),
+                        cpu.State.E
+                    );
                 }
                 if (hl is not null)
                 {
@@ -167,8 +184,14 @@ namespace RetroEmu
                 }
                 else
                 {
-                    Assert.Equal(map.TryGetValue(Register8.H, out var assignedH) ? assignedH : (h ?? 0x55), cpu.State.H);
-                    Assert.Equal(map.TryGetValue(Register8.L, out var assignedL) ? assignedL : (l ?? 0x66), cpu.State.L);
+                    Assert.Equal(
+                        map.TryGetValue(Register8.H, out var assignedH) ? assignedH : (h ?? 0x55),
+                        cpu.State.H
+                    );
+                    Assert.Equal(
+                        map.TryGetValue(Register8.L, out var assignedL) ? assignedL : (l ?? 0x66),
+                        cpu.State.L
+                    );
                 }
                 if (af is not null)
                 {
@@ -176,7 +199,10 @@ namespace RetroEmu
                 }
                 else
                 {
-                    Assert.Equal(map.TryGetValue(Register8.A, out var assignedA) ? assignedA : (a ?? 0x77), cpu.State.A);
+                    Assert.Equal(
+                        map.TryGetValue(Register8.A, out var assignedA) ? assignedA : (a ?? 0x77),
+                        cpu.State.A
+                    );
                     Assert.Equal(f ?? 0xa5, cpu.State.F);
                 }
                 if (ix is not null)
@@ -185,8 +211,14 @@ namespace RetroEmu
                 }
                 else
                 {
-                    Assert.Equal(map.TryGetValue(Register8.IXH, out var assignedIxh) ? assignedIxh : (ixh ?? 0x88), cpu.State.IXH);
-                    Assert.Equal(map.TryGetValue(Register8.IXL, out var assignedIxl) ? assignedIxl : (ixl ?? 0x99), cpu.State.IXL);
+                    Assert.Equal(
+                        map.TryGetValue(Register8.IXH, out var assignedIxh) ? assignedIxh : (ixh ?? 0x88),
+                        cpu.State.IXH
+                    );
+                    Assert.Equal(
+                        map.TryGetValue(Register8.IXL, out var assignedIxl) ? assignedIxl : (ixl ?? 0x99),
+                        cpu.State.IXL
+                    );
                 }
                 if (iy is not null)
                 {
@@ -194,8 +226,14 @@ namespace RetroEmu
                 }
                 else
                 {
-                    Assert.Equal(map.TryGetValue(Register8.IYH, out var assignedIyh) ? assignedIyh : (iyh ?? 0xaa), cpu.State.IYH);
-                    Assert.Equal(map.TryGetValue(Register8.IYL, out var assignedIyl) ? assignedIyl : (iyl ?? 0xbb), cpu.State.IYL);
+                    Assert.Equal(
+                        map.TryGetValue(Register8.IYH, out var assignedIyh) ? assignedIyh : (iyh ?? 0xaa),
+                        cpu.State.IYH
+                    );
+                    Assert.Equal(
+                        map.TryGetValue(Register8.IYL, out var assignedIyl) ? assignedIyl : (iyl ?? 0xbb),
+                        cpu.State.IYL
+                    );
                 }
                 if (wz is not null)
                 {

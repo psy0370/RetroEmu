@@ -4,7 +4,8 @@ namespace RetroEmu
     {
         public partial class Z80Cpu
         {
-            private void HandleUnimplementedOpcode(byte opcode) => throw new NotSupportedException($"未対応のオペコード 0x{opcode:X2}");
+            private void HandleUnimplementedOpcode(byte opcode) =>
+                throw new NotSupportedException($"未対応のオペコード 0x{opcode:X2}");
         }
     }
 }

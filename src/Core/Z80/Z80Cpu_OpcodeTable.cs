@@ -65,7 +65,12 @@ namespace RetroEmu
                 ),
             ];
 
-            private static readonly MicroCycle[] IntIm0Cycles = [InterruptAcknowledge(7, static c => AcceptIm0Vector(c))];
+            private static readonly MicroCycle[] IntIm0Cycles = [
+                InterruptAcknowledge(
+                    7,
+                    static c => AcceptIm0Vector(c)
+                ),
+            ];
 
             private static readonly MicroCycle[] IntIm1Cycles = [
                 InterruptAcknowledge(

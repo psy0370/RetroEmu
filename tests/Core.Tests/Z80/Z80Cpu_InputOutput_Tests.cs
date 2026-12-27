@@ -567,7 +567,14 @@ namespace RetroEmu
                     // 16〜20 Tステート目：メモリの書き込みが完了し、Internalへ遷移
                     for (var t = 16; t <= 20; t++)
                     {
-                        TestHelper.AssertCycle(cpu, MachineCycleKind.Internal, t - 16, 5, pc: (ushort)(pc + 2), r: 0x02);
+                        TestHelper.AssertCycle(
+                            cpu,
+                            MachineCycleKind.Internal,
+                            t - 16,
+                            5,
+                            pc: (ushort)(pc + 2),
+                            r: 0x02
+                        );
                         Assert.Equal(expectedB, cpu.State.B);
                         Assert.Equal((byte)bc, cpu.State.C);
                         Assert.Equal(expectedHl, cpu.State.HL);

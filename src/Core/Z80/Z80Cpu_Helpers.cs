@@ -82,7 +82,8 @@ namespace RetroEmu
 
             private byte ApplyRld(byte value)
             {
-                var (result, newValue) = ((byte)((_state.A & 0xf0) | (value >> 4)), (byte)((value << 4) | (_state.A & 0x0f)));
+                var (result, newValue) =
+                    ((byte)((_state.A & 0xf0) | (value >> 4)), (byte)((value << 4) | (_state.A & 0x0f)));
                 SetValueBasedFlags(result);
                 SetParityFlags(result);
                 _state.A = result;
@@ -92,7 +93,8 @@ namespace RetroEmu
 
             private byte ApplyRrd(byte value)
             {
-                var (result, newValue) = ((byte)((_state.A & 0xf0) | (value & 0x0f)), (byte)((_state.A << 4) | (value >> 4)));
+                var (result, newValue) =
+                    ((byte)((_state.A & 0xf0) | (value & 0x0f)), (byte)((_state.A << 4) | (value >> 4)));
                 SetValueBasedFlags(result);
                 SetParityFlags(result);
                 _state.A = result;
@@ -152,7 +154,11 @@ namespace RetroEmu
             }
 
             private void ApplyAdd16High(Register16 register, byte value, bool withOverflow = false) =>
-                _state.SetRegisterHigh(register, ApplyAddOrAdcHigh(_state.GetRegisterHigh(register), value, withOverflow));
+                _state.SetRegisterHigh(register, ApplyAddOrAdcHigh(
+                    _state.GetRegisterHigh(register),
+                    value,
+                    withOverflow
+                ));
 
             private void ApplySbcHlLow(Register16 source, bool withCarry = false)
             {
@@ -226,11 +232,13 @@ namespace RetroEmu
 
             private byte ApplyRlc(byte value) => ApplyRotate((value << 1) | (value >> 7), (value & 0x80) != 0);
 
-            private byte ApplyRl(byte value) => ApplyRotate((value << 1) | (_state.Carry ? 0x01 : 0), (value & 0x80) != 0);
+            private byte ApplyRl(byte value) =>
+                ApplyRotate((value << 1) | (_state.Carry ? 0x01 : 0), (value & 0x80) != 0);
 
             private byte ApplyRrc(byte value) => ApplyRotate((value >> 1) | (value << 7), (value & 0x01) != 0);
 
-            private byte ApplyRr(byte value) => ApplyRotate((value >> 1) | (_state.Carry ? 0x80 : 0), (value & 0x01) != 0);
+            private byte ApplyRr(byte value) =>
+                ApplyRotate((value >> 1) | (_state.Carry ? 0x80 : 0), (value & 0x01) != 0);
 
             private byte ApplySla(byte value) => ApplyRotate(value << 1, (value & 0x80) != 0);
 
@@ -453,7 +461,8 @@ namespace RetroEmu
                 _state.Y = (value & 0x02) != 0;
             }
 
-            private void ApplyParityFlag(byte value) => _state.ParityOverflow = (BitOperations.PopCount(value) & 0x01) == 0;
+            private void ApplyParityFlag(byte value) =>
+                _state.ParityOverflow = (BitOperations.PopCount(value) & 0x01) == 0;
 
             private bool CheckCondition(Condition condition)
             {
