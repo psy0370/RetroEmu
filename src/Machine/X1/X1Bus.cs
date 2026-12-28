@@ -18,11 +18,12 @@ namespace RetroEmu
 
             private readonly byte[] _ipl = new byte[4096];
 
-            private readonly byte[] _font = new byte[2048];
+            private readonly byte[] _cgrom = new byte[2048];
 
             private readonly byte[] _memory = new byte[ushort.MaxValue + 1];
 
             private readonly byte[] _textAttribute = new byte[4096];
+
             private readonly byte[] _textVram = new byte[4096];
 
             private readonly Func<ushort, byte>[] _ioRead = new Func<ushort, byte>[ushort.MaxValue + 1];
@@ -35,9 +36,11 @@ namespace RetroEmu
 
             private bool _isIplSelected = true;
 
-            public IReadOnlyList<byte> TextAttribute => _textAttribute;
+            public ReadOnlyMemory<byte> Cgrom => _cgrom;
 
-            public IReadOnlyList<byte> TextVram => _textVram;
+            public ReadOnlyMemory<byte> TextAttribute => _textAttribute;
+
+            public ReadOnlyMemory<byte> TextVram => _textVram;
 
             public IReadOnlyDictionary<(ushort Port, char Direction), (int Count, byte? LastData)> IoHistory =>
                 _ioHistory;
@@ -52,7 +55,7 @@ namespace RetroEmu
                 var fontPath = Path.Combine(romPath, FontRomName);
 
                 if (!AuditRomFile(_ipl, iplPath, IplRomHash, out var message) ||
-                    !AuditRomFile(_font, fontPath, FontRomHash, out message))
+                    !AuditRomFile(_cgrom, fontPath, FontRomHash, out message))
                 {
                     throw new InvalidDataException(message);
                 }
