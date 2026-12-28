@@ -1,0 +1,192 @@
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using RetroEmu.Core.Abstraction.Interface;
+
+namespace RetroEmu
+{
+    namespace Machine.X1
+    {
+        public class X1Bus : IMemoryBus, IIoBus
+        {
+            private const string IplRomName = "IPLROM.X1";
+
+            private const string IplRomHash = "e6295a523008688421991b651ab61de392b28c67bec9efbf040b0004e4b70a2a";
+
+            private const string FontRomName = "CGROM.X1";
+
+            private const string FontRomHash = "2ce875255d64002589831e68825fbb36b7827be538dd030ffabb907b3c07610b";
+
+            private readonly byte[] _ipl = new byte[4096];
+
+            private readonly byte[] _font = new byte[2048];
+
+            private readonly byte[] _memory = new byte[ushort.MaxValue + 1];
+
+            private readonly Func<ushort, byte>[] _ioRead = new Func<ushort, byte>[ushort.MaxValue + 1];
+
+            private readonly Action<ushort, byte>[] _ioWrite = new Action<ushort, byte>[ushort.MaxValue + 1];
+
+            private readonly Dictionary<(ushort Port, char Direction), (int Count, byte? LastData)> _ioHistory = [];
+
+            private readonly SubCpu80C49 _80c49 = new();
+
+            private bool _isIplSelected = true;
+
+            public IReadOnlyDictionary<(ushort Port, char Direction), (int Count, byte? LastData)> IoHistory =>
+                _ioHistory;
+
+            public Action<ushort, char, byte?>? OnUnhandledIo;
+
+            public X1Bus(string romPath)
+            {
+                ArgumentException.ThrowIfNullOrWhiteSpace(romPath);
+
+                var iplPath = Path.Combine(romPath, IplRomName);
+                var fontPath = Path.Combine(romPath, FontRomName);
+
+                if (!AuditRomFile(_ipl, iplPath, IplRomHash, out var message) ||
+                    !AuditRomFile(_font, fontPath, FontRomHash, out message))
+                {
+                    throw new InvalidDataException(message);
+                }
+
+                RegisterInternalIoProcess();
+            }
+
+            /// <inheritdoc/>
+            public byte ReadByte(ushort address) =>
+                (_isIplSelected && address <= 0x7fff) ? _ipl[address & 0x0fff] : _memory[address];
+
+            /// <inheritdoc/>
+            public void WriteByte(ushort address, byte value) => _memory[address] = value;
+
+            /// <inheritdoc/>
+            public byte ReadIo(ushort port)
+            {
+                if (_ioRead[port] is null)
+                {
+                    AddIoHistory(port, 'r', null);
+                    return 0xff;
+                }
+                return _ioRead[port].Invoke(port);
+            }
+
+            /// <inheritdoc/>
+            public void WriteIo(ushort port, byte value)
+            {
+                if (_ioWrite[port] is null)
+                {
+                    AddIoHistory(port, 'w', value);
+                    return;
+                }
+                _ioWrite[port].Invoke(port, value);
+            }
+
+            /// <summary>
+            /// IPL選択時にM1サイクルに挿入するウェイトを供給します。
+            /// </summary>
+            /// <returns>IPL選択時に1、それ以外で0</returns>
+            public int GetM1WaitStates() => _isIplSelected ? 1 : 0;
+
+            /// <summary>
+            /// ポート番号の入出力処理を登録します。
+            /// </summary>
+            /// <param name="startPort">開始ポート番号</param>
+            /// <param name="endPort">終了ポート番号</param>
+            /// <param name="read">登録する入力処理</param>
+            /// <param name="write">登録する出力処理</param>
+            public void RegisterIoProcess(
+                ushort startPort,
+                ushort? endPort = null,
+                Func<ushort, byte>? read = null,
+                Action<ushort, byte>? write = null
+            )
+            {
+                for (int port = startPort; port <= (endPort ?? startPort); port++)
+                {
+                    if (read is not null)
+                    {
+                        _ioRead[port] = read;
+                    }
+                    if (write is not null)
+                    {
+                        _ioWrite[port] = write;
+                    }
+                }
+            }
+
+            private static bool AuditRomFile(byte[] buffer, string romFilePath, string hash, out string message)
+            {
+                message = string.Empty;
+
+                try
+                {
+                    var fileInfo = new FileInfo(romFilePath);
+
+                    if (!fileInfo.Exists)
+                    {
+                        message = $"ファイルが見つかりません。\n{romFilePath}";
+                        return false;
+                    }
+                    if (fileInfo.Length != buffer.Length)
+                    {
+                        message = $"ファイルサイズが異なります。\n{romFilePath}";
+                        return false;
+                    }
+
+                    using var stream = fileInfo.OpenRead();
+                    stream.ReadExactly(buffer);
+
+                    var actualHash = Convert.ToHexString(SHA256.HashData(buffer));
+                    if (!string.Equals(actualHash, hash, StringComparison.OrdinalIgnoreCase))
+                    {
+                        message = $"ファイルのハッシュ値が異なります。\n{romFilePath}\n{hash} => {actualHash}";
+                        return false;
+                    }
+                }
+                catch
+                {
+                    message = $"ファイル読み込み中に例外が発生しました。\n{romFilePath}";
+                    return false;
+                }
+
+                return true;
+            }
+
+            private void AddIoHistory(ushort port, char direction, byte? data)
+            {
+                ref var record = ref CollectionsMarshal.GetValueRefOrAddDefault(
+                    _ioHistory,
+                    (port, direction),
+                    out var exists
+                );
+
+                if (exists)
+                {
+                    record.Count++;
+                }
+                else
+                {
+                    record.Count = 1;
+                }
+
+                record.LastData = data;
+
+                OnUnhandledIo?.Invoke(port, direction, data);
+            }
+
+            private void RegisterInternalIoProcess()
+            {
+                RegisterIoProcess(
+                    0x1900,
+                    read: p => _80c49.ReadPort1900(),
+                    write: (p, v) => _80c49.WritePort1900(v)
+                );
+                RegisterIoProcess(0x1a01, read: p => _80c49.ReadPort1a01());
+
+                RegisterIoProcess(0x1d00, 0x1dff, write: (p, v) => _isIplSelected = false);
+                RegisterIoProcess(0x1e00, 0x1eff, write: (p, v) => _isIplSelected = true);
+            }
+        }
+    }
+}

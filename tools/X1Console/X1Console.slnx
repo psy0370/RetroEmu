@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="../../src/Core/Abstraction/Abstraction.csproj" />
+  <Project Path="../../src/Core/Z80/Z80.csproj" />
+  <Project Path="../../src/Machine/X1/X1.csproj" />
   <Project Path="X1Console/X1Console.csproj" />
 </Solution>
