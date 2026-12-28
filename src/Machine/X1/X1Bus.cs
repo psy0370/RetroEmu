@@ -22,15 +22,22 @@ namespace RetroEmu
 
             private readonly byte[] _memory = new byte[ushort.MaxValue + 1];
 
+            private readonly byte[] _textAttribute = new byte[4096];
+            private readonly byte[] _textVram = new byte[4096];
+
             private readonly Func<ushort, byte>[] _ioRead = new Func<ushort, byte>[ushort.MaxValue + 1];
 
             private readonly Action<ushort, byte>[] _ioWrite = new Action<ushort, byte>[ushort.MaxValue + 1];
 
             private readonly Dictionary<(ushort Port, char Direction), (int Count, byte? LastData)> _ioHistory = [];
 
-            private readonly SubCpu80C49 _80c49 = new();
+            private readonly SubCpu80C49 _subCpu80c49 = new();
 
             private bool _isIplSelected = true;
+
+            public IReadOnlyList<byte> TextAttribute => _textAttribute;
+
+            public IReadOnlyList<byte> TextVram => _textVram;
 
             public IReadOnlyDictionary<(ushort Port, char Direction), (int Count, byte? LastData)> IoHistory =>
                 _ioHistory;
@@ -179,13 +186,26 @@ namespace RetroEmu
             {
                 RegisterIoProcess(
                     0x1900,
-                    read: p => _80c49.ReadPort1900(),
-                    write: (p, v) => _80c49.WritePort1900(v)
+                    read: p => _subCpu80c49.ReadPort1900(),
+                    write: (p, v) => _subCpu80c49.WritePort1900(v)
                 );
-                RegisterIoProcess(0x1a01, read: p => _80c49.ReadPort1a01());
+                RegisterIoProcess(0x1a01, read: p => _subCpu80c49.ReadPort1a01());
 
                 RegisterIoProcess(0x1d00, 0x1dff, write: (p, v) => _isIplSelected = false);
                 RegisterIoProcess(0x1e00, 0x1eff, write: (p, v) => _isIplSelected = true);
+
+                RegisterIoProcess(
+                    0x2000,
+                    0x2fff,
+                    p => _textAttribute[p - 0x2000],
+                    (p, v) => _textAttribute[p - 0x2000] = v
+                );
+                RegisterIoProcess(
+                    0x3000,
+                    0x3fff,
+                    p => _textVram[p - 0x3000],
+                    (p, v) => _textVram[p - 0x3000] = v
+                );
             }
         }
     }

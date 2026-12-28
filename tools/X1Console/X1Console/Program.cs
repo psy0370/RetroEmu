@@ -31,6 +31,12 @@ namespace X1Console
                 cpu.Tick();
             }
             writer.Flush();
+
+            var text = System.Text.Encoding.ASCII.GetString([.. bus.TextVram]).Chunk(40).Take(25);
+            foreach (var line in text)
+            {
+                Console.WriteLine(line);
+            }
         }
     }
 }
