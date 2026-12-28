@@ -144,6 +144,8 @@ dotnet_diagnostic.SA0001.severity = none
 # XML ドキュメントのルール（SA1629 の「末尾はピリオド」など）は、日本語のコメントと合わないためカテゴリごと無効化
 dotnet_analyzer_diagnostic.category-StyleCop.CSharp.DocumentationRules.severity = none
 
+dotnet_diagnostic.IDE0047.severity = none
+
 # ==========================================
 # 6. 式形式メンバー（1 つの式で書けるものはアローにする提案）
 # ==========================================

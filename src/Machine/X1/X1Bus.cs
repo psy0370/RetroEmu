@@ -32,7 +32,7 @@ namespace RetroEmu
 
             private readonly Dictionary<(ushort Port, char Direction), (int Count, byte? LastData)> _ioHistory = [];
 
-            private readonly SubCpu80C49 _subCpu80c49 = new();
+            private readonly SubCpu80C49 _subCpu80c49;
 
             private bool _isIplSelected = true;
 
@@ -60,6 +60,7 @@ namespace RetroEmu
                     throw new InvalidDataException(message);
                 }
 
+                _subCpu80c49 = new SubCpu80C49();
                 RegisterInternalIoProcess();
             }
 

@@ -113,6 +113,22 @@ namespace RetroEmu
                     case 0xeb:
                         QueueCassettSensor();
                         break;
+
+                    case 0xec:
+                        SetCalendar();
+                        break;
+
+                    case 0xed:
+                        QueueCalendar();
+                        break;
+
+                    case 0xee:
+                        SetTime();
+                        break;
+
+                    case 0xef:
+                        QueueTime();
+                        break;
                 }
             }
 
@@ -150,6 +166,66 @@ namespace RetroEmu
 
                 _outQueue.Enqueue((byte)cassettSensor);
             }
+
+            // カレンダーデータ
+            // 1バイト目 = 年
+            // D7 D6 D5 D4 D3 D2 D1 D0
+            // └─────────┘ └─────────┘
+            //   10の位       1の位
+            //
+            // 2バイト目 = 月（1H:1月～cH:12月）、曜日（0H:日～6H:土）
+            // D7 D6 D5 D4 D3 D2 D1 D0
+            // └─────────┘ ☒ └──────┘
+            //     月           曜日
+            //
+            // 3バイト目 = 日
+            // D7 D6 D5 D4 D3 D2 D1 D0
+            // └─────────┘ └─────────┘
+            //   10の位       1の位
+            private void SetCalendar()
+            {
+                // TimeProviderを導入するまではセットしない
+            }
+
+            private void QueueCalendar()
+            {
+                var date = GetNow();
+                _outQueue.Enqueue(ConvertBcd(date.Year % 100));
+                _outQueue.Enqueue((byte)((date.Month << 4) | (int)date.DayOfWeek));
+                _outQueue.Enqueue(ConvertBcd(date.Day));
+            }
+
+            // 時計データ
+            // 1バイト目 = 時
+            // D7 D6 D5 D4 D3 D2 D1 D0
+            // └─────────┘ └─────────┘
+            //   10の位       1の位
+            //
+            // 2バイト目 = 分
+            // D7 D6 D5 D4 D3 D2 D1 D0
+            // ☒ └──────┘ └─────────┘
+            //     10の位     1の位
+            //
+            // 3バイト目 = 秒
+            // D7 D6 D5 D4 D3 D2 D1 D0
+            // ☒ └──────┘ └─────────┘
+            //     10の位     1の位
+            private void SetTime()
+            {
+                // TimeProviderを導入するまではセットしない
+            }
+
+            private void QueueTime()
+            {
+                var date = GetNow();
+                _outQueue.Enqueue(ConvertBcd(date.Hour));
+                _outQueue.Enqueue(ConvertBcd(date.Minute));
+                _outQueue.Enqueue(ConvertBcd(date.Second));
+            }
+
+            private static DateTimeOffset GetNow() => new(DateTime.Now);
+
+            private static byte ConvertBcd(int value) => (byte)(((value / 10) << 4) | (value % 10));
         }
     }
 }
