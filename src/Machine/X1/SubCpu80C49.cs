@@ -4,14 +4,57 @@ namespace RetroEmu
     {
         public class SubCpu80C49
         {
-            private readonly Queue<byte> _inQueue = [];
+            private enum RxState
+            {
+                Command,
+                Argument,
+            }
+
             private readonly Queue<byte> _outQueue = [];
 
-            public void WritePort1900(byte val)
+            private readonly Dictionary<byte, int> _commandTable = new()
             {
-                _inQueue.Enqueue(val);
-                ProcessCommands();
-            }
+                [0xd0] = 6, // タイマー0セット
+                [0xd1] = 6, // タイマー1セット
+                [0xd2] = 6, // タイマー2セット
+                [0xd3] = 6, // タイマー3セット
+                [0xd4] = 6, // タイマー4セット
+                [0xd5] = 6, // タイマー5セット
+                [0xd6] = 6, // タイマー6セット
+                [0xd7] = 6, // タイマー7セット
+                [0xd8] = 0, // タイマー0読み出し
+                [0xd9] = 0, // タイマー1読み出し
+                [0xda] = 0, // タイマー2読み出し
+                [0xdb] = 0, // タイマー3読み出し
+                [0xdc] = 0, // タイマー4読み出し
+                [0xdd] = 0, // タイマー5読み出し
+                [0xde] = 0, // タイマー6読み出し
+                [0xdf] = 0, // タイマー7読み出し
+                [0xe3] = 0, // ゲームキーデータ読み出し
+                [0xe4] = 1, // キー入力割り込みベクタセット
+                [0xe6] = 0, // キーデータ読み出し
+                [0xe7] = 1, // TVコントロール
+                [0xe8] = 0, // TVコントロール読み出し
+                [0xe9] = 1, // カセットデッキコントロール
+                [0xea] = 0, // カセットデッキ状態読み出し
+                [0xeb] = 0, // カセットセンサー読み出し
+                [0xec] = 3, // カレンダーセット
+                [0xed] = 0, // カレンダー読み出し
+                [0xee] = 3, // 時計セット
+                [0xef] = 0, // 時計読み出し
+            };
+
+            private RxState _rxState = RxState.Command;
+
+            private byte _activeCommand = 0x00;
+
+            private int _requiredLength = 0;
+
+            private int _receivedLength = 0;
+
+            private byte[] _argumentBuffer = new byte[6];
+
+            public void WritePort1900(byte val) => ProcessInputData(val);
 
             public byte ReadPort1900()
             {
@@ -24,31 +67,52 @@ namespace RetroEmu
 
             public byte ReadPort1a01() => (byte)(_outQueue.Count > 0 ? 0x00 : 0x20);
 
-            private void ProcessCommands()
+            private void ProcessInputData(byte val)
             {
-                while (_inQueue.Count > 0)
+                if (_rxState == RxState.Argument)
                 {
-                    var cmd = _inQueue.Peek();
-                    _inQueue.Dequeue();
-
-                    switch (cmd)
+                    _argumentBuffer[_receivedLength] = val;
+                    if (++_receivedLength == _requiredLength)
                     {
-                        case 0xe6:
-                            QueueKeyData();
-                            break;
-
-                        case 0xe8:
-                            _outQueue.Enqueue(0x04);
-                            break;
-
-                        case 0xeb:
-                            QueueCassettSensor();
-                            break;
-
-                        default:
-                            Console.WriteLine($"Unknown SubCPU cmd: 0x{cmd:X2}");
-                            break;
+                        _rxState = RxState.Command;
+                        _receivedLength = 0;
+                        ExecuteCommand();
                     }
+                    return;
+                }
+                if (_commandTable.TryGetValue(val, out var required))
+                {
+                    _activeCommand = val;
+                    if (required > 0)
+                    {
+                        _requiredLength = required;
+                        _rxState = RxState.Argument;
+                    }
+                    else
+                    {
+                        ExecuteCommand();
+                    }
+                    return;
+                }
+
+                Console.WriteLine($"Unknown SubCPU cmd: 0x{val:X2}");
+            }
+
+            private void ExecuteCommand()
+            {
+                switch (_activeCommand)
+                {
+                    case 0xe6:
+                        QueueKeyData();
+                        break;
+
+                    case 0xe8:
+                        _outQueue.Enqueue(0x04);
+                        break;
+
+                    case 0xeb:
+                        QueueCassettSensor();
+                        break;
                 }
             }
 
