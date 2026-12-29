@@ -1,0 +1,98 @@
+using System.Diagnostics;
+using RetroEmu.Core.Z80;
+
+namespace RetroEmu
+{
+    namespace Machine.X1
+    {
+        public class X1Machine
+        {
+            public event Action<string>? OnUnhandledIo;
+
+            public ReadOnlySpan<byte> TextVram => _bus.TextVram.Span;
+
+            private const double Clock = 4.0 * 1000000;
+
+            private const double Fps = 60.0;
+
+            private const double CpuTicksPerFrame = Clock / Fps;
+
+            private readonly X1Keyboard _keyboard;
+
+            private readonly X1Screen _screen;
+
+            private readonly SubCpu80C49 _subCpu80C49;
+
+            private readonly X1Bus _bus;
+
+            private readonly Z80Cpu _cpu;
+
+            private readonly long _frequency;
+
+            private readonly double _frameIntervalTicks;
+
+            private double _cycleCarry = 0.0;
+
+            private double _nextFrameTick;
+
+            public X1Machine(string biosPath, Func<X1Key, bool> inputFunc)
+            {
+                _keyboard = new X1Keyboard(inputFunc);
+                _subCpu80C49 = new SubCpu80C49(_keyboard);
+                _bus = new X1Bus(biosPath, _subCpu80C49);
+                _screen = new X1Screen(_bus.TextAttribute, _bus.TextVram, _bus.Cgrom);
+
+                _cpu = new Z80Cpu(_bus, _bus)
+                {
+                    FetchM1WaitStates = _bus.GetM1WaitStates,
+                };
+                _cpu.Reset();
+
+                _frequency = Stopwatch.Frequency;
+                _frameIntervalTicks = _frequency / Fps;
+                _nextFrameTick = Stopwatch.GetTimestamp();
+
+                _bus.OnUnhandledIo += (p, d, v) => OnUnhandledIo?.Invoke($"{_cpu.State.PC:X4}:{p:X4}:{d}:{v:X2}");
+            }
+
+            public void Frame()
+            {
+                _keyboard.PollKeys();
+
+                var budget = CpuTicksPerFrame + _cycleCarry;
+                var cpuTicks = (int)budget;
+                _cycleCarry = budget - cpuTicks;
+
+                for (var i = 0; i < cpuTicks; i++)
+                {
+                    _cpu.Tick();
+                }
+
+                _nextFrameTick += _frameIntervalTicks;
+            }
+
+            public void WaitForNextFrame()
+            {
+                while (Stopwatch.GetTimestamp() < _nextFrameTick)
+                {
+                    var remainingTicks = _nextFrameTick - Stopwatch.GetTimestamp();
+                    var remainingMs = remainingTicks * 1000.0 / _frequency;
+                    if (remainingMs > 2.0)
+                    {
+                        Thread.Sleep(1);
+                    }
+                    else
+                    {
+                        Thread.SpinWait(50);
+                    }
+                }
+
+                var now = Stopwatch.GetTimestamp();
+                if (now - _nextFrameTick > _frameIntervalTicks * 2)
+                {
+                    _nextFrameTick = now;
+                }
+            }
+        }
+    }
+}

@@ -1,7 +1,4 @@
-﻿using System.Runtime.InteropServices;
-using RetroEmu.Core.Z80;
-using RetroEmu.Machine.X1;
-using SkiaSharp;
+﻿using RetroEmu.Machine.X1;
 
 namespace X1Console
 {
@@ -18,43 +15,73 @@ namespace X1Console
             var biosPath = args[0];
             Console.WriteLine($"BIOS のパス: {biosPath}\n");
 
-            var bus = new X1Bus(biosPath);
-            var screen = new X1Screen(bus.TextAttribute, bus.TextVram, bus.Cgrom);
-            var cpu = new Z80Cpu(bus, bus)
+            X1Machine? machine;
+            try
             {
-                FetchM1WaitStates = bus.GetM1WaitStates,
+                machine = new X1Machine(biosPath, Input.IsKeyDown);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"{ex.Message}\n{ex.StackTrace}");
+                return;
+            }
+
+            using var tokenSource = new CancellationTokenSource();
+            Console.CancelKeyPress += (_, e) =>
+            {
+                e.Cancel = true; // プロセス即死を防いで finally のカーソル復帰を通す
+                tokenSource.Cancel();
             };
-            cpu.Reset();
 
             var logPath = Path.Combine(AppContext.BaseDirectory, "iohistory.log");
             using var writer = File.CreateText(logPath);
-            bus.OnUnhandledIo = (p, d, v) => writer.WriteLine($"{cpu.State.PC:X4}:{p:X4}:{d}:{v:X2}");
-            for (var i = 0; i <= 50000000; i++)
+            writer.AutoFlush = true;
+            machine.OnUnhandledIo += t => writer.WriteLine(t);
+
+            var loopTask = Task.Run(() => EmulationLoop(machine, tokenSource.Token));
+
+            while (!tokenSource.IsCancellationRequested)
             {
-                cpu.Tick();
+                try
+                {
+                    if (Console.KeyAvailable)
+                    {
+                        var key = Console.ReadKey(intercept: true);
+                        if (key.Key == ConsoleKey.Escape)
+                        {
+                            tokenSource.Cancel();
+                            break;
+                        }
+                    }
+                }
+                catch (InvalidOperationException)
+                {
+                    break;
+                }
+
+                Thread.Sleep(50);
             }
-            writer.Flush();
 
-            screen.Render();
+            loopTask.Wait();
+        }
 
-            using var bitmap = new SKBitmap(
-                X1Screen.Width,
-                X1Screen.Height * 2,
-                SKColorType.Bgra8888,
-                SKAlphaType.Opaque
-            );
-            var bitmapSpan = bitmap.GetPixelSpan();
-            for (var y = 0; y < X1Screen.Height; y++)
+        private static void EmulationLoop(X1Machine machine, CancellationToken token)
+        {
+            Console.Write("\x1b[?1049h\x1b[?25l\x1b[2J\x1b[H");
+
+            try
             {
-                var srcSpan = MemoryMarshal.AsBytes(screen.Buffer.Slice(y * X1Screen.Width, X1Screen.Width));
-                srcSpan.CopyTo(bitmapSpan.Slice(y * 2 * bitmap.RowBytes, bitmap.RowBytes));
-                srcSpan.CopyTo(bitmapSpan.Slice(((y * 2) + 1) * bitmap.RowBytes, bitmap.RowBytes));
+                while (!token.IsCancellationRequested)
+                {
+                    machine.Frame();
+                    machine.WaitForNextFrame();
+                    Screen.Render(machine.TextVram);
+                }
             }
-
-            var imagePath = Path.Combine(AppContext.BaseDirectory, "screenshot.png");
-            using var data = bitmap.Encode(SKEncodedImageFormat.Png, 100);
-            using var stream = File.Create(imagePath);
-            data.SaveTo(stream);
+            finally
+            {
+                Console.Write("\x1b[0m\x1b[?25h\x1b[?1049l");
+            }
         }
     }
 }

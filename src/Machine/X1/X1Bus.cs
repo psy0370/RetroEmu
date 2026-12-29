@@ -8,6 +8,17 @@ namespace RetroEmu
     {
         public class X1Bus : IMemoryBus, IIoBus
         {
+            public event Action<ushort, char, byte?>? OnUnhandledIo;
+
+            public ReadOnlyMemory<byte> Cgrom => _cgrom;
+
+            public ReadOnlyMemory<byte> TextAttribute => _textAttribute;
+
+            public ReadOnlyMemory<byte> TextVram => _textVram;
+
+            public IReadOnlyDictionary<(ushort Port, char Direction), (int Count, byte? LastData)> IoHistory =>
+                _ioHistory;
+
             private const string IplRomName = "IPLROM.X1";
 
             private const string IplRomHash = "e6295a523008688421991b651ab61de392b28c67bec9efbf040b0004e4b70a2a";
@@ -36,18 +47,7 @@ namespace RetroEmu
 
             private bool _isIplSelected = true;
 
-            public ReadOnlyMemory<byte> Cgrom => _cgrom;
-
-            public ReadOnlyMemory<byte> TextAttribute => _textAttribute;
-
-            public ReadOnlyMemory<byte> TextVram => _textVram;
-
-            public IReadOnlyDictionary<(ushort Port, char Direction), (int Count, byte? LastData)> IoHistory =>
-                _ioHistory;
-
-            public Action<ushort, char, byte?>? OnUnhandledIo;
-
-            public X1Bus(string romPath)
+            public X1Bus(string romPath, SubCpu80C49 subCpu80c49)
             {
                 ArgumentException.ThrowIfNullOrWhiteSpace(romPath);
 
@@ -60,7 +60,7 @@ namespace RetroEmu
                     throw new InvalidDataException(message);
                 }
 
-                _subCpu80c49 = new SubCpu80C49();
+                _subCpu80c49 = subCpu80c49;
                 RegisterInternalIoProcess();
             }
 
