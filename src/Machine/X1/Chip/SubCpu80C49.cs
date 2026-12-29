@@ -82,7 +82,7 @@ namespace RetroEmu
                 return 0xff;
             }
 
-            public void WritePort1900(byte val) => ProcessInputData(val);
+            public void WritePort1900(byte value) => ProcessInputData(value);
 
             public byte ReadPort1900()
             {
@@ -95,11 +95,11 @@ namespace RetroEmu
 
             public byte ReadPort1a01() => (byte)(_outQueue.Count > 0 ? 0x00 : 0x20);
 
-            private void ProcessInputData(byte val)
+            private void ProcessInputData(byte value)
             {
                 if (_rxState == RxState.Argument)
                 {
-                    _argumentBuffer[_receivedLength] = val;
+                    _argumentBuffer[_receivedLength] = value;
                     if (++_receivedLength == _requiredLength)
                     {
                         _rxState = RxState.Command;
@@ -108,9 +108,9 @@ namespace RetroEmu
                     }
                     return;
                 }
-                if (_commandTable.TryGetValue(val, out var required))
+                if (_commandTable.TryGetValue(value, out var required))
                 {
-                    _activeCommand = val;
+                    _activeCommand = value;
                     if (required > 0)
                     {
                         _requiredLength = required;
@@ -123,7 +123,7 @@ namespace RetroEmu
                     return;
                 }
 
-                Console.WriteLine($"Unknown SubCPU cmd: 0x{val:X2}");
+                Console.WriteLine($"Unknown SubCPU cmd: 0x{value:X2}");
             }
 
             private void ExecuteCommand()
