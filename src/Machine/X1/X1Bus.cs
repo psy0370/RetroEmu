@@ -55,11 +55,8 @@ namespace RetroEmu
                 var iplPath = Path.Combine(romPath, IplRomName);
                 var fontPath = Path.Combine(romPath, FontRomName);
 
-                if (!AuditRomFile(_ipl, iplPath, IplRomHash, out var message) ||
-                    !AuditRomFile(_cgrom, fontPath, FontRomHash, out message))
-                {
-                    throw new InvalidDataException(message);
-                }
+                LoadRomFile(_ipl, iplPath, IplRomHash);
+                LoadRomFile(_cgrom, fontPath, FontRomHash);
 
                 _subCpu80c49 = subCpu80c49;
                 RegisterInternalIoProcess();
@@ -127,23 +124,17 @@ namespace RetroEmu
                 }
             }
 
-            private static bool AuditRomFile(byte[] buffer, string romFilePath, string hash, out string message)
-            {
-                message = string.Empty;
-
-                try
+            private static void LoadRomFile(byte[] buffer, string romFilePath, string hash)
                 {
                     var fileInfo = new FileInfo(romFilePath);
 
                     if (!fileInfo.Exists)
                     {
-                        message = $"ファイルが見つかりません。\n{romFilePath}";
-                        return false;
+                    throw new InvalidDataException($"ファイルが見つかりません。\n{romFilePath}");
                     }
                     if (fileInfo.Length != buffer.Length)
                     {
-                        message = $"ファイルサイズが異なります。\n{romFilePath}";
-                        return false;
+                    throw new InvalidDataException($"ファイルサイズが異なります。\n{romFilePath}");
                     }
 
                     using var stream = fileInfo.OpenRead();
@@ -152,17 +143,10 @@ namespace RetroEmu
                     var actualHash = Convert.ToHexString(SHA256.HashData(buffer));
                     if (!string.Equals(actualHash, hash, StringComparison.OrdinalIgnoreCase))
                     {
-                        message = $"ファイルのハッシュ値が異なります。\n{romFilePath}\n{hash} => {actualHash}";
-                        return false;
-                    }
+                    throw new InvalidDataException(
+                        $"ファイルのハッシュ値が異なります。\n{romFilePath}\n{hash} => {actualHash}"
+                    );
                 }
-                catch
-                {
-                    message = $"ファイル読み込み中に例外が発生しました。\n{romFilePath}";
-                    return false;
-                }
-
-                return true;
             }
 
             private void AddIoHistory(ushort port, char direction, byte? data)
