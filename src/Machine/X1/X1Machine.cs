@@ -1,5 +1,7 @@
 using System.Diagnostics;
 using RetroEmu.Core.Z80;
+using RetroEmu.Machine.X1.Chip;
+using RetroEmu.Machine.X1.Hardware;
 
 namespace RetroEmu
 {

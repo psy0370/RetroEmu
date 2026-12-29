@@ -1,6 +1,8 @@
+using RetroEmu.Machine.X1.Hardware;
+
 namespace RetroEmu
 {
-    namespace Machine.X1
+    namespace Machine.X1.Chip
     {
         public class SubCpu80C49
         {

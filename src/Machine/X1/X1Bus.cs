@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using RetroEmu.Core.Abstraction.Interface;
+using RetroEmu.Machine.X1.Chip;
 
 namespace RetroEmu
 {

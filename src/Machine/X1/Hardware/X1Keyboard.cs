@@ -1,6 +1,6 @@
 namespace RetroEmu
 {
-    namespace Machine.X1
+    namespace Machine.X1.Hardware
     {
         public enum X1Key : int
         {

@@ -1,5 +1,5 @@
 using System.Runtime.InteropServices;
-using RetroEmu.Machine.X1;
+using RetroEmu.Machine.X1.Hardware;
 
 namespace X1Console
 {
