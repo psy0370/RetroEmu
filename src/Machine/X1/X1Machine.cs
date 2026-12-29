@@ -45,6 +45,7 @@ namespace RetroEmu
                 _cpu = new Z80Cpu(_bus, _bus)
                 {
                     FetchM1WaitStates = _bus.GetM1WaitStates,
+                    FetchInterruptVector = _subCpu80C49.AcknowledgeInterrupt,
                 };
                 _cpu.Reset();
 
@@ -52,6 +53,7 @@ namespace RetroEmu
                 _frameIntervalTicks = _frequency / Fps;
                 _nextFrameTick = Stopwatch.GetTimestamp();
 
+                _subCpu80C49.InterruptLineChanged += l => _cpu.IntLine = l;
                 _bus.OnUnhandledIo += (p, d, v) => OnUnhandledIo?.Invoke($"{_cpu.State.PC:X4}:{p:X4}:{d}:{v:X2}");
             }
 

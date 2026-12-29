@@ -111,6 +111,8 @@ namespace RetroEmu
 
         public class X1Keyboard
         {
+            public event Action? KeyInputInterrupt;
+
             private record struct KeyMapEntry(
                 X1Key X1Key,
                 byte Normal,
@@ -220,11 +222,15 @@ namespace RetroEmu
             private readonly Lock _lock = new();
 
             private byte _currentFunction = 0xff;
+
             private byte _currentAscii = 0x00;
+
             private X1Key _lastPressedKey = X1Key.None;
+
             private bool _wasCapsKeyDown = false;
-            private bool _hasInterruptPending = false;
+
             private bool _isCapsLock = false;
+
             // private bool _isKanaLock = false;
 
             public X1Keyboard(Func<X1Key, bool> inputFunc)
@@ -320,30 +326,19 @@ namespace RetroEmu
                     }
                 }
 
+                var isInterruptNeeded = false;
                 lock (_lock)
                 {
-                    // 前回と異なるキーが新たに押された瞬間（立ち上がり）を検出
-                    if (hasValidKey && _lastPressedKey != detectedKey)
-                    {
-                        _hasInterruptPending = true;
-                    }
+                    isInterruptNeeded = hasValidKey && _lastPressedKey != detectedKey;
 
                     _lastPressedKey = detectedKey;
                     _currentFunction = func;
                     _currentAscii = ascii;
                 }
-            }
 
-            public bool ConsumeInterruptRequest()
-            {
-                lock (_lock)
+                if (isInterruptNeeded)
                 {
-                    if (_hasInterruptPending)
-                    {
-                        _hasInterruptPending = false;
-                        return true;
-                    }
-                    return false;
+                    KeyInputInterrupt?.Invoke();
                 }
             }
 

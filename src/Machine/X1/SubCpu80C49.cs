@@ -10,6 +10,12 @@ namespace RetroEmu
                 Argument,
             }
 
+            public event Action<bool>? InterruptLineChanged;
+
+            public bool InterruptRequested { get; private set; }
+
+            public byte? KeyInputInterruptVector { get; private set; } = null;
+
             private readonly Queue<byte> _outQueue = [];
 
             private readonly Dictionary<byte, int> _commandTable = new()
@@ -60,6 +66,18 @@ namespace RetroEmu
             public SubCpu80C49(X1Keyboard keyboard)
             {
                 _keyboard = keyboard;
+                keyboard.KeyInputInterrupt += OnKeyInputInterrupt;
+            }
+
+            public byte AcknowledgeInterrupt()
+            {
+                if (InterruptRequested)
+                {
+                    SetInterruptRequested(false);
+                    return KeyInputInterruptVector ?? 0xff;
+                }
+
+                return 0xff;
             }
 
             public void WritePort1900(byte val) => ProcessInputData(val);
@@ -112,6 +130,10 @@ namespace RetroEmu
                 {
                     case 0xe3:
                         QueueGameKeyData();
+                        break;
+
+                    case 0xe4:
+                        SetKeyInputInterruptVector();
                         break;
 
                     case 0xe6:
@@ -174,6 +196,15 @@ namespace RetroEmu
 
                 _outQueue.Enqueue(function);
                 _outQueue.Enqueue(ascii);
+            }
+
+            private void SetKeyInputInterruptVector()
+            {
+                KeyInputInterruptVector = _argumentBuffer[0] == 0x00 ? null : _argumentBuffer[0];
+                if (KeyInputInterruptVector is null)
+                {
+                    SetInterruptRequested(false);
+                }
             }
 
             // カセットセンスデータ
@@ -250,6 +281,23 @@ namespace RetroEmu
             private static DateTimeOffset GetNow() => new(DateTime.Now);
 
             private static byte ConvertBcd(int value) => (byte)(((value / 10) << 4) | (value % 10));
+
+            private void OnKeyInputInterrupt()
+            {
+                if (KeyInputInterruptVector is not null)
+                {
+                    SetInterruptRequested(true);
+                }
+            }
+
+            private void SetInterruptRequested(bool value)
+            {
+                if (value != InterruptRequested)
+                {
+                    InterruptRequested = value;
+                    InterruptLineChanged?.Invoke(value);
+                }
+            }
         }
     }
 }
