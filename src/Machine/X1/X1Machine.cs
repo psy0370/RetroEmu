@@ -37,7 +37,9 @@ namespace RetroEmu
 
             private double _nextFrameTick;
 
-            public X1Machine(string biosPath, Func<X1Key, bool> inputFunc)
+            private long _totalTikcs;
+
+            public X1Machine(string biosPath, List<string> imagePath, Func<X1Key, bool> inputFunc)
             {
                 _keyboard = new X1Keyboard(inputFunc);
                 _subCpu80C49 = new SubCpu80C49(_keyboard);
@@ -70,6 +72,7 @@ namespace RetroEmu
                 for (var i = 0; i < cpuTicks; i++)
                 {
                     _cpu.Tick();
+                    _totalTikcs++;
                 }
 
                 _nextFrameTick += _frameIntervalTicks;
