@@ -20,6 +20,18 @@ namespace RetroEmu
 
             private readonly Queue<byte> _outQueue = [];
 
+            private readonly byte[,] _timer = new byte[,]
+            {
+                    { 0x00, 0x00, 0xff, 0xff, 0x0f, 0xff },
+                    { 0x00, 0x00, 0xff, 0xff, 0x0f, 0xff },
+                    { 0x00, 0x00, 0xff, 0xff, 0x0f, 0xff },
+                    { 0x00, 0x00, 0xff, 0xff, 0x0f, 0xff },
+                    { 0x00, 0x00, 0xff, 0xff, 0x0f, 0xff },
+                    { 0x00, 0x00, 0xff, 0xff, 0x0f, 0xff },
+                    { 0x00, 0x00, 0xff, 0xff, 0x0f, 0xff },
+                    { 0x00, 0x00, 0xff, 0xff, 0x0f, 0xff },
+            };
+
             private readonly Dictionary<byte, int> _commandTable = new()
             {
                 [0x00] = 0, // ダミー
@@ -130,6 +142,17 @@ namespace RetroEmu
             {
                 switch (_activeCommand)
                 {
+                    case 0xd8:
+                    case 0xd9:
+                    case 0xda:
+                    case 0xdb:
+                    case 0xdc:
+                    case 0xdd:
+                    case 0xde:
+                    case 0xdf:
+                        QueueTimer(_activeCommand - 0xd8);
+                        break;
+
                     case 0xe3:
                         QueueGameKeyData();
                         break;
@@ -165,6 +188,14 @@ namespace RetroEmu
                     case 0xef:
                         QueueTime();
                         break;
+                }
+            }
+
+            private void QueueTimer(int no)
+            {
+                for (var i = 0; i < 6; i++)
+                {
+                    _outQueue.Enqueue(_timer[no, i]);
                 }
             }
 
