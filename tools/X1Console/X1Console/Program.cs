@@ -15,10 +15,20 @@ namespace X1Console
             var biosPath = args[0];
             Console.WriteLine($"BIOS のパス: {biosPath}\n");
 
+            var imagePath = new List<string>();
+            if (args.Length > 1)
+            {
+                for (var i = 0; i < args.Length - 1 && i < 4; i++)
+                {
+                    imagePath.Add(args[i + 1]);
+                    Console.WriteLine($"ドライブ{i}のディスク: {imagePath[i]}\n");
+                }
+            }
+
             X1Machine? machine;
             try
             {
-                machine = new X1Machine(biosPath, Input.IsKeyDown);
+                machine = new X1Machine(biosPath, imagePath, Input.IsKeyDown);
             }
             catch (Exception ex)
             {

@@ -46,9 +46,11 @@ namespace RetroEmu
 
             private readonly SubCpu80C49 _subCpu80c49;
 
+            private readonly FdcMb8877 _fdcMb8877;
+
             private bool _isIplSelected = true;
 
-            public X1Bus(string romPath, SubCpu80C49 subCpu80c49)
+            public X1Bus(string romPath, SubCpu80C49 subCpu80c49, FdcMb8877 fdcMb8877)
             {
                 ArgumentException.ThrowIfNullOrWhiteSpace(romPath);
 
@@ -59,6 +61,7 @@ namespace RetroEmu
                 LoadRomFile(_cgrom, fontPath, FontRomHash);
 
                 _subCpu80c49 = subCpu80c49;
+                _fdcMb8877 = fdcMb8877;
                 RegisterInternalIoProcess();
             }
 
@@ -125,24 +128,24 @@ namespace RetroEmu
             }
 
             private static void LoadRomFile(byte[] buffer, string romFilePath, string hash)
+            {
+                var fileInfo = new FileInfo(romFilePath);
+
+                if (!fileInfo.Exists)
                 {
-                    var fileInfo = new FileInfo(romFilePath);
-
-                    if (!fileInfo.Exists)
-                    {
                     throw new InvalidDataException($"ファイルが見つかりません。\n{romFilePath}");
-                    }
-                    if (fileInfo.Length != buffer.Length)
-                    {
+                }
+                if (fileInfo.Length != buffer.Length)
+                {
                     throw new InvalidDataException($"ファイルサイズが異なります。\n{romFilePath}");
-                    }
+                }
 
-                    using var stream = fileInfo.OpenRead();
-                    stream.ReadExactly(buffer);
+                using var stream = fileInfo.OpenRead();
+                stream.ReadExactly(buffer);
 
-                    var actualHash = Convert.ToHexString(SHA256.HashData(buffer));
-                    if (!string.Equals(actualHash, hash, StringComparison.OrdinalIgnoreCase))
-                    {
+                var actualHash = Convert.ToHexString(SHA256.HashData(buffer));
+                if (!string.Equals(actualHash, hash, StringComparison.OrdinalIgnoreCase))
+                {
                     throw new InvalidDataException(
                         $"ファイルのハッシュ値が異なります。\n{romFilePath}\n{hash} => {actualHash}"
                     );
@@ -173,6 +176,28 @@ namespace RetroEmu
 
             private void RegisterInternalIoProcess()
             {
+                RegisterIoProcess(
+                    0x0ff8,
+                    read: p => _fdcMb8877.ReadPort0ff8(),
+                    write: (p, v) => _fdcMb8877.WritePort0ff8(v)
+                );
+                RegisterIoProcess(
+                    0x0ff9,
+                    read: p => _fdcMb8877.ReadPort0ff9(),
+                    write: (p, v) => _fdcMb8877.WritePort0ff9(v)
+                );
+                RegisterIoProcess(
+                    0x0ffa,
+                    read: p => _fdcMb8877.ReadPort0ffa(),
+                    write: (p, v) => _fdcMb8877.WritePort0ffa(v)
+                );
+                RegisterIoProcess(
+                    0x0ffb,
+                    read: p => _fdcMb8877.ReadPort0ffb(),
+                    write: (p, v) => _fdcMb8877.WritePort0ffb(v)
+                );
+                RegisterIoProcess(0x0ffc, write: (p, v) => _fdcMb8877.WritePort0ffc(v));
+
                 RegisterIoProcess(
                     0x1900,
                     read: p => _subCpu80c49.ReadPort1900(),

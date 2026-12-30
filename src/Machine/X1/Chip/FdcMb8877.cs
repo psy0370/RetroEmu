@@ -1,0 +1,539 @@
+using RetroEmu.Machine.X1.Media;
+
+namespace RetroEmu
+{
+    namespace Machine.X1.Chip
+    {
+        public class FdcMb8877
+        {
+            private enum CommandType
+            {
+                I,
+                II,
+                III,
+                IV,
+            }
+
+            private enum FdcCommand
+            {
+                Restore,
+                Seek,
+                Step,
+                StepIn,
+                StepOut,
+                ReadData,
+                WriteData,
+                ReadAddress,
+                ReadTrack,
+                WriteTrack,
+                ForceInterrupt,
+            }
+
+            public Func<long>? GetTotalTicks;
+
+            private const int CyclesPerRotation = 800000;
+
+            private const int IndexPulseWidthCycles = 12000;
+
+            private const int DriveMaxTrack = 42;
+
+            private readonly IFloppyDisk?[] _disk = new IFloppyDisk[4];
+
+            private readonly int[] _currentTrack = new int[4];
+
+            private bool _motorOn;
+
+            private long _ticksAtMotorOn;
+
+            private int _selectedSide;
+
+            private int _selectedDrive;
+
+            private byte[]? _sectorBuffer;
+
+            private int _sectorReadIndex;
+
+            private bool _multiRecord;
+
+            private bool _recordType;
+
+            private bool _seekError;
+
+            private bool _crcError;
+
+            private bool _recordNotFound;
+
+            private bool _lostData;
+
+            private bool _dataRequest;
+
+            private bool _isBusy;
+
+            private long _busyUntilTick;
+
+            private int _targetDrive;
+
+            private int _targetTrack;
+
+            private bool _needUpdateTrackRegister;
+
+            private bool _needVerifyTrack;
+
+            private bool _pendingRecordNotFound;
+
+            private byte[]? _pendingSectorBuffer;
+
+            private bool _pendingCrcError;
+
+            private bool _pendingDeletedData;
+
+            private FdcCommand? _pendingCommand;
+
+            private CommandType _commandType;
+
+            private FdcCommand _lastCommand;
+
+            private byte _lastReadData;
+
+            private byte _tr;
+
+            private byte _sr;
+
+            private byte _dr;
+
+            public void InsertDisk(int driveNo, string imagePath)
+            {
+                ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+
+                if (driveNo < 0 || driveNo > 3)
+                {
+                    throw new ArgumentOutOfRangeException(
+                        nameof(driveNo),
+                        driveNo,
+                        $"ドライブ番号 {driveNo} が不正です。"
+                    );
+                }
+
+                var disk = new FloppyDisk2D(imagePath);
+                _disk[driveNo] = disk;
+            }
+
+            public void WritePort0ff8(byte value)
+            {
+                UpdateBusyState();
+
+                StoreComandType(value);
+                var command = DecodeCommand(value);
+                _lastCommand = command;
+
+                ResetTransferState();
+                _pendingCommand = default;
+
+                switch (command)
+                {
+                    case FdcCommand.Restore:
+                        ExecuteRestore(value);
+                        break;
+
+                    case FdcCommand.Seek:
+                        ExecuteSeek(value);
+                        break;
+
+                    case FdcCommand.Step:
+                        break;
+
+                    case FdcCommand.StepIn:
+                        break;
+
+                    case FdcCommand.StepOut:
+                        break;
+
+                    case FdcCommand.ReadData:
+                        ExecuteReadData(value);
+                        break;
+
+                    case FdcCommand.WriteData:
+                        break;
+
+                    case FdcCommand.ReadAddress:
+                        break;
+
+                    case FdcCommand.ReadTrack:
+                        break;
+
+                    case FdcCommand.WriteTrack:
+                        break;
+
+                    case FdcCommand.ForceInterrupt:
+                        break;
+                }
+            }
+
+            public byte ReadPort0ff8()
+            {
+                UpdateBusyState();
+
+                return _commandType switch
+                {
+                    CommandType.I => GetStatusCommandTypeI(),
+                    CommandType.II => GetStatesCommanTypeII(),
+                    _ => 0xff,
+                };
+            }
+
+            public void WritePort0ff9(byte value)
+            {
+                UpdateBusyState();
+
+                _tr = value;
+            }
+
+            public byte ReadPort0ff9()
+            {
+                UpdateBusyState();
+
+                return _tr;
+            }
+
+            public void WritePort0ffa(byte value)
+            {
+                UpdateBusyState();
+
+                _sr = value;
+            }
+
+            public byte ReadPort0ffa()
+            {
+                UpdateBusyState();
+
+                return _sr;
+            }
+
+            public void WritePort0ffb(byte value)
+            {
+                UpdateBusyState();
+
+                if (!_isBusy && !_dataRequest)
+                {
+                    _dr = value;
+                }
+            }
+
+            public byte ReadPort0ffb()
+            {
+                UpdateBusyState();
+
+                if (_isBusy && _dataRequest && _sectorBuffer is not null)
+                {
+                    var value = _sectorBuffer[_sectorReadIndex++];
+                    if (_sectorReadIndex >= _sectorBuffer.Length)
+                    {
+                        _dataRequest = false;
+                        _sectorBuffer = null;
+                        _sectorReadIndex = 0;
+
+                        if (_multiRecord)
+                        {
+                            _sr++;
+                            ExecuteReadData(_lastReadData);
+                        }
+                        else
+                        {
+                            _isBusy = false;
+                        }
+                    }
+
+                    return value;
+                }
+
+                return _dr;
+            }
+
+            public void WritePort0ffc(byte value)
+            {
+                UpdateBusyState();
+
+                var nextMotorOn = (value & 0x80) != 0;
+                if (!_motorOn && nextMotorOn)
+                {
+                    _ticksAtMotorOn = GetTotalTicks?.Invoke() ?? 0;
+                }
+                _motorOn = nextMotorOn;
+                _selectedSide = (value & 0x10) >> 4;
+                _selectedDrive = value & 0x03;
+            }
+
+            private void UpdateBusyState()
+            {
+                var currentTicks = GetTotalTicks!.Invoke();
+                if (_pendingCommand is null || currentTicks < _busyUntilTick)
+                {
+                    return;
+                }
+
+                var pending = _pendingCommand;
+                _pendingCommand = default;
+
+                switch (pending)
+                {
+                    case FdcCommand.Seek:
+                        _isBusy = false;
+                        _currentTrack[_targetDrive] = _targetTrack;
+                        if (_needUpdateTrackRegister)
+                        {
+                            _tr = (byte)_targetTrack;
+                        }
+                        if (_needVerifyTrack)
+                        {
+                            // _hasSeekError = _tr != ディスクから取得したIDのc
+                        }
+                        break;
+
+                    case FdcCommand.ReadData:
+                        if (_pendingRecordNotFound)
+                        {
+                            _recordNotFound = true;
+                            _dataRequest = false;
+                            _sectorBuffer = null;
+                            _sectorReadIndex = 0;
+                            _pendingSectorBuffer = null;
+                            _isBusy = false;
+                            return;
+                        }
+                        _recordNotFound = false;
+                        _sectorBuffer = _pendingSectorBuffer;
+                        _pendingSectorBuffer = null;
+                        _sectorReadIndex = 0;
+                        _crcError = _pendingCrcError;
+                        _recordType = _pendingDeletedData;
+                        _dataRequest = _sectorBuffer is { Length: > 0 };
+                        _isBusy = _dataRequest;
+                        break;
+
+                    default:
+                        _isBusy = false;
+                        break;
+                }
+            }
+
+            private void StoreComandType(byte value)
+            {
+                _commandType = 0 switch
+                {
+                    _ when (value & 0x80) == 0 => CommandType.I,
+                    _ when (value & 0xc0) == 0x80 => CommandType.II,
+                    _ when (value & 0xf0) == 0xd0 => CommandType.IV,
+                    _ => CommandType.III,
+                };
+            }
+
+            private static FdcCommand DecodeCommand(byte value) => value switch
+            {
+                < 0x10 => FdcCommand.Restore,
+                < 0x20 => FdcCommand.Seek,
+                < 0x40 => FdcCommand.Step,
+                < 0x60 => FdcCommand.StepIn,
+                < 0x80 => FdcCommand.StepOut,
+                < 0xa0 => FdcCommand.ReadData,
+                < 0xc0 => FdcCommand.WriteData,
+                < 0xd0 => FdcCommand.ReadAddress,
+                < 0xe0 => FdcCommand.ForceInterrupt,
+                < 0xf0 => FdcCommand.ReadTrack,
+                _ => FdcCommand.WriteTrack,
+            };
+
+            private static (bool U, bool H, bool V, int R) DecodeCommandTypeIFlag(byte command)
+            {
+                var u = (command & 0x10) != 0;
+                var h = (command & 0x08) != 0;
+                var v = (command & 0x04) != 0;
+                var r = command & 0x03;
+                return (u, h, v, r);
+            }
+
+            private static (bool M, bool S, bool E, bool C, bool A) DecodeCommandTypeIIFlag(byte command)
+            {
+                var m = (command & 0x10) != 0;
+                var s = (command & 0x08) != 0;
+                var e = (command & 0x04) != 0;
+                var c = (command & 0x02) != 0;
+                var a = (command & 0x01) != 0;
+                return (m, s, e, c, a);
+            }
+
+            private void ExecuteRestore(byte command)
+            {
+                var (_, _, v, r) = DecodeCommandTypeIFlag(command);
+                StartHeadMove(0, v, r);
+            }
+
+            private void ExecuteSeek(byte command)
+            {
+                var (_, _, v, r) = DecodeCommandTypeIFlag(command);
+                StartHeadMove(_dr, v, r);
+            }
+
+            private void ExecuteReadData(byte command)
+            {
+                var (m, s, e, c, a) = DecodeCommandTypeIIFlag(command);
+
+                _crcError = false;
+                _recordType = false;
+                _recordNotFound = false;
+                _lostData = false;
+                _dataRequest = false;
+
+                var disk = _disk[_selectedDrive];
+                if (!_motorOn || disk is null)
+                {
+                    _isBusy = false;
+                    return;
+                }
+
+                _multiRecord = m;
+                _lastReadData = command;
+                _sectorBuffer = null;
+                _sectorReadIndex = 0;
+
+                var track = _currentTrack[_selectedDrive];
+                byte? sideCompare = c ? (byte)_selectedSide : null;
+                var sector = disk.ReadSector(track, _selectedSide, _tr, sideCompare, _sr);
+
+                var currentTicks = GetTotalTicks!.Invoke();
+                _isBusy = true;
+                _pendingRecordNotFound = sector is null;
+                if (sector is not null)
+                {
+                    _pendingSectorBuffer = sector.Data.ToArray();
+                    _pendingCrcError = sector.HasCrcError;
+                    _pendingDeletedData = sector.IsDeletedData;
+                }
+                _pendingCommand = FdcCommand.ReadData;
+                _busyUntilTick = currentTicks + 4000; // いったん固定値で
+            }
+
+            private void StartHeadMove(int targetTrack, bool verify, int stepRate)
+            {
+                _seekError = false;
+                _crcError = false;
+
+                if (_disk[_selectedDrive] is null || targetTrack > DriveMaxTrack - 1)
+                {
+                    _seekError = true;
+                    _isBusy = false;
+                    return;
+                }
+
+                var currentTicks = GetTotalTicks!.Invoke();
+                _isBusy = true;
+                _targetDrive = _selectedDrive;
+                _targetTrack = targetTrack;
+                _needUpdateTrackRegister = true;
+                _needVerifyTrack = verify;
+                _pendingCommand = FdcCommand.Seek;
+                _busyUntilTick = currentTicks; // いったん遅延なし
+            }
+
+            private byte GetStatusCommandTypeI()
+            {
+                byte status = 0x00;
+                var isReady = _motorOn && _disk[_selectedDrive] is not null;
+                if (!isReady)
+                {
+                    status |= 0x80;
+                }
+                if (_disk[_selectedDrive]?.WriteProtected == true)
+                {
+                    status |= 0x40;
+                }
+                if (isReady)
+                {
+                    status |= 0x20;
+                }
+                if (_seekError)
+                {
+                    status |= 0x10;
+                }
+                if (_crcError)
+                {
+                    status |= 0x08;
+                }
+                if (isReady && _currentTrack[_selectedDrive] == 0)
+                {
+                    status |= 0x04;
+                }
+                if (IsIndexHoleDetected())
+                {
+                    status |= 0x02;
+                }
+                if (_isBusy)
+                {
+                    status |= 0x01;
+                }
+
+                return status;
+            }
+
+            private byte GetStatesCommanTypeII()
+            {
+                // まずはリードの場合のみ
+                byte status = 0x00;
+                var isReady = _motorOn && _disk[_selectedDrive] is not null;
+                if (!isReady)
+                {
+                    status |= 0x80;
+                }
+                if (_recordType)
+                {
+                    status |= 0x20;
+                }
+                if (_recordNotFound)
+                {
+                    status |= 0x10;
+                }
+                if (_crcError)
+                {
+                    status |= 0x08;
+                }
+                if (_lostData)
+                {
+                    status |= 0x04;
+                }
+                if (_dataRequest)
+                {
+                    status |= 0x02;
+                }
+                if (_isBusy)
+                {
+                    status |= 0x01;
+                }
+
+                return status;
+            }
+
+            private void ResetTransferState()
+            {
+                _dataRequest = false;
+                _multiRecord = false;
+                _sectorBuffer = null;
+                _sectorReadIndex = 0;
+                _pendingSectorBuffer = null;
+                _pendingRecordNotFound = false;
+                _pendingCrcError = false;
+                _pendingDeletedData = false;
+            }
+
+            private bool IsIndexHoleDetected()
+            {
+                if (!_motorOn || _disk[_selectedDrive] == null)
+                {
+                    return false;
+                }
+                var currentTicks = GetTotalTicks!.Invoke();
+                var elapsed = currentTicks - _ticksAtMotorOn;
+                var index = elapsed % CyclesPerRotation;
+                return index < IndexPulseWidthCycles;
+            }
+        }
+    }
+}

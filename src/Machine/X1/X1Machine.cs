@@ -25,6 +25,8 @@ namespace RetroEmu
 
             private readonly SubCpu80C49 _subCpu80C49;
 
+            private readonly FdcMb8877 _fdcMb8877;
+
             private readonly X1Bus _bus;
 
             private readonly Z80Cpu _cpu;
@@ -43,7 +45,15 @@ namespace RetroEmu
             {
                 _keyboard = new X1Keyboard(inputFunc);
                 _subCpu80C49 = new SubCpu80C49(_keyboard);
-                _bus = new X1Bus(biosPath, _subCpu80C49);
+                _fdcMb8877 = new FdcMb8877
+                {
+                    GetTotalTicks = () => _totalTikcs,
+                };
+                foreach (var (index, path) in imagePath.Index())
+                {
+                    _fdcMb8877.InsertDisk(index, path);
+                }
+                _bus = new X1Bus(biosPath, _subCpu80C49, _fdcMb8877);
                 _screen = new X1Screen(_bus.TextAttribute, _bus.TextVram, _bus.Cgrom);
 
                 _cpu = new Z80Cpu(_bus, _bus)
