@@ -31,6 +31,8 @@ namespace RetroEmu
 
             public ReadOnlyMemory<uint> Buffer => _buffer;
 
+            private int _frameCounter;
+
             public X1Screen(
                 ReadOnlyMemory<byte> crtcRegister,
                 ReadOnlyMemory<byte> textAttribute,
@@ -55,6 +57,7 @@ namespace RetroEmu
                 var rows = Math.Min((int)_crtcRegister.Span[6], Rows);
                 var stride = Math.Min((int)_crtcRegister.Span[1], Cols80);
                 var dotWidth = isCols40 ? 2 : 1;
+                var blinkOn = (_frameCounter & 0x20) != 0;
 
                 Array.Clear(_buffer);
                 for (var row = 0; row < rows; row++)
@@ -66,10 +69,12 @@ namespace RetroEmu
                         var character = text[offset];
 
                         var paletteIndex = attribute & 0x07;
-                        var isReverse = (attribute & 0x08) != 0;
+                        var isInverted = (attribute & 0x08) != 0;
+                        var isBlinkPhase = blinkOn && (attribute & 0x10) != 0;
 
-                        var fgColor = isReverse ? 0xff000000 : Palette[paletteIndex];
-                        var bgColor = isReverse ? Palette[paletteIndex] : 0xff000000;
+                        var invert = isInverted ^ isBlinkPhase;
+                        var fgColor = invert ? Palette[~paletteIndex & 0x07] : Palette[paletteIndex];
+                        var bgColor = invert ? Palette[7] : Palette[0];
 
                         var cgromOffset = character * 8;
                         var xOffset = isCols40 ? col * 16 : col * 8;
@@ -92,6 +97,8 @@ namespace RetroEmu
                         }
                     }
                 }
+
+                _frameCounter++;
             }
         }
     }
