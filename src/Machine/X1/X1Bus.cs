@@ -19,9 +19,6 @@ namespace RetroEmu
 
             public ReadOnlyMemory<byte> TextVram => _textVram;
 
-            public IReadOnlyDictionary<(ushort Port, char Direction), (int Count, byte? LastData)> IoHistory =>
-                _ioHistory;
-
             private const string IplRomName = "IPLROM.X1";
 
             private const string IplRomHash = "e6295a523008688421991b651ab61de392b28c67bec9efbf040b0004e4b70a2a";

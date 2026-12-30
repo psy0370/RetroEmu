@@ -11,10 +11,6 @@ namespace RetroEmu
         {
             public event Action<string>? OnUnhandledIo;
 
-            public ReadOnlyMemory<byte> CrtcRegister => _bus.CrtcRegister;
-
-            public ReadOnlyMemory<byte> TextVram => _bus.TextVram;
-
             public ReadOnlyMemory<uint> RenderringBuffer => _screen.Buffer;
 
             private const double Clock = 4.0 * 1000000;
