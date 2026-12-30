@@ -176,6 +176,7 @@ namespace RetroEmu
 
             private void RegisterInternalIoProcess()
             {
+                // FDC
                 RegisterIoProcess(
                     0x0ff8,
                     read: p => _fdcMb8877.ReadPort0ff8(),
@@ -198,6 +199,7 @@ namespace RetroEmu
                 );
                 RegisterIoProcess(0x0ffc, write: (p, v) => _fdcMb8877.WritePort0ffc(v));
 
+                // Sub CPU
                 RegisterIoProcess(
                     0x1900,
                     read: p => _subCpu80c49.ReadPort1900(),
@@ -205,9 +207,11 @@ namespace RetroEmu
                 );
                 RegisterIoProcess(0x1a01, read: p => _subCpu80c49.ReadPort1a01());
 
+                // IPL Rom
                 RegisterIoProcess(0x1d00, 0x1dff, write: (p, v) => _isIplSelected = true);
                 RegisterIoProcess(0x1e00, 0x1eff, write: (p, v) => _isIplSelected = false);
 
+                // Text
                 RegisterIoProcess(
                     0x2000,
                     0x2fff,
