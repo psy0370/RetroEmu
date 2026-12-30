@@ -14,7 +14,13 @@ namespace RetroEmu
 
             public Func<ReadOnlySpan<byte>>? GetCrtcRegister;
 
+            private byte _portA;
+
             private byte _portC;
+
+            public void WritePort1a00(byte value) => _portA = value;
+
+            public byte ReadPort1a00() => _portA;
 
             public byte ReadPort1a01()
             {
@@ -48,6 +54,8 @@ namespace RetroEmu
 
             public void WritePort1a02(byte value) => UpdatePortC(value);
 
+            public byte ReadPort1a02() => _portC;
+
             public void WritePort1a03(byte value)
             {
                 if ((value & 0x80) == 0)
@@ -59,6 +67,7 @@ namespace RetroEmu
                 }
                 else
                 {
+                    _portA = 0x00;
                     _portC = 0x00;
                 }
             }

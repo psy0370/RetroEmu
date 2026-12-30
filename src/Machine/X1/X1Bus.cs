@@ -242,8 +242,19 @@ namespace RetroEmu
                     read: p => _subCpu80c49.ReadPort1900(),
                     write: (p, v) => _subCpu80c49.WritePort1900(v)
                 );
+
+                // PPI
+                RegisterIoProcess(
+                    0x1a00,
+                    read: p => _ppi8255.ReadPort1a00(),
+                    write: (p, v) => _ppi8255.WritePort1a00(v)
+                );
                 RegisterIoProcess(0x1a01, read: p => _ppi8255.ReadPort1a01());
-                RegisterIoProcess(0x1a02, write: (p, v) => _ppi8255.WritePort1a02(v));
+                RegisterIoProcess(
+                    0x1a02,
+                    read: p => _ppi8255.ReadPort1a02(),
+                    write: (p, v) => _ppi8255.WritePort1a02(v)
+                );
                 RegisterIoProcess(0x1a03, write: (p, v) => _ppi8255.WritePort1a03(v));
 
                 // IPL Rom
