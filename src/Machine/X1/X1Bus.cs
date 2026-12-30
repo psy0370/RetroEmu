@@ -11,6 +11,8 @@ namespace RetroEmu
         {
             public event Action<ushort, char, byte?>? OnUnhandledIo;
 
+            public ReadOnlyMemory<byte> CrtcRegister => _crtcHd46505SP.R;
+
             public ReadOnlyMemory<byte> Cgrom => _cgrom;
 
             public ReadOnlyMemory<byte> TextAttribute => _textAttribute;
@@ -48,9 +50,11 @@ namespace RetroEmu
 
             private readonly FdcMb8877 _fdcMb8877;
 
+            private readonly CrtcHd46505SP _crtcHd46505SP;
+
             private bool _isIplSelected = true;
 
-            public X1Bus(string romPath, SubCpu80C49 subCpu80c49, FdcMb8877 fdcMb8877)
+            public X1Bus(string romPath, SubCpu80C49 subCpu80c49, FdcMb8877 fdcMb8877, CrtcHd46505SP crtcHd46505SP)
             {
                 ArgumentException.ThrowIfNullOrWhiteSpace(romPath);
 
@@ -62,6 +66,7 @@ namespace RetroEmu
 
                 _subCpu80c49 = subCpu80c49;
                 _fdcMb8877 = fdcMb8877;
+                _crtcHd46505SP = crtcHd46505SP;
                 RegisterInternalIoProcess();
             }
 
@@ -198,6 +203,17 @@ namespace RetroEmu
                     write: (p, v) => _fdcMb8877.WritePort0ffb(v)
                 );
                 RegisterIoProcess(0x0ffc, write: (p, v) => _fdcMb8877.WritePort0ffc(v));
+
+                // CRTC
+                RegisterIoProcess(
+                    0x1800,
+                    write: (p, v) => _crtcHd46505SP.WritePort1800(v)
+                );
+                RegisterIoProcess(
+                    0x1801,
+                    read: p => _crtcHd46505SP.ReadPort1801(),
+                    write: (p, v) => _crtcHd46505SP.WritePort1801(v)
+                );
 
                 // Sub CPU
                 RegisterIoProcess(

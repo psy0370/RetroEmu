@@ -2,7 +2,7 @@ namespace X1Console
 {
     public static class Screen
     {
-        public static void Render(ReadOnlySpan<byte> vram)
+        public static void Render(ReadOnlySpan<byte> vram, ReadOnlySpan<byte> crtcRegister)
         {
             // ビットマップレンダリングをPNG保存していた時のサンプル
 
@@ -28,9 +28,9 @@ namespace X1Console
             // data.SaveTo(stream);
 
             Console.SetCursorPosition(0, 0);
-            for (var row = 0; row < 25; row++)
+            for (var row = 0; row < crtcRegister[6]; row++)
             {
-                var line = vram.Slice(row * 40, 40);
+                var line = vram.Slice(row * crtcRegister[1], crtcRegister[1]);
                 foreach (var chr in line)
                 {
                     Console.Write(chr is >= 0x20 and < 0x7f ? (char)chr : ' ');

@@ -11,6 +11,8 @@ namespace RetroEmu
         {
             public event Action<string>? OnUnhandledIo;
 
+            public ReadOnlyMemory<byte> CrtcRegister => _bus.CrtcRegister;
+
             public ReadOnlyMemory<byte> TextVram => _bus.TextVram;
 
             private const double Clock = 4.0 * 1000000;
@@ -26,6 +28,8 @@ namespace RetroEmu
             private readonly SubCpu80C49 _subCpu80C49;
 
             private readonly FdcMb8877 _fdcMb8877;
+
+            private readonly CrtcHd46505SP _crtcHd46505SP;
 
             private readonly X1Bus _bus;
 
@@ -53,7 +57,8 @@ namespace RetroEmu
                 {
                     _fdcMb8877.InsertDisk(index, path);
                 }
-                _bus = new X1Bus(biosPath, _subCpu80C49, _fdcMb8877);
+                _crtcHd46505SP = new CrtcHd46505SP();
+                _bus = new X1Bus(biosPath, _subCpu80C49, _fdcMb8877, _crtcHd46505SP);
                 _screen = new X1Screen(_bus.TextAttribute, _bus.TextVram, _bus.Cgrom);
 
                 _cpu = new Z80Cpu(_bus, _bus)
