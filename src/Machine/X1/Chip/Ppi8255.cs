@@ -1,0 +1,77 @@
+namespace RetroEmu
+{
+    namespace Machine.X1.Chip
+    {
+        public class Ppi8255
+        {
+            public event Action? GramDualAccessEnabled;
+
+            public Func<long>? GetTotalTicks;
+
+            public Func<bool>? GetPossibleReceiveData;
+
+            public Func<bool>? GetIplSelected;
+
+            public Func<ReadOnlySpan<byte>>? GetCrtcRegister;
+
+            private byte _portC;
+
+            public byte ReadPort1a01()
+            {
+                byte value = 0x00;
+
+                var r = GetCrtcRegister!.Invoke();
+                var lineHeight = r[9] + 1;
+                var linesPerFrame = ((r[4] + 1) * lineHeight) + r[5];
+                var frameClock = GetTotalTicks!.Invoke() % X1Timing.CpuTicksPerFrame;
+                var line = frameClock * linesPerFrame / X1Timing.CpuTicksPerFrame;
+
+                if (line < r[6] * lineHeight)
+                {
+                    value |= 0x80;
+                }
+                if (GetPossibleReceiveData!.Invoke())
+                {
+                    value |= 0x20;
+                }
+                if (!GetIplSelected!.Invoke())
+                {
+                    value |= 0x10;
+                }
+                if (r[7] * lineHeight <= line && line < (r[7] * lineHeight) + (r[3] >> 4))
+                {
+                    value |= 0x04;
+                }
+
+                return value;
+            }
+
+            public void WritePort1a02(byte value) => UpdatePortC(value);
+
+            public void WritePort1a03(byte value)
+            {
+                if ((value & 0x80) == 0)
+                {
+                    var bit = (value >> 1) & 0x07;
+                    var mask = 1 << bit;
+                    var newC = (value & 0x01) == 0 ? _portC & ~mask : _portC | mask;
+                    UpdatePortC((byte)newC);
+                }
+                else
+                {
+                    _portC = 0x00;
+                }
+            }
+
+            private void UpdatePortC(byte value)
+            {
+                var oldC = _portC;
+                _portC = value;
+                if ((oldC & ~_portC & 0x20) != 0)
+                {
+                    GramDualAccessEnabled?.Invoke();
+                }
+            }
+        }
+    }
+}

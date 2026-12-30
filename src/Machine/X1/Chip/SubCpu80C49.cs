@@ -18,6 +18,8 @@ namespace RetroEmu
 
             public byte? KeyInputInterruptVector { get; private set; } = null;
 
+            public bool PossibleReceiveData => _outQueue.Count == 0;
+
             private readonly Queue<byte> _outQueue = [];
 
             private readonly byte[,] _timer = new byte[,]
@@ -104,8 +106,6 @@ namespace RetroEmu
                 }
                 return 0xff;
             }
-
-            public byte ReadPort1a01() => (byte)(_outQueue.Count > 0 ? 0x00 : 0x20);
 
             private void ProcessInputData(byte value)
             {

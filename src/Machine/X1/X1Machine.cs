@@ -19,6 +19,8 @@ namespace RetroEmu
 
             private readonly SubCpu80C49 _subCpu80C49;
 
+            private readonly Ppi8255 _ppi8255;
+
             private readonly FdcMb8877 _fdcMb8877;
 
             private readonly CrtcHd46505SP _crtcHd46505SP;
@@ -41,6 +43,10 @@ namespace RetroEmu
             {
                 _keyboard = new X1Keyboard(inputFunc);
                 _subCpu80C49 = new SubCpu80C49(_keyboard);
+                _ppi8255 = new Ppi8255
+                {
+                    GetTotalTicks = () => _totalTikcs,
+                };
                 _fdcMb8877 = new FdcMb8877
                 {
                     GetTotalTicks = () => _totalTikcs,
@@ -50,7 +56,7 @@ namespace RetroEmu
                     _fdcMb8877.InsertDisk(index, path);
                 }
                 _crtcHd46505SP = new CrtcHd46505SP();
-                _bus = new X1Bus(biosPath, _subCpu80C49, _fdcMb8877, _crtcHd46505SP);
+                _bus = new X1Bus(biosPath, _subCpu80C49, _ppi8255, _fdcMb8877, _crtcHd46505SP);
                 _screen = new X1Screen(_bus.CrtcRegister, _bus.TextAttribute, _bus.TextVram, _bus.Cgrom);
 
                 _cpu = new Z80Cpu(_bus, _bus)

@@ -45,13 +45,23 @@ namespace RetroEmu
 
             private readonly SubCpu80C49 _subCpu80c49;
 
+            private readonly Ppi8255 _ppi8255;
+
             private readonly FdcMb8877 _fdcMb8877;
 
             private readonly CrtcHd46505SP _crtcHd46505SP;
 
             private bool _isIplSelected = true;
 
-            public X1Bus(string romPath, SubCpu80C49 subCpu80c49, FdcMb8877 fdcMb8877, CrtcHd46505SP crtcHd46505SP)
+            private bool _gramDualAccess;
+
+            public X1Bus(
+                string romPath,
+                SubCpu80C49 subCpu80c49,
+                Ppi8255 ppi8255,
+                FdcMb8877 fdcMb8877,
+                CrtcHd46505SP crtcHd46505SP
+            )
             {
                 ArgumentException.ThrowIfNullOrWhiteSpace(romPath);
 
@@ -62,9 +72,15 @@ namespace RetroEmu
                 LoadRomFile(_cgrom, fontPath, FontRomHash);
 
                 _subCpu80c49 = subCpu80c49;
+                _ppi8255 = ppi8255;
                 _fdcMb8877 = fdcMb8877;
                 _crtcHd46505SP = crtcHd46505SP;
                 RegisterInternalIoProcess();
+
+                _ppi8255.GramDualAccessEnabled += () => _gramDualAccess = true;
+                _ppi8255.GetPossibleReceiveData = () => _subCpu80c49.PossibleReceiveData;
+                _ppi8255.GetIplSelected = () => _isIplSelected;
+                _ppi8255.GetCrtcRegister = () => _crtcHd46505SP.R.Span;
             }
 
             /// <inheritdoc/>
@@ -77,6 +93,8 @@ namespace RetroEmu
             /// <inheritdoc/>
             public byte ReadIo(ushort port)
             {
+                _gramDualAccess = false;
+
                 if (_ioRead[port] is null)
                 {
                     AddIoHistory(port, 'r', null);
@@ -88,6 +106,12 @@ namespace RetroEmu
             /// <inheritdoc/>
             public void WriteIo(ushort port, byte value)
             {
+                if (_gramDualAccess)
+                {
+                    // GRAMアクセスにつなげる
+                    return;
+                }
+
                 if (_ioWrite[port] is null)
                 {
                     AddIoHistory(port, 'w', value);
@@ -218,7 +242,9 @@ namespace RetroEmu
                     read: p => _subCpu80c49.ReadPort1900(),
                     write: (p, v) => _subCpu80c49.WritePort1900(v)
                 );
-                RegisterIoProcess(0x1a01, read: p => _subCpu80c49.ReadPort1a01());
+                RegisterIoProcess(0x1a01, read: p => _ppi8255.ReadPort1a01());
+                RegisterIoProcess(0x1a02, write: (p, v) => _ppi8255.WritePort1a02(v));
+                RegisterIoProcess(0x1a03, write: (p, v) => _ppi8255.WritePort1a03(v));
 
                 // IPL Rom
                 RegisterIoProcess(0x1d00, 0x1dff, write: (p, v) => _isIplSelected = true);
