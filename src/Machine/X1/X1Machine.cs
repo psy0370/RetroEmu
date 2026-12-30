@@ -15,6 +15,8 @@ namespace RetroEmu
 
             public ReadOnlyMemory<byte> TextVram => _bus.TextVram;
 
+            public ReadOnlyMemory<uint> RenderringBuffer => _screen.Buffer;
+
             private const double Clock = 4.0 * 1000000;
 
             private const double Fps = 60.0;
@@ -115,6 +117,8 @@ namespace RetroEmu
                     _nextFrameTick = now;
                 }
             }
+
+            public void Render() => _screen.Render();
         }
     }
 }
