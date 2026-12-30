@@ -57,7 +57,7 @@ namespace RetroEmu
                 }
                 _crtcHd46505SP = new CrtcHd46505SP();
                 _bus = new X1Bus(biosPath, _subCpu80C49, _fdcMb8877, _crtcHd46505SP);
-                _screen = new X1Screen(_bus.TextAttribute, _bus.TextVram, _bus.Cgrom);
+                _screen = new X1Screen(_bus.CrtcRegister, _bus.TextAttribute, _bus.TextVram, _bus.Cgrom);
 
                 _cpu = new Z80Cpu(_bus, _bus)
                 {
