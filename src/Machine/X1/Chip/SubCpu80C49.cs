@@ -288,6 +288,7 @@ namespace RetroEmu
             {
                 if (KeyInputInterruptVector is not null)
                 {
+                    QueueKeyData();
                     SetInterruptRequested(true);
                 }
             }

@@ -256,7 +256,7 @@ namespace X1Console
             new(X1Key.Comma, VirtualKeys.OemComma),     // , / <
             new(X1Key.Period, VirtualKeys.OemPeriod),   // . / >
             new(X1Key.Slash, VirtualKeys.Oem2),         // / / ?
-            new(X1Key.Underscore, VirtualKeys.Shift),   // _ (ロ)
+            new(X1Key.Underscore, VirtualKeys.RShift),   // _ (ロ)
 
             // テンキー部
             new(X1Key.NumPad0, VirtualKeys.NumPad0),    // 0
