@@ -107,7 +107,7 @@ namespace X1Window
             X1Machine? machine;
             try
             {
-                machine = new X1Machine(biosPath, imagePath, k => false); // キー変換は後で
+                machine = new X1Machine(biosPath, imagePath, Input.IsKeyDown);
             }
             catch (Exception ex)
             {
