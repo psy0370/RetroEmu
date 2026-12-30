@@ -29,7 +29,7 @@ namespace RetroEmu
 
             private bool _isCols40 = true;
 
-            public ReadOnlySpan<uint> Buffer => _buffer;
+            public ReadOnlyMemory<uint> Buffer => _buffer;
 
             public X1Screen(
                 ReadOnlyMemory<byte> textAttribute,

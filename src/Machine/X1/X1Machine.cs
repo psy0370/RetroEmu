@@ -11,7 +11,7 @@ namespace RetroEmu
         {
             public event Action<string>? OnUnhandledIo;
 
-            public ReadOnlySpan<byte> TextVram => _bus.TextVram.Span;
+            public ReadOnlyMemory<byte> TextVram => _bus.TextVram;
 
             private const double Clock = 4.0 * 1000000;
 

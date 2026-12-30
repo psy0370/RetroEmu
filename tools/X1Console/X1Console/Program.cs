@@ -85,7 +85,7 @@ namespace X1Console
                 {
                     machine.Frame();
                     machine.WaitForNextFrame();
-                    Screen.Render(machine.TextVram);
+                    Screen.Render(machine.TextVram.Span);
                 }
             }
             finally
