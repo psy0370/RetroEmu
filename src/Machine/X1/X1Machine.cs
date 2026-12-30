@@ -13,12 +13,6 @@ namespace RetroEmu
 
             public ReadOnlyMemory<uint> RenderringBuffer => _screen.Buffer;
 
-            private const double Clock = 4.0 * 1000000;
-
-            private const double Fps = 60.0;
-
-            private const double CpuTicksPerFrame = Clock / Fps;
-
             private readonly X1Keyboard _keyboard;
 
             private readonly X1Screen _screen;
@@ -67,7 +61,7 @@ namespace RetroEmu
                 _cpu.Reset();
 
                 _frequency = Stopwatch.Frequency;
-                _frameIntervalTicks = _frequency / Fps;
+                _frameIntervalTicks = _frequency / X1Timing.Fps;
                 _nextFrameTick = Stopwatch.GetTimestamp();
 
                 _subCpu80C49.InterruptLineChanged += l => _cpu.IntLine = l;
@@ -78,7 +72,7 @@ namespace RetroEmu
             {
                 _keyboard.PollKeys();
 
-                var budget = CpuTicksPerFrame + _cycleCarry;
+                var budget = X1Timing.CpuTicksPerFrame + _cycleCarry;
                 var cpuTicks = (int)budget;
                 _cycleCarry = budget - cpuTicks;
 
