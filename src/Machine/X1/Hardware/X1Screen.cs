@@ -69,65 +69,82 @@ namespace RetroEmu
                 var startAddress = _crtcHd46505SP.StartAddress;
 
                 Array.Clear(_buffer);
+                var raster = 0;
                 for (var row = 0; row < rows; row++)
                 {
-                    for (var col = 0; col < cols; col++)
+                    for (var y = 0; y < 8; y++)
                     {
-                        var offset = ((row * stride) + col + startAddress) & 0x07ff;
-                        var attribute = _x1Text.ReadAttribute((ushort)offset);
-                        var character = _x1Text.ReadText((ushort)offset);
+                        var isLastDoubleHeight = false;
 
-                        var attributeColorIndex = attribute & 0x07;
-                        var isInverted = (attribute & 0x08) != 0;
-                        var isBlinkPhase = blinkOn && (attribute & 0x10) != 0;
-                        var invert = isInverted ^ isBlinkPhase;
-                        var isPcg = (attribute & 0x20) != 0;
+                        var prevAttribute = 0;
+                        byte bluePattern = 0;
+                        byte redPattern = 0;
+                        byte greenPattern = 0;
 
-                        var cgromOffset = character * 8;
-                        var xOffset = isCols40 ? col * 16 : col * 8;
-
-                        for (var y = 0; y < 8; y++)
+                        for (var col = 0; col < cols; col++)
                         {
+                            var offset = ((row * stride) + col + startAddress) & 0x07ff;
+                            var attribute = _x1Text.ReadAttribute((ushort)offset);
+                            var character = _x1Text.ReadText((ushort)offset);
+
+                            var attributeColorIndex = attribute & 0x07;
+                            var isInverted = (attribute & 0x08) != 0;
+                            var isBlinkPhase = blinkOn && (attribute & 0x10) != 0;
+                            var invert = isInverted ^ isBlinkPhase;
+                            var isPcg = (attribute & 0x20) != 0;
+                            var isDoubleHeight = (attribute & 0x40) != 0;
+                            var isDoubleWidth = (attribute & 0x80) != 0;
+
+                            if (!isDoubleHeight)
+                            {
+                                raster = y;
+                            }
+                            isLastDoubleHeight = isDoubleHeight;
+
+                            var patternOffset = (ushort)((character * 8) + raster);
+
                             var gramOffset = (ushort)(offset + (y * 0x0800));
                             var blueBits = _x1Gram.Read(GramPlane.Blue, gramOffset);
                             var redBits = _x1Gram.Read(GramPlane.Red, gramOffset);
                             var greenBits = _x1Gram.Read(GramPlane.Green, gramOffset);
 
-                            byte bluePattern;
-                            byte redPattern;
-                            byte greenPattern;
-
-                            if (isPcg)
+                            var isOddAddress = (offset & 1) != 0;
+                            var isContinuation = isOddAddress && (prevAttribute & 0x80) != 0;
+                            if (!isContinuation)
                             {
-                                var pcgOffset = (ushort)(cgromOffset + y);
-                                bluePattern = _x1Pcg.Read(PcgPlane.Blue, pcgOffset);
-                                redPattern = _x1Pcg.Read(PcgPlane.Red, pcgOffset);
-                                greenPattern = _x1Pcg.Read(PcgPlane.Green, pcgOffset);
-                            }
-                            else
-                            {
-                                var linePattern = _x1Rom.ReadCgRom((ushort)(cgromOffset + y));
-                                bluePattern = linePattern;
-                                redPattern = linePattern;
-                                greenPattern = linePattern;
+                                if (isPcg)
+                                {
+                                    bluePattern = _x1Pcg.Read(PcgPlane.Blue, patternOffset);
+                                    redPattern = _x1Pcg.Read(PcgPlane.Red, patternOffset);
+                                    greenPattern = _x1Pcg.Read(PcgPlane.Green, patternOffset);
+                                }
+                                else
+                                {
+                                    var linePattern = _x1Rom.ReadCgRom(patternOffset);
+                                    bluePattern = linePattern;
+                                    redPattern = linePattern;
+                                    greenPattern = linePattern;
+                                }
                             }
 
+                            var xOffset = col * 8 * dotWidth;
                             var pixelRowOffset = (((row * 8) + y) * Width) + xOffset;
 
                             for (var x = 0; x < 8; x++)
                             {
                                 var mask = 0x80 >> x;
+                                var textMask = isDoubleWidth ? 0x80 >> (x >> 1) : mask;
 
                                 var colorIndex = 0;
-                                if ((bluePattern & mask) != 0)
+                                if ((bluePattern & textMask) != 0)
                                 {
                                     colorIndex |= 1;
                                 }
-                                if ((redPattern & mask) != 0)
+                                if ((redPattern & textMask) != 0)
                                 {
                                     colorIndex |= 2;
                                 }
-                                if ((greenPattern & mask) != 0)
+                                if ((greenPattern & textMask) != 0)
                                 {
                                     colorIndex |= 4;
                                 }
@@ -152,16 +169,36 @@ namespace RetroEmu
                                     gramPaletteIndex |= 4;
                                 }
 
+                                var finalColor =
+                                    hasTextPixel && (priority & (1 << gramPaletteIndex)) == 0
+                                        ? textColor
+                                        : gramPalette[gramPaletteIndex];
+
                                 for (var dx = 0; dx < dotWidth; dx++)
                                 {
-                                    var finalColor =
-                                        hasTextPixel && (priority & (1 << gramPaletteIndex)) == 0
-                                            ? textColor
-                                            : gramPalette[gramPaletteIndex];
-
                                     _buffer[pixelRowOffset + (x * dotWidth) + dx] = finalColor;
                                 }
                             }
+
+                            if (isDoubleWidth)
+                            {
+                                bluePattern <<= 4;
+                                redPattern <<= 4;
+                                greenPattern <<= 4;
+                            }
+                            else
+                            {
+                                bluePattern = 0;
+                                redPattern = 0;
+                                greenPattern = 0;
+                            }
+
+                            prevAttribute = attribute;
+                        }
+
+                        if (!isLastDoubleHeight || (y & 1) != 0)
+                        {
+                            raster = (raster + 1) & 7;
                         }
                     }
                 }
