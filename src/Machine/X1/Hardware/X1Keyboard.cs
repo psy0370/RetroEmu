@@ -118,17 +118,18 @@ namespace RetroEmu
                 byte Normal,
                 byte Shifted,
                 byte Ctrl,
-                bool IsTenOrFunc = false,
+                bool IsTenKey = false,
+                bool IsFunc = false,
                 bool IsCapsTarget = false
             );
 
             private static readonly KeyMapEntry[] KeyTable =
             {
-                new(X1Key.F1, 0x71, 0x76, 0x71),
-                new(X1Key.F2, 0x72, 0x77, 0x72),
-                new(X1Key.F3, 0x73, 0x78, 0x73),
-                new(X1Key.F4, 0x74, 0x79, 0x74),
-                new(X1Key.F5, 0x75, 0x7a, 0x75),
+                new(X1Key.F1, 0x71, 0x76, 0x71, IsFunc: true),
+                new(X1Key.F2, 0x72, 0x77, 0x72, IsFunc: true),
+                new(X1Key.F3, 0x73, 0x78, 0x73, IsFunc: true),
+                new(X1Key.F4, 0x74, 0x79, 0x74, IsFunc: true),
+                new(X1Key.F5, 0x75, 0x7a, 0x75, IsFunc: true),
                 new(X1Key.RollUp, 0xec, 0xec, 0xec),
                 new(X1Key.RollDown, 0xeb, 0xeb, 0xeb),
                 new(X1Key.Help, 0xe2, 0xe2, 0xe2),
@@ -249,7 +250,8 @@ namespace RetroEmu
 
                 var isShift = _inputFunc(X1Key.Shift);
                 var isCtrl = _inputFunc(X1Key.Control);
-                var isTenOrFunc = false;
+                var isTenKey = false;
+                var isFunc = false;
 
                 byte func = 0xff;
                 byte ascii = 0x00;
@@ -270,7 +272,8 @@ namespace RetroEmu
                 {
                     var lastKeyEntry = _capturePressedKey[^1];
                     detectedKey = lastKeyEntry.X1Key;
-                    isTenOrFunc = lastKeyEntry.IsTenOrFunc;
+                    isTenKey = lastKeyEntry.IsTenKey;
+                    isFunc = lastKeyEntry.IsFunc;
 
                     if (isCtrl)
                     {
@@ -292,7 +295,7 @@ namespace RetroEmu
                         // bit 6：キー入力 ⇒ 有で固定
                         func &= 0xbf;
                         // bit 7：テンキー部の入力
-                        if (isTenOrFunc)
+                        if (isTenKey || isFunc)
                         {
                             func &= 0x7f;
                         }
