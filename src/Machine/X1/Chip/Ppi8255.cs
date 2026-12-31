@@ -26,6 +26,8 @@ namespace RetroEmu
                 _crtcHd46505SP = crtcHd46505SP;
             }
 
+            public bool IsColumn40 => (_portC & 0x40) != 0;
+
             public void WritePort1a00(byte value) => _portA = value;
 
             public byte ReadPort1a00() => _portA;

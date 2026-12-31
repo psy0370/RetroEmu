@@ -33,6 +33,8 @@ namespace RetroEmu
 
             private readonly X1Gram _x1Gram;
 
+            private readonly Ppi8255 _ppi8255;
+
             private readonly CrtcHd46505SP _crtcHd46505SP;
 
             public ReadOnlyMemory<uint> Buffer => _buffer;
@@ -45,6 +47,7 @@ namespace RetroEmu
                 X1Pcg x1Pcg,
                 X1Text x1Text,
                 X1Gram x1Gram,
+                Ppi8255 ppi8255,
                 CrtcHd46505SP crtcHd46505SP
             )
             {
@@ -53,16 +56,16 @@ namespace RetroEmu
                 _x1Pcg = x1Pcg;
                 _x1Text = x1Text;
                 _x1Gram = x1Gram;
+                _ppi8255 = ppi8255;
                 _crtcHd46505SP = crtcHd46505SP;
             }
 
             public void Render()
             {
-                var isCols40 = _crtcHd46505SP.HorizontalDisplayed <= 40;
-                var cols = isCols40 ? Cols40 : Cols80;
+                var cols = _ppi8255.IsColumn40 ? Cols40 : Cols80;
                 var rows = Math.Min(_crtcHd46505SP.VerticalDisplayed, Rows);
                 var stride = Math.Min(_crtcHd46505SP.HorizontalDisplayed, Cols80);
-                var dotWidth = isCols40 ? 2 : 1;
+                var dotWidth = _ppi8255.IsColumn40 ? 2 : 1;
                 var blinkOn = (_frameCounter & 0x20) != 0;
                 var gramPalette = _x1Palette.GetPalette();
                 var priority = _x1Palette.ReadPriority();
