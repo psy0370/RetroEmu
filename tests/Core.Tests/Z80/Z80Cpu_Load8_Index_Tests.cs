@@ -6,6 +6,32 @@ namespace RetroEmu
     {
         public class Z80Cpu_Load8_Index_Tests
         {
+            public static TheoryData<Register16, ushort, byte, Register8, byte> IndexedStoreCases()
+            {
+                var data = new TheoryData<Register16, ushort, byte, Register8, byte>();
+                (Register16, ushort, byte)[] rows =
+                [
+                    (Register16.IX, 0x1234, 0x00),
+                    (Register16.IX, 0x1234, 0x7f),   // +127
+                    (Register16.IX, 0x1234, 0x80),   // -128
+                    (Register16.IX, 0x1234, 0xff),   // -1
+                    (Register16.IX, 0xffff, 0x01),   // 0xffff + 1 = 0x0000
+                    (Register16.IX, 0x0000, 0xff),   // 0x0000 - 1 = 0xffff
+                    (Register16.IY, 0x1234, 0x80),
+                    (Register16.IY, 0xffff, 0x01),
+                ];
+
+                foreach (var (index, value, d) in rows)
+                {
+                    foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
+                    {
+                        data.Add(index, value, d, r, code);
+                    }
+                }
+
+                return data;
+            }
+
             [Theory]
             [InlineData(0x1234, 0x7f, 0x12b3)]
             [InlineData(0xffff, 0x01, 0x0000)]
@@ -237,32 +263,6 @@ namespace RetroEmu
                 Assert.Equal(0xaa, cpu.Memory.ReadByte(0x1233));
                 Assert.Equal(0x11, cpu.Memory.ReadByte(0x1234));
                 Assert.Equal(0xcc, cpu.Memory.ReadByte(0x1235));
-            }
-
-            public static TheoryData<Register16, ushort, byte, Register8, byte> IndexedStoreCases()
-            {
-                var data = new TheoryData<Register16, ushort, byte, Register8, byte>();
-                (Register16, ushort, byte)[] rows =
-                [
-                    (Register16.IX, 0x1234, 0x00),
-                    (Register16.IX, 0x1234, 0x7f),   // +127
-                    (Register16.IX, 0x1234, 0x80),   // -128
-                    (Register16.IX, 0x1234, 0xff),   // -1
-                    (Register16.IX, 0xffff, 0x01),   // 0xffff + 1 = 0x0000
-                    (Register16.IX, 0x0000, 0xff),   // 0x0000 - 1 = 0xffff
-                    (Register16.IY, 0x1234, 0x80),
-                    (Register16.IY, 0xffff, 0x01),
-                ];
-
-                foreach (var (index, value, d) in rows)
-                {
-                    foreach (var (code, r) in Z80State.GetRegister8List(RegisterGroup.Default))
-                    {
-                        data.Add(index, value, d, r, code);
-                    }
-                }
-
-                return data;
             }
 
             [Theory]

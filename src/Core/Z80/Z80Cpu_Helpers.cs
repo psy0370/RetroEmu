@@ -17,6 +17,14 @@ namespace RetroEmu
                     t
                 );
 
+            private static byte ApplySet(int bit, byte value) => (byte)(value | (0x01 << bit));
+
+            private static byte ApplyReset(int bit, byte value) => (byte)(value & ~(0x01 << bit));
+
+            private static ushort Increment16(ushort value) => (ushort)(value + 1);
+
+            private static ushort Decrement16(ushort value) => (ushort)(value - 1);
+
             private void FinishUnless(Condition condition)
             {
                 if (!CheckCondition(condition))
@@ -256,10 +264,6 @@ namespace RetroEmu
                 ApplyXyFlags(undocumentedSource);
             }
 
-            private static byte ApplySet(int bit, byte value) => (byte)(value | (0x01 << bit));
-
-            private static byte ApplyReset(int bit, byte value) => (byte)(value & ~(0x01 << bit));
-
             private void ApplyJump(Condition? condition = null)
             {
                 _state.W = _data;
@@ -341,10 +345,6 @@ namespace RetroEmu
 
                 return (byte)result;
             }
-
-            private static ushort Increment16(ushort value) => (ushort)(value + 1);
-
-            private static ushort Decrement16(ushort value) => (ushort)(value - 1);
 
             private void SetValueBasedFlags(byte value, byte? undocumentedSource = null)
             {

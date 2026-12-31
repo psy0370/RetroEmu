@@ -328,82 +328,60 @@ namespace RetroEmu
                 set => WZ = SetLow(WZ, value);
             }
 
-            private static byte GetHigh(ushort register) => (byte)(register >> 8);
-
-            private static byte GetLow(ushort register) => (byte)register;
-
-            private static ushort SetHigh(ushort register, byte value) => (ushort)((register & 0x00FF) | (value << 8));
-
-            private static ushort SetLow(ushort register, byte value) => (ushort)((register & 0xFF00) | value);
-
-            public byte GetRegister(Register8 register) =>
-                register switch
-                {
-                    Register8.B => B,
-                    Register8.C => C,
-                    Register8.D => D,
-                    Register8.E => E,
-                    Register8.H => H,
-                    Register8.L => L,
-                    Register8.A => A,
-                    Register8.IXH => IXH,
-                    Register8.IXL => IXL,
-                    Register8.IYH => IYH,
-                    Register8.IYL => IYL,
-                    _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
-                };
-
-            public void SetRegister(Register8 register, byte value)
+            /// <summary>キャリーフラグ</summary>
+            public bool Carry
             {
-                switch (register)
-                {
-                    case Register8.B:
-                        B = value;
-                        break;
+                get => GetFlag(FRegisterFlags.Carry);
+                set => SetFlag(FRegisterFlags.Carry, value);
+            }
 
-                    case Register8.C:
-                        C = value;
-                        break;
+            /// <summary>ネガティブフラグ</summary>
+            public bool Negative
+            {
+                get => GetFlag(FRegisterFlags.Negative);
+                set => SetFlag(FRegisterFlags.Negative, value);
+            }
 
-                    case Register8.D:
-                        D = value;
-                        break;
+            /// <summary>パリティ/オーバーフローフラグ</summary>
+            public bool ParityOverflow
+            {
+                get => GetFlag(FRegisterFlags.ParityOverflow);
+                set => SetFlag(FRegisterFlags.ParityOverflow, value);
+            }
 
-                    case Register8.E:
-                        E = value;
-                        break;
+            /// <summary>未定義フラグ（3ビット目）</summary>
+            public bool X
+            {
+                get => GetFlag(FRegisterFlags.X);
+                set => SetFlag(FRegisterFlags.X, value);
+            }
 
-                    case Register8.H:
-                        H = value;
-                        break;
+            /// <summary>ハーフキャリーフラグ</summary>
+            public bool HalfCarry
+            {
+                get => GetFlag(FRegisterFlags.HalfCarry);
+                set => SetFlag(FRegisterFlags.HalfCarry, value);
+            }
 
-                    case Register8.L:
-                        L = value;
-                        break;
+            /// <summary>未定義フラグ（5ビット）</summary>
+            public bool Y
+            {
+                get => GetFlag(FRegisterFlags.Y);
+                set => SetFlag(FRegisterFlags.Y, value);
+            }
 
-                    case Register8.A:
-                        A = value;
-                        break;
+            /// <summary>ゼロフラグ</summary>
+            public bool Zero
+            {
+                get => GetFlag(FRegisterFlags.Zero);
+                set => SetFlag(FRegisterFlags.Zero, value);
+            }
 
-                    case Register8.IXH:
-                        IXH = value;
-                        break;
-
-                    case Register8.IXL:
-                        IXL = value;
-                        break;
-
-                    case Register8.IYH:
-                        IYH = value;
-                        break;
-
-                    case Register8.IYL:
-                        IYL = value;
-                        break;
-
-                    default:
-                        throw new ArgumentException($"未定義のレジスタ: {register}");
-                }
+            /// <summary>サインフラグ</summary>
+            public bool Sign
+            {
+                get => GetFlag(FRegisterFlags.Sign);
+                set => SetFlag(FRegisterFlags.Sign, value);
             }
 
             public static (byte Code, Register8 Register)[] GetRegister8List(Register16 register) => register switch
@@ -481,6 +459,79 @@ namespace RetroEmu
                 _ => throw new ArgumentOutOfRangeException(nameof(group)),
             };
 
+            public static bool IsPartIndexRegister(Register8 register) =>
+                register is Register8.IXH or Register8.IXL or Register8.IYH or Register8.IYL;
+
+            public byte GetRegister(Register8 register) =>
+                register switch
+                {
+                    Register8.B => B,
+                    Register8.C => C,
+                    Register8.D => D,
+                    Register8.E => E,
+                    Register8.H => H,
+                    Register8.L => L,
+                    Register8.A => A,
+                    Register8.IXH => IXH,
+                    Register8.IXL => IXL,
+                    Register8.IYH => IYH,
+                    Register8.IYL => IYL,
+                    _ => throw new ArgumentException($"未定義のレジスタ: {register}"),
+                };
+
+            public void SetRegister(Register8 register, byte value)
+            {
+                switch (register)
+                {
+                    case Register8.B:
+                        B = value;
+                        break;
+
+                    case Register8.C:
+                        C = value;
+                        break;
+
+                    case Register8.D:
+                        D = value;
+                        break;
+
+                    case Register8.E:
+                        E = value;
+                        break;
+
+                    case Register8.H:
+                        H = value;
+                        break;
+
+                    case Register8.L:
+                        L = value;
+                        break;
+
+                    case Register8.A:
+                        A = value;
+                        break;
+
+                    case Register8.IXH:
+                        IXH = value;
+                        break;
+
+                    case Register8.IXL:
+                        IXL = value;
+                        break;
+
+                    case Register8.IYH:
+                        IYH = value;
+                        break;
+
+                    case Register8.IYL:
+                        IYL = value;
+                        break;
+
+                    default:
+                        throw new ArgumentException($"未定義のレジスタ: {register}");
+                }
+            }
+
             public ushort GetRegister(Register16 register) =>
                 register switch
                 {
@@ -541,69 +592,18 @@ namespace RetroEmu
             public void SetRegisterLow(Register16 register, byte value) =>
                 SetRegister(register, SetLow(GetRegister(register), value));
 
-            /// <summary>キャリーフラグ</summary>
-            public bool Carry
-            {
-                get => GetFlag(FRegisterFlags.Carry);
-                set => SetFlag(FRegisterFlags.Carry, value);
-            }
+            private static byte GetHigh(ushort register) => (byte)(register >> 8);
 
-            /// <summary>ネガティブフラグ</summary>
-            public bool Negative
-            {
-                get => GetFlag(FRegisterFlags.Negative);
-                set => SetFlag(FRegisterFlags.Negative, value);
-            }
+            private static byte GetLow(ushort register) => (byte)register;
 
-            /// <summary>パリティ/オーバーフローフラグ</summary>
-            public bool ParityOverflow
-            {
-                get => GetFlag(FRegisterFlags.ParityOverflow);
-                set => SetFlag(FRegisterFlags.ParityOverflow, value);
-            }
+            private static ushort SetHigh(ushort register, byte value) => (ushort)((register & 0x00FF) | (value << 8));
 
-            /// <summary>未定義フラグ（3ビット目）</summary>
-            public bool X
-            {
-                get => GetFlag(FRegisterFlags.X);
-                set => SetFlag(FRegisterFlags.X, value);
-            }
-
-            /// <summary>ハーフキャリーフラグ</summary>
-            public bool HalfCarry
-            {
-                get => GetFlag(FRegisterFlags.HalfCarry);
-                set => SetFlag(FRegisterFlags.HalfCarry, value);
-            }
-
-            /// <summary>未定義フラグ（5ビット）</summary>
-            public bool Y
-            {
-                get => GetFlag(FRegisterFlags.Y);
-                set => SetFlag(FRegisterFlags.Y, value);
-            }
-
-            /// <summary>ゼロフラグ</summary>
-            public bool Zero
-            {
-                get => GetFlag(FRegisterFlags.Zero);
-                set => SetFlag(FRegisterFlags.Zero, value);
-            }
-
-            /// <summary>サインフラグ</summary>
-            public bool Sign
-            {
-                get => GetFlag(FRegisterFlags.Sign);
-                set => SetFlag(FRegisterFlags.Sign, value);
-            }
+            private static ushort SetLow(ushort register, byte value) => (ushort)((register & 0xFF00) | value);
 
             private bool GetFlag(FRegisterFlags flag) => (F & (byte)flag) == (byte)flag;
 
             private void SetFlag(FRegisterFlags flag, bool value) =>
                 F = value ? (byte)(F | (byte)flag) : (byte)(F & (byte)~flag);
-
-            public static bool IsPartIndexRegister(Register8 register) =>
-                register is Register8.IXH or Register8.IXL or Register8.IYH or Register8.IYL;
         }
     }
 }

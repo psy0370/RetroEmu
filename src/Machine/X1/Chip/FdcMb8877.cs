@@ -269,6 +269,40 @@ namespace RetroEmu
                 _selectedDrive = value & 0x03;
             }
 
+            private static FdcCommand DecodeCommand(byte value) => value switch
+            {
+                < 0x10 => FdcCommand.Restore,
+                < 0x20 => FdcCommand.Seek,
+                < 0x40 => FdcCommand.Step,
+                < 0x60 => FdcCommand.StepIn,
+                < 0x80 => FdcCommand.StepOut,
+                < 0xa0 => FdcCommand.ReadData,
+                < 0xc0 => FdcCommand.WriteData,
+                < 0xd0 => FdcCommand.ReadAddress,
+                < 0xe0 => FdcCommand.ForceInterrupt,
+                < 0xf0 => FdcCommand.ReadTrack,
+                _ => FdcCommand.WriteTrack,
+            };
+
+            private static (bool U, bool H, bool V, int R) DecodeCommandTypeIFlag(byte command)
+            {
+                var u = (command & 0x10) != 0;
+                var h = (command & 0x08) != 0;
+                var v = (command & 0x04) != 0;
+                var r = command & 0x03;
+                return (u, h, v, r);
+            }
+
+            private static (bool M, bool S, bool E, bool C, bool A) DecodeCommandTypeIIFlag(byte command)
+            {
+                var m = (command & 0x10) != 0;
+                var s = (command & 0x08) != 0;
+                var e = (command & 0x04) != 0;
+                var c = (command & 0x02) != 0;
+                var a = (command & 0x01) != 0;
+                return (m, s, e, c, a);
+            }
+
             private void UpdateBusyState()
             {
                 var currentTicks = _x1Clock.TotalTicks;
@@ -331,40 +365,6 @@ namespace RetroEmu
                     _ when (value & 0xf0) == 0xd0 => CommandType.IV,
                     _ => CommandType.III,
                 };
-            }
-
-            private static FdcCommand DecodeCommand(byte value) => value switch
-            {
-                < 0x10 => FdcCommand.Restore,
-                < 0x20 => FdcCommand.Seek,
-                < 0x40 => FdcCommand.Step,
-                < 0x60 => FdcCommand.StepIn,
-                < 0x80 => FdcCommand.StepOut,
-                < 0xa0 => FdcCommand.ReadData,
-                < 0xc0 => FdcCommand.WriteData,
-                < 0xd0 => FdcCommand.ReadAddress,
-                < 0xe0 => FdcCommand.ForceInterrupt,
-                < 0xf0 => FdcCommand.ReadTrack,
-                _ => FdcCommand.WriteTrack,
-            };
-
-            private static (bool U, bool H, bool V, int R) DecodeCommandTypeIFlag(byte command)
-            {
-                var u = (command & 0x10) != 0;
-                var h = (command & 0x08) != 0;
-                var v = (command & 0x04) != 0;
-                var r = command & 0x03;
-                return (u, h, v, r);
-            }
-
-            private static (bool M, bool S, bool E, bool C, bool A) DecodeCommandTypeIIFlag(byte command)
-            {
-                var m = (command & 0x10) != 0;
-                var s = (command & 0x08) != 0;
-                var e = (command & 0x04) != 0;
-                var c = (command & 0x02) != 0;
-                var a = (command & 0x01) != 0;
-                return (m, s, e, c, a);
             }
 
             private void ExecuteRestore(byte command)

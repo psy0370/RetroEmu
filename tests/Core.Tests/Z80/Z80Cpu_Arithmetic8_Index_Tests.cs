@@ -6,6 +6,108 @@ namespace RetroEmu
     {
         public class Z80Cpu_Arithmetic8_Index_Tests
         {
+            public static TheoryData<Register16, byte, byte, byte> IncDecIndirectIndexCases()
+            {
+                var data = new TheoryData<Register16, byte, byte, byte>();
+
+                foreach (var index in new[] { Register16.IX, Register16.IY })
+                {
+                    foreach (var opCode in new byte[] { 0x34, 0x35 })
+                    {
+                        for (var value = 0; value < 256; value++)
+                        {
+                            foreach (var flags in new byte[] { 0x00, 0xff })
+                            {
+                                data.Add(index, opCode, (byte)value, flags);
+                            }
+                        }
+                    }
+                }
+
+                return data;
+            }
+
+            public static TheoryData<Register16, byte, byte, byte, byte> Arithmetic8IndirectIndexCases()
+            {
+                var data = new TheoryData<Register16, byte, byte, byte, byte>();
+
+                foreach (var index in new[] { Register16.IX, Register16.IY })
+                {
+                    foreach (var opCode in new byte[] { 0x86, 0x8e, 0x96, 0x9e, 0xa6, 0xae, 0xb6, 0xbe })
+                    {
+                        foreach (var a in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
+                        {
+                            foreach (var operand in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
+                            {
+                                foreach (var flags in new byte[] { 0x00, 0xff })
+                                {
+                                    data.Add(index, opCode, a, operand, flags);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return data;
+            }
+
+            public static TheoryData<Register16, byte, byte, byte, byte, Register8> Arithmetic8IndexCases()
+            {
+                var data = new TheoryData<Register16, byte, byte, byte, byte, Register8>();
+
+                foreach (var index in new[] { Register16.IX, Register16.IY })
+                {
+                    foreach (var opBase in new byte[] { 0x80, 0x88, 0x90, 0x98, 0xa0, 0xa8, 0xb0, 0xb8 })
+                    {
+                        foreach (var (code, r) in Z80State.GetRegister8List(index))
+                        {
+                            if (Z80State.IsPartIndexRegister(r))
+                            {
+                                foreach (var a in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
+                                {
+                                    foreach (var operand in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
+                                    {
+                                        foreach (var flags in new byte[] { 0x00, 0xff })
+                                        {
+                                            data.Add(index, (byte)(opBase | code), a, operand, flags, r);
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return data;
+            }
+
+            public static TheoryData<Register16, byte, byte, byte, Register8> IncDecIndexCases()
+            {
+                var data = new TheoryData<Register16, byte, byte, byte, Register8>();
+
+                foreach (var index in new[] { Register16.IX, Register16.IY })
+                {
+                    foreach (var opBase in new byte[] { 0x04, 0x05 })
+                    {
+                        foreach (var (code, r) in Z80State.GetRegister8List(index))
+                        {
+                            if (Z80State.IsPartIndexRegister(r))
+                            {
+                                for (var v = 0; v <= 0xff; v++)
+                                {
+                                    foreach (var flags in new byte[] { 0x00, 0xff })
+                                    {
+                                        data.Add(index, (byte)(opBase | (code << 3)), (byte)v, flags, r);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return data;
+            }
+
             [Theory]
             [InlineData(Register16.IX, 0x34, 0xbb, 0xa9, 0xbc)] // INC (IX+d)
             [InlineData(Register16.IX, 0x35, 0xbb, 0xab, 0xba)] // DEC (IX+d)
@@ -83,27 +185,6 @@ namespace RetroEmu
                 Assert.Equal(0xaa, cpu.Memory.ReadByte(0x1237));
                 Assert.Equal(expectedValue, cpu.Memory.ReadByte(0x1238));
                 Assert.Equal(0xcc, cpu.Memory.ReadByte(0x1239));
-            }
-
-            public static TheoryData<Register16, byte, byte, byte> IncDecIndirectIndexCases()
-            {
-                var data = new TheoryData<Register16, byte, byte, byte>();
-
-                foreach (var index in new[] { Register16.IX, Register16.IY })
-                {
-                    foreach (var opCode in new byte[] { 0x34, 0x35 })
-                    {
-                        for (var value = 0; value < 256; value++)
-                        {
-                            foreach (var flags in new byte[] { 0x00, 0xff })
-                            {
-                                data.Add(index, opCode, (byte)value, flags);
-                            }
-                        }
-                    }
-                }
-
-                return data;
             }
 
             [Theory]
@@ -214,30 +295,6 @@ namespace RetroEmu
                 TestHelper.AssertRegister(cpu, a: expectedValue, f: expectedFlags, ix: ix, iy: iy, wz: 0x1238);
             }
 
-            public static TheoryData<Register16, byte, byte, byte, byte> Arithmetic8IndirectIndexCases()
-            {
-                var data = new TheoryData<Register16, byte, byte, byte, byte>();
-
-                foreach (var index in new[] { Register16.IX, Register16.IY })
-                {
-                    foreach (var opCode in new byte[] { 0x86, 0x8e, 0x96, 0x9e, 0xa6, 0xae, 0xb6, 0xbe })
-                    {
-                        foreach (var a in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
-                        {
-                            foreach (var operand in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
-                            {
-                                foreach (var flags in new byte[] { 0x00, 0xff })
-                                {
-                                    data.Add(index, opCode, a, operand, flags);
-                                }
-                            }
-                        }
-                    }
-                }
-
-                return data;
-            }
-
             [Theory]
             [MemberData(nameof(Arithmetic8IndirectIndexCases))]
             public void Arithmetic8IndirectIndex_MatchesArithmetic8IndirectHl(
@@ -337,36 +394,6 @@ namespace RetroEmu
                     assignList: expectedA is { } e ? [(Register8.A, (byte)e)] : null);
             }
 
-            public static TheoryData<Register16, byte, byte, byte, byte, Register8> Arithmetic8IndexCases()
-            {
-                var data = new TheoryData<Register16, byte, byte, byte, byte, Register8>();
-
-                foreach (var index in new[] { Register16.IX, Register16.IY })
-                {
-                    foreach (var opBase in new byte[] { 0x80, 0x88, 0x90, 0x98, 0xa0, 0xa8, 0xb0, 0xb8 })
-                    {
-                        foreach (var (code, r) in Z80State.GetRegister8List(index))
-                        {
-                            if (Z80State.IsPartIndexRegister(r))
-                            {
-                                foreach (var a in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
-                                {
-                                    foreach (var operand in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
-                                    {
-                                        foreach (var flags in new byte[] { 0x00, 0xff })
-                                        {
-                                            data.Add(index, (byte)(opBase | code), a, operand, flags, r);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                return data;
-            }
-
             [Theory]
             [MemberData(nameof(Arithmetic8IndexCases))]
             public void Arithmetic8Index_MatchesArithmetic8Hl(
@@ -440,33 +467,6 @@ namespace RetroEmu
                 // 8 Tステート目：レジスタの増減が完了し、PCが進んで次のOpCodeFetchへ遷移
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0102, r: 0x02);
                 TestHelper.AssertRegister(cpu, f: expectedFlags, assignList: [(register, expectedValue)]);
-            }
-
-            public static TheoryData<Register16, byte, byte, byte, Register8> IncDecIndexCases()
-            {
-                var data = new TheoryData<Register16, byte, byte, byte, Register8>();
-
-                foreach (var index in new[] { Register16.IX, Register16.IY })
-                {
-                    foreach (var opBase in new byte[] { 0x04, 0x05 })
-                    {
-                        foreach (var (code, r) in Z80State.GetRegister8List(index))
-                        {
-                            if (Z80State.IsPartIndexRegister(r))
-                            {
-                                for (var v = 0; v <= 0xff; v++)
-                                {
-                                    foreach (var flags in new byte[] { 0x00, 0xff })
-                                    {
-                                        data.Add(index, (byte)(opBase | (code << 3)), (byte)v, flags, r);
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-
-                return data;
             }
 
             [Theory]

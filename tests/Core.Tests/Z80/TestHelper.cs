@@ -6,14 +6,6 @@ namespace RetroEmu
     {
         public class TestHelper
         {
-            private static void AssertEqualIfNotNull<T>(T? expected, T? actual)
-            {
-                if (expected is not null)
-                {
-                    Assert.Equal(expected, actual);
-                }
-            }
-
             public static void AssertCycle(
                 Z80Cpu cpu,
                 MachineCycleKind machineCycle,
@@ -255,6 +247,14 @@ namespace RetroEmu
                     memory.Add(cpu.Memory.ReadByte((ushort)(address + i)));
                 }
                 Assert.Equal(data, memory);
+            }
+
+            private static void AssertEqualIfNotNull<T>(T? expected, T? actual)
+            {
+                if (expected is not null)
+                {
+                    Assert.Equal(expected, actual);
+                }
             }
         }
     }

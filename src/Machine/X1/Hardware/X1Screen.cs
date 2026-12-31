@@ -16,12 +16,12 @@ namespace RetroEmu
 
             private const int Rows = 25;
 
-            private readonly uint[] _buffer = new uint[Width * Height];
-
             private static readonly uint[] Palette =
             [
                 0xff000000, 0xff0000ff, 0xffff0000, 0xffff00ff, 0xff00ff00, 0xff00ffff, 0xffffff00, 0xffffffff,
             ];
+
+            private readonly uint[] _buffer = new uint[Width * Height];
 
             private readonly X1Rom _x1Rom;
 

@@ -6,6 +6,11 @@ namespace RetroEmu
     {
         internal class CrtcHd46505SP
         {
+            private static readonly byte[] RegisterMask = [
+                0xff, 0xff, 0xff, 0xff, 0x7f, 0x1f, 0x7f, 0x7f, 0xf3,
+                0x1f, 0x7f, 0x1f, 0x3f, 0xff, 0x3f, 0xff, 0x3f, 0xff,
+            ];
+
             public int HorizontalTotal => _registers[0] + 1;
 
             public int HorizontalDisplayed => _registers[1];
@@ -25,11 +30,6 @@ namespace RetroEmu
             public ushort StartAddress => (ushort)((_registers[12] << 8) + _registers[13]);
 
             private readonly byte[] _registers = new byte[18];
-
-            private static readonly byte[] RegisterMask = [
-                0xff, 0xff, 0xff, 0xff, 0x7f, 0x1f, 0x7f, 0x7f, 0xf3,
-                0x1f, 0x7f, 0x1f, 0x3f, 0xff, 0x3f, 0xff, 0x3f, 0xff,
-            ];
 
             private readonly X1Clock _x1Clock;
 

@@ -115,14 +115,6 @@ namespace RetroEmu
                 _ioWrite[port].Invoke(port, value);
             }
 
-            private static (GramPlane Planes, ushort Offset) GetGramPlane(ushort port)
-            {
-                var mode = port >> 14;
-                var planes = DualWritePlanes[mode];
-
-                return (planes, (ushort)(port & 0x3fff));
-            }
-
             /// <summary>
             /// IPL選択時にM1サイクルに挿入するウェイトを供給します。
             /// </summary>
@@ -154,6 +146,14 @@ namespace RetroEmu
                         _ioWrite[port] = write;
                     }
                 }
+            }
+
+            private static (GramPlane Planes, ushort Offset) GetGramPlane(ushort port)
+            {
+                var mode = port >> 14;
+                var planes = DualWritePlanes[mode];
+
+                return (planes, (ushort)(port & 0x3fff));
             }
 
             private void AddIoHistory(ushort port, char direction, byte? data)

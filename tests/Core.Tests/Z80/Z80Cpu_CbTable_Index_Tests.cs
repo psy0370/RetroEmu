@@ -22,6 +22,85 @@ namespace RetroEmu
                 return data;
             }
 
+            public static TheoryData<Register16, byte, byte, byte, byte> CbTableRotateShiftIndirectIndexCases()
+            {
+                var data = new TheoryData<Register16, byte, byte, byte, byte>();
+
+                foreach (var index in new[] { Register16.IX, Register16.IY })
+                {
+                    foreach (var opBase in new byte[] { 0x00, 0x08, 0x10, 0x18, 0x20, 0x28, 0x30, 0x38 })
+                    {
+                        for (byte r = 0; r <= 7; r++)
+                        {
+                            var opCode = opBase | r;
+
+                            foreach (var v in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
+                            {
+                                foreach (var flags in new byte[] { 0x00, 0xff })
+                                {
+                                    data.Add(index, (byte)(opBase | 0x06), (byte)opCode, v, flags);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return data;
+            }
+
+            public static TheoryData<Register16, byte, byte, byte, byte> CbTableBitIndirectIndexCases()
+            {
+                var data = new TheoryData<Register16, byte, byte, byte, byte>();
+
+                foreach (var index in new[] { Register16.IX, Register16.IY })
+                {
+                    foreach (var opBase in new byte[] { 0x40, 0x48, 0x50, 0x58, 0x60, 0x68, 0x70, 0x78 })
+                    {
+                        for (byte r = 0; r <= 7; r++)
+                        {
+                            var opCode = opBase | r;
+
+                            foreach (var v in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
+                            {
+                                foreach (var flags in new byte[] { 0x00, 0xff })
+                                {
+                                    data.Add(index, (byte)(opBase | 0x06), (byte)opCode, v, flags);
+                                }
+                            }
+                        }
+                    }
+                }
+
+                return data;
+            }
+
+            public static TheoryData<Register16, byte, byte, byte> CbTableSetResetIndirectIndexCases()
+            {
+                var data = new TheoryData<Register16, byte, byte, byte>();
+
+                foreach (var index in new[] { Register16.IX, Register16.IY })
+                {
+                    foreach (var opBase in new byte[]
+                    {
+                        0x80, 0x88, 0x90, 0x98, 0xa0, 0xa8, 0xb0, 0xb8,
+                        0xc0, 0xc8, 0xd0, 0xd8, 0xe0, 0xe8, 0xf0, 0xf8,
+                    })
+                    {
+                        for (byte r = 0; r <= 7; r++)
+                        {
+                            var opCode = opBase | r;
+
+                            foreach (var v in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
+                            {
+                                data.Add(index, (byte)(opBase | 0x06), (byte)opCode, v);
+                            }
+                        }
+                    }
+                }
+
+                return data;
+            }
+
             [Theory]
             [MemberData(nameof(DisplacementCases))]
             public void CbTableRotateShiftIndirectIndex_UsesSignedDisplacement(
@@ -185,32 +264,6 @@ namespace RetroEmu
                 Assert.Equal(0xaa, cpu.Memory.ReadByte(0x1237));
                 Assert.Equal(expectedValue, cpu.Memory.ReadByte(0x1238));
                 Assert.Equal(0xcc, cpu.Memory.ReadByte(0x1239));
-            }
-
-            public static TheoryData<Register16, byte, byte, byte, byte> CbTableRotateShiftIndirectIndexCases()
-            {
-                var data = new TheoryData<Register16, byte, byte, byte, byte>();
-
-                foreach (var index in new[] { Register16.IX, Register16.IY })
-                {
-                    foreach (var opBase in new byte[] { 0x00, 0x08, 0x10, 0x18, 0x20, 0x28, 0x30, 0x38 })
-                    {
-                        for (byte r = 0; r <= 7; r++)
-                        {
-                            var opCode = opBase | r;
-
-                            foreach (var v in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
-                            {
-                                foreach (var flags in new byte[] { 0x00, 0xff })
-                                {
-                                    data.Add(index, (byte)(opBase | 0x06), (byte)opCode, v, flags);
-                                }
-                            }
-                        }
-                    }
-                }
-
-                return data;
             }
 
             [Theory]
@@ -379,32 +432,6 @@ namespace RetroEmu
                 TestHelper.AssertCycle(cpu, MachineCycleKind.OpCodeFetch, 0, 4, pc: 0x0104, r: 0x02);
                 TestHelper.AssertRegister(cpu, f: expectedFlags, ix: ix, iy: iy, wz: (ushort)(address + 1));
                 TestHelper.AssertMemory(cpu, address, data);
-            }
-
-            public static TheoryData<Register16, byte, byte, byte, byte> CbTableBitIndirectIndexCases()
-            {
-                var data = new TheoryData<Register16, byte, byte, byte, byte>();
-
-                foreach (var index in new[] { Register16.IX, Register16.IY })
-                {
-                    foreach (var opBase in new byte[] { 0x40, 0x48, 0x50, 0x58, 0x60, 0x68, 0x70, 0x78 })
-                    {
-                        for (byte r = 0; r <= 7; r++)
-                        {
-                            var opCode = opBase | r;
-
-                            foreach (var v in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
-                            {
-                                foreach (var flags in new byte[] { 0x00, 0xff })
-                                {
-                                    data.Add(index, (byte)(opBase | 0x06), (byte)opCode, v, flags);
-                                }
-                            }
-                        }
-                    }
-                }
-
-                return data;
             }
 
             [Theory]
@@ -657,33 +684,6 @@ namespace RetroEmu
                 Assert.Equal(0xaa, cpu.Memory.ReadByte(0x1237));
                 Assert.Equal(expectedValue, cpu.Memory.ReadByte(0x1238));
                 Assert.Equal(0xcc, cpu.Memory.ReadByte(0x1239));
-            }
-
-            public static TheoryData<Register16, byte, byte, byte> CbTableSetResetIndirectIndexCases()
-            {
-                var data = new TheoryData<Register16, byte, byte, byte>();
-
-                foreach (var index in new[] { Register16.IX, Register16.IY })
-                {
-                    foreach (var opBase in new byte[]
-                    {
-                        0x80, 0x88, 0x90, 0x98, 0xa0, 0xa8, 0xb0, 0xb8,
-                        0xc0, 0xc8, 0xd0, 0xd8, 0xe0, 0xe8, 0xf0, 0xf8,
-                    })
-                    {
-                        for (byte r = 0; r <= 7; r++)
-                        {
-                            var opCode = opBase | r;
-
-                            foreach (var v in new byte[] { 0x00, 0x01, 0x0f, 0x10, 0x7f, 0x80, 0xff })
-                            {
-                                data.Add(index, (byte)(opBase | 0x06), (byte)opCode, v);
-                            }
-                        }
-                    }
-                }
-
-                return data;
             }
 
             [Theory]

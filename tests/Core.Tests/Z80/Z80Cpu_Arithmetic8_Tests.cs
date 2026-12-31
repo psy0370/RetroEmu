@@ -430,29 +430,6 @@ namespace RetroEmu
             public void CpReg_SetsFlags(byte a, byte value, byte result, byte flags, byte expected) =>
                 AluReg_SetsFlags(0xb8, a, value, result, flags, expected);
 
-            private static void AluReg_SetsFlags(
-                byte opCode,
-                byte a,
-                byte value,
-                byte result,
-                byte flags,
-                byte expected
-            )
-            {
-                var bus = new TestBus();
-                bus.LoadAt(0x0000, opCode);
-
-                var cpu = new Z80Cpu(bus, bus);
-                cpu.Reset();
-                cpu.State.B = value;
-                cpu.State.A = a;
-                cpu.State.F = flags;
-
-                TestHelper.AdvanceTicks(cpu, 4);
-                Assert.Equal(result, cpu.State.A);
-                Assert.Equal(expected, cpu.State.F);
-            }
-
             [Theory]
             [InlineData(0x04, Register8.B, 0x12)] // INC B
             [InlineData(0x0c, Register8.C, 0x23)] // INC C
@@ -559,20 +536,6 @@ namespace RetroEmu
             [InlineData(0xff, 0xff, 0xab)]
             public void DecReg_SetsFlags(byte value, byte flags, byte expected) =>
                 IncDecReg_SetsFlags(0x05, value, flags, expected);
-
-            private static void IncDecReg_SetsFlags(byte opCode, byte value, byte flags, byte expected)
-            {
-                var bus = new TestBus();
-                bus.LoadAt(0x0000, opCode);
-
-                var cpu = new Z80Cpu(bus, bus);
-                cpu.Reset();
-                cpu.State.B = value;
-                cpu.State.F = flags;
-
-                TestHelper.AdvanceTicks(cpu, 4);
-                Assert.Equal(expected, cpu.State.F);
-            }
 
             [Theory]
             [InlineData(0x34, 0xbb, 0xa9, 0xbc)] // INC (HL)
@@ -681,6 +644,43 @@ namespace RetroEmu
             [InlineData(0xff, 0xff, 0xab)]
             public void DecIndirectHl_SetsFlags(byte value, byte flags, byte expected) =>
                 IncDecIndirectHl_SetsFlags(0x35, value, flags, expected);
+
+            private static void AluReg_SetsFlags(
+                byte opCode,
+                byte a,
+                byte value,
+                byte result,
+                byte flags,
+                byte expected
+            )
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, opCode);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.B = value;
+                cpu.State.A = a;
+                cpu.State.F = flags;
+
+                TestHelper.AdvanceTicks(cpu, 4);
+                Assert.Equal(result, cpu.State.A);
+                Assert.Equal(expected, cpu.State.F);
+            }
+
+            private static void IncDecReg_SetsFlags(byte opCode, byte value, byte flags, byte expected)
+            {
+                var bus = new TestBus();
+                bus.LoadAt(0x0000, opCode);
+
+                var cpu = new Z80Cpu(bus, bus);
+                cpu.Reset();
+                cpu.State.B = value;
+                cpu.State.F = flags;
+
+                TestHelper.AdvanceTicks(cpu, 4);
+                Assert.Equal(expected, cpu.State.F);
+            }
 
             private static void IncDecIndirectHl_SetsFlags(byte opCode, byte value, byte flags, byte expected)
             {

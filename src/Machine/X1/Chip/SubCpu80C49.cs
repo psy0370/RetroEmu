@@ -107,6 +107,10 @@ namespace RetroEmu
                 return 0xff;
             }
 
+            private static DateTimeOffset GetNow() => new(DateTime.Now);
+
+            private static byte ConvertBcd(int value) => (byte)(((value / 10) << 4) | (value % 10));
+
             private void ProcessInputData(byte value)
             {
                 if (_rxState == RxState.Argument)
@@ -310,10 +314,6 @@ namespace RetroEmu
                 _outQueue.Enqueue(ConvertBcd(date.Minute));
                 _outQueue.Enqueue(ConvertBcd(date.Second));
             }
-
-            private static DateTimeOffset GetNow() => new(DateTime.Now);
-
-            private static byte ConvertBcd(int value) => (byte)(((value / 10) << 4) | (value % 10));
 
             private void OnKeyInputInterrupt()
             {

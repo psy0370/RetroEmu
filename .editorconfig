@@ -134,8 +134,8 @@ dotnet_diagnostic.SA1111.severity = none
 dotnet_diagnostic.SA1401.severity = none
 # partial クラスにテーブル登録をファイル単位で分けているため、メンバーの並び順の強制はしない
 dotnet_diagnostic.SA1201.severity = none
-dotnet_diagnostic.SA1202.severity = none
-dotnet_diagnostic.SA1204.severity = none
+dotnet_diagnostic.SA1202.severity = warning
+dotnet_diagnostic.SA1204.severity = warning
 # namespace を入れ子のブロックで書いているため（ファイルスコープへ移行したら外す）
 dotnet_diagnostic.SA1403.severity = none
 # XML ドキュメント生成を有効にしていない
