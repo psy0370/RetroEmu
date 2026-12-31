@@ -23,9 +23,7 @@ namespace RetroEmu
 
             private readonly ReadOnlyMemory<byte> _crtcRegister;
 
-            private readonly ReadOnlyMemory<byte> _textAttribute;
-
-            private readonly ReadOnlyMemory<byte> _textVram;
+            private readonly X1Text _x1Text;
 
             private readonly ReadOnlyMemory<byte> _cgrom;
 
@@ -34,22 +32,20 @@ namespace RetroEmu
             private int _frameCounter;
 
             public X1Screen(
+                X1Text x1Text,
                 ReadOnlyMemory<byte> crtcRegister,
-                ReadOnlyMemory<byte> textAttribute,
-                ReadOnlyMemory<byte> textVram,
                 ReadOnlyMemory<byte> cgrom
             )
             {
+                _x1Text = x1Text;
                 _crtcRegister = crtcRegister;
-                _textAttribute = textAttribute;
-                _textVram = textVram;
                 _cgrom = cgrom;
             }
 
             public void Render()
             {
-                var text = _textVram.Span;
-                var attr = _textAttribute.Span;
+                var attr = _x1Text.Attribute.Span;
+                var text = _x1Text.Text.Span;
                 var cgrom = _cgrom.Span;
 
                 var isCols40 = _crtcRegister.Span[1] <= 40;

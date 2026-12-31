@@ -16,10 +16,6 @@ namespace RetroEmu
 
             public ReadOnlyMemory<byte> Cgrom => _cgrom;
 
-            public ReadOnlyMemory<byte> TextAttribute => _textAttribute;
-
-            public ReadOnlyMemory<byte> TextVram => _textVram;
-
             private const string IplRomName = "IPLROM.X1";
 
             private const string IplRomHash = "e6295a523008688421991b651ab61de392b28c67bec9efbf040b0004e4b70a2a";
@@ -42,15 +38,13 @@ namespace RetroEmu
 
             private readonly byte[] _memory = new byte[ushort.MaxValue + 1];
 
-            private readonly byte[] _textAttribute = new byte[4096];
-
-            private readonly byte[] _textVram = new byte[4096];
-
             private readonly Func<ushort, byte>[] _ioRead = new Func<ushort, byte>[ushort.MaxValue + 1];
 
             private readonly Action<ushort, byte>[] _ioWrite = new Action<ushort, byte>[ushort.MaxValue + 1];
 
             private readonly Dictionary<(ushort Port, char Direction), (int Count, byte? LastData)> _ioHistory = [];
+
+            private readonly X1Text _x1Text;
 
             private readonly X1Gram _x1Gram;
 
@@ -68,6 +62,7 @@ namespace RetroEmu
 
             public X1Bus(
                 string romPath,
+                X1Text x1Text,
                 X1Gram x1Gram,
                 SubCpu80C49 subCpu80c49,
                 Ppi8255 ppi8255,
@@ -83,6 +78,7 @@ namespace RetroEmu
                 LoadRomFile(_ipl, iplPath, IplRomHash);
                 LoadRomFile(_cgrom, fontPath, FontRomHash);
 
+                _x1Text = x1Text;
                 _x1Gram = x1Gram;
                 _subCpu80c49 = subCpu80c49;
                 _ppi8255 = ppi8255;
@@ -287,14 +283,14 @@ namespace RetroEmu
                 RegisterIoProcess(
                     0x2000,
                     0x2fff,
-                    p => _textAttribute[p - 0x2000],
-                    (p, v) => _textAttribute[p - 0x2000] = v
+                    p => _x1Text.ReadAttribute((ushort)(p - 0x2000)),
+                    (p, v) => _x1Text.WriteAttribute((ushort)(p - 0x2000), v)
                 );
                 RegisterIoProcess(
                     0x3000,
                     0x3fff,
-                    p => _textVram[p - 0x3000],
-                    (p, v) => _textVram[p - 0x3000] = v
+                    p => _x1Text.ReadText((ushort)(p - 0x3000)),
+                    (p, v) => _x1Text.WriteText((ushort)(p - 0x3000), v)
                 );
 
                 // Graphic
