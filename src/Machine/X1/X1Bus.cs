@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using RetroEmu.Core.Abstraction.Interface;
 using RetroEmu.Machine.X1.Chip;
+using RetroEmu.Machine.X1.Hardware;
 
 namespace RetroEmu
 {
@@ -27,6 +28,14 @@ namespace RetroEmu
 
             private const string FontRomHash = "2ce875255d64002589831e68825fbb36b7827be538dd030ffabb907b3c07610b";
 
+            private static readonly GramPlane[] DualWritePlanes =
+            [
+                GramPlane.Blue | GramPlane.Red | GramPlane.Green,
+                GramPlane.Red | GramPlane.Green,
+                GramPlane.Blue | GramPlane.Green,
+                GramPlane.Blue | GramPlane.Red,
+            ];
+
             private readonly byte[] _ipl = new byte[4096];
 
             private readonly byte[] _cgrom = new byte[2048];
@@ -43,6 +52,8 @@ namespace RetroEmu
 
             private readonly Dictionary<(ushort Port, char Direction), (int Count, byte? LastData)> _ioHistory = [];
 
+            private readonly X1Gram _x1Gram;
+
             private readonly SubCpu80C49 _subCpu80c49;
 
             private readonly Ppi8255 _ppi8255;
@@ -57,6 +68,7 @@ namespace RetroEmu
 
             public X1Bus(
                 string romPath,
+                X1Gram x1Gram,
                 SubCpu80C49 subCpu80c49,
                 Ppi8255 ppi8255,
                 FdcMb8877 fdcMb8877,
@@ -71,6 +83,7 @@ namespace RetroEmu
                 LoadRomFile(_ipl, iplPath, IplRomHash);
                 LoadRomFile(_cgrom, fontPath, FontRomHash);
 
+                _x1Gram = x1Gram;
                 _subCpu80c49 = subCpu80c49;
                 _ppi8255 = ppi8255;
                 _fdcMb8877 = fdcMb8877;
@@ -108,7 +121,8 @@ namespace RetroEmu
             {
                 if (_gramDualAccess)
                 {
-                    // GRAMアクセスにつなげる
+                    var (planes, offset) = GetGramPlane(port);
+                    _x1Gram.Write(planes, offset, value);
                     return;
                 }
 
@@ -118,6 +132,14 @@ namespace RetroEmu
                     return;
                 }
                 _ioWrite[port].Invoke(port, value);
+            }
+
+            private static (GramPlane Planes, ushort Offset) GetGramPlane(ushort port)
+            {
+                var mode = port >> 14;
+                var planes = DualWritePlanes[mode];
+
+                return (planes, (ushort)(port & 0x3fff));
             }
 
             /// <summary>
@@ -273,6 +295,26 @@ namespace RetroEmu
                     0x3fff,
                     p => _textVram[p - 0x3000],
                     (p, v) => _textVram[p - 0x3000] = v
+                );
+
+                // Graphic
+                RegisterIoProcess(
+                    0x4000,
+                    0x7fff,
+                    p => _x1Gram.Read(GramPlane.Blue, (ushort)(p & 0x3fff)),
+                    (p, v) => _x1Gram.Write(GramPlane.Blue, (ushort)(p & 0x3fff), v)
+                );
+                RegisterIoProcess(
+                    0x8000,
+                    0xbfff,
+                    p => _x1Gram.Read(GramPlane.Red, (ushort)(p & 0x3fff)),
+                    (p, v) => _x1Gram.Write(GramPlane.Red, (ushort)(p & 0x3fff), v)
+                );
+                RegisterIoProcess(
+                    0xc000,
+                    0xffff,
+                    p => _x1Gram.Read(GramPlane.Green, (ushort)(p & 0x3fff)),
+                    (p, v) => _x1Gram.Write(GramPlane.Green, (ushort)(p & 0x3fff), v)
                 );
             }
         }

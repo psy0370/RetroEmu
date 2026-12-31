@@ -13,6 +13,8 @@ namespace RetroEmu
 
             public ReadOnlyMemory<uint> RenderringBuffer => _screen.Buffer;
 
+            private readonly X1Gram _x1Gram;
+
             private readonly X1Keyboard _keyboard;
 
             private readonly X1Screen _screen;
@@ -42,6 +44,7 @@ namespace RetroEmu
             public X1Machine(string biosPath, List<string> imagePath, Func<X1Key, bool> inputFunc)
             {
                 _keyboard = new X1Keyboard(inputFunc);
+                _x1Gram = new X1Gram();
                 _subCpu80C49 = new SubCpu80C49(_keyboard);
                 _ppi8255 = new Ppi8255
                 {
@@ -56,7 +59,7 @@ namespace RetroEmu
                     _fdcMb8877.InsertDisk(index, path);
                 }
                 _crtcHd46505SP = new CrtcHd46505SP();
-                _bus = new X1Bus(biosPath, _subCpu80C49, _ppi8255, _fdcMb8877, _crtcHd46505SP);
+                _bus = new X1Bus(biosPath, _x1Gram, _subCpu80C49, _ppi8255, _fdcMb8877, _crtcHd46505SP);
                 _screen = new X1Screen(_bus.CrtcRegister, _bus.TextAttribute, _bus.TextVram, _bus.Cgrom);
 
                 _cpu = new Z80Cpu(_bus, _bus)
