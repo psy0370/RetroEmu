@@ -281,6 +281,7 @@ namespace RetroEmu
                 var hasValidKey = false;
 
                 _capturePressedKey.RemoveAll(k => !_inputFunc(k.X1Key));
+                var heldBefore = _capturePressedKey.Select(k => k.X1Key).ToHashSet();
 
                 foreach (var entry in KeyTable)
                 {
@@ -296,7 +297,10 @@ namespace RetroEmu
                 {
                     foreach (var entry in _capturePressedKey)
                     {
-                        _ignoredKeys.Add(entry.X1Key);
+                        if (heldBefore.Contains(entry.X1Key))
+                        {
+                            _ignoredKeys.Add(entry.X1Key);
+                        }
                     }
                 }
 
