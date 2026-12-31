@@ -122,6 +122,9 @@ namespace RetroEmu
                 byte Normal,
                 byte Shifted,
                 byte Ctrl,
+                byte Kana,
+                byte ShiftedKana,
+                byte Graph,
                 bool IsTenKey = false,
                 bool IsFunc = false,
                 bool IsCapsTarget = false
@@ -129,95 +132,94 @@ namespace RetroEmu
 
             private static readonly KeyMapEntry[] KeyTable =
             {
-                new(X1Key.F1, 0x71, 0x76, 0x71, IsFunc: true),
-                new(X1Key.F2, 0x72, 0x77, 0x72, IsFunc: true),
-                new(X1Key.F3, 0x73, 0x78, 0x73, IsFunc: true),
-                new(X1Key.F4, 0x74, 0x79, 0x74, IsFunc: true),
-                new(X1Key.F5, 0x75, 0x7a, 0x75, IsFunc: true),
-                new(X1Key.RollUp, 0xec, 0xec, 0xec),
-                new(X1Key.RollDown, 0xeb, 0xeb, 0xeb),
-                new(X1Key.Help, 0xe2, 0xe2, 0xe2),
-                new(X1Key.Copy, 0xe1, 0xe1, 0xe1),
-                new(X1Key.Rew, 0xc4, 0xc6, 0xc4),
-                new(X1Key.Stop, 0xc1, 0xc0, 0xc1),
-                new(X1Key.Fast, 0xc3, 0xc5, 0xc3),
-                new(X1Key.Escape, 0x1b, 0x1b, 0x1b),
-                new(X1Key.Tab, 0x09, 0x09, 0x09),
-                new(X1Key.Control, 0x00, 0x00, 0x00),
-                new(X1Key.Break, 0x13, 0x03, 0x13),
-                new(X1Key.DelIns, 0x08, 0x12, 0x00),
-                new(X1Key.Return, 0x0d, 0x0d, 0x0d),
-                new(X1Key.Space, 0x20, 0x20, 0x20),
-                new(X1Key.Xfer, 0xe8, 0xe8, 0xe8),
-                new(X1Key.D0, 0x30, 0x00, 0x30),
-                new(X1Key.D1, 0x31, 0x21, 0x31),
-                new(X1Key.D2, 0x32, 0x22, 0x32),
-                new(X1Key.D3, 0x33, 0x23, 0x33),
-                new(X1Key.D4, 0x34, 0x24, 0x34),
-                new(X1Key.D5, 0x35, 0x25, 0x35),
-                new(X1Key.D6, 0x36, 0x26, 0x36),
-                new(X1Key.D7, 0x37, 0x27, 0x37),
-                new(X1Key.D8, 0x38, 0x28, 0x38),
-                new(X1Key.D9, 0x39, 0x29, 0x39),
-                new(X1Key.A, 0x61, 0x41, 0x01, IsCapsTarget: true),
-                new(X1Key.B, 0x62, 0x42, 0x02, IsCapsTarget: true),
-                new(X1Key.C, 0x63, 0x43, 0x03, IsCapsTarget: true),
-                new(X1Key.D, 0x64, 0x44, 0x04, IsCapsTarget: true),
-                new(X1Key.E, 0x65, 0x45, 0x05, IsCapsTarget: true),
-                new(X1Key.F, 0x66, 0x46, 0x06, IsCapsTarget: true),
-                new(X1Key.G, 0x67, 0x47, 0x07, IsCapsTarget: true),
-                new(X1Key.H, 0x68, 0x48, 0x08, IsCapsTarget: true),
-                new(X1Key.I, 0x69, 0x49, 0x09, IsCapsTarget: true),
-                new(X1Key.J, 0x6a, 0x4a, 0x0a, IsCapsTarget: true),
-                new(X1Key.K, 0x6b, 0x4b, 0x0b, IsCapsTarget: true),
-                new(X1Key.L, 0x6c, 0x4c, 0x0c, IsCapsTarget: true),
-                new(X1Key.M, 0x6d, 0x4d, 0x0d, IsCapsTarget: true),
-                new(X1Key.N, 0x6e, 0x4e, 0x0e, IsCapsTarget: true),
-                new(X1Key.O, 0x6f, 0x4f, 0x0f, IsCapsTarget: true),
-                new(X1Key.P, 0x70, 0x50, 0x10, IsCapsTarget: true),
-                new(X1Key.Q, 0x71, 0x51, 0x11, IsCapsTarget: true),
-                new(X1Key.R, 0x72, 0x52, 0x12, IsCapsTarget: true),
-                new(X1Key.S, 0x73, 0x53, 0x13, IsCapsTarget: true),
-                new(X1Key.T, 0x74, 0x54, 0x14, IsCapsTarget: true),
-                new(X1Key.U, 0x75, 0x55, 0x15, IsCapsTarget: true),
-                new(X1Key.V, 0x76, 0x56, 0x16, IsCapsTarget: true),
-                new(X1Key.W, 0x77, 0x57, 0x17, IsCapsTarget: true),
-                new(X1Key.X, 0x78, 0x58, 0x18, IsCapsTarget: true),
-                new(X1Key.Y, 0x79, 0x59, 0x19, IsCapsTarget: true),
-                new(X1Key.Z, 0x7a, 0x5a, 0x1a, IsCapsTarget: true),
-                new(X1Key.Minus, 0x2d, 0x3d, 0x1f),
-                new(X1Key.Caret, 0x5e, 0x7e, 0x1e),
-                new(X1Key.Yen, 0x5c, 0x7c, 0x1c),
-                new(X1Key.At, 0x40, 0x60, 0x00),
-                new(X1Key.LeftBracket, 0x5b, 0x7b, 0x1b),
-                new(X1Key.Semicolon, 0x3b, 0x2b, 0x3b),
-                new(X1Key.Colon, 0x3a, 0x2a, 0x3a),
-                new(X1Key.RightBracket, 0x5d, 0x7d, 0x1d),
-                new(X1Key.Comma, 0x2c, 0x3c, 0x00),
-                new(X1Key.Period, 0x2e, 0x3e, 0x00),
-                new(X1Key.Slash, 0x2f, 0x3f, 0x2f),
-                new(X1Key.Underscore, 0x5f, 0x5f, 0x1f),
-                new(X1Key.NumPad0, 0x30, 0x30, 0x30, IsTenKey: true),
-                new(X1Key.NumPad1, 0x31, 0x31, 0x31, IsTenKey: true),
-                new(X1Key.NumPad2, 0x32, 0x32, 0x32, IsTenKey: true),
-                new(X1Key.NumPad3, 0x33, 0x33, 0x33, IsTenKey: true),
-                new(X1Key.NumPad4, 0x34, 0x34, 0x34, IsTenKey: true),
-                new(X1Key.NumPad5, 0x35, 0x35, 0x35, IsTenKey: true),
-                new(X1Key.NumPad6, 0x36, 0x36, 0x36, IsTenKey: true),
-                new(X1Key.NumPad7, 0x37, 0x37, 0x37, IsTenKey: true),
-                new(X1Key.NumPad8, 0x38, 0x38, 0x38, IsTenKey: true),
-                new(X1Key.NumPad9, 0x39, 0x39, 0x39, IsTenKey: true),
-                new(X1Key.HomeClr, 0x0b, 0x0c, 0x0b, IsTenKey: true),
-                new(X1Key.Divide, 0x2f, 0x2f, 0x2f, IsTenKey: true),
-                new(X1Key.Multiply, 0x2a, 0x2a, 0x2a, IsTenKey: true),
-                new(X1Key.Subtract, 0x2d, 0x2d, 0x2d, IsTenKey: true),
-                new(X1Key.Add, 0x2b, 0x2b, 0x2b, IsTenKey: true),
-                new(X1Key.Separator, 0x2c, 0x2c, 0x2c, IsTenKey: true),
-                new(X1Key.Decimal, 0x2e, 0x2e, 0x2e, IsTenKey: true),
-                new(X1Key.Left, 0x1d, 0x1d, 0x1d),
-                new(X1Key.Up, 0x1e, 0x1e, 0x1e),
-                new(X1Key.Right, 0x1c, 0x1c, 0x1c),
-                new(X1Key.Down, 0x1f, 0x1f, 0x1f),
+                new(X1Key.F1, 0x71, 0x76, 0x71, 0x71, 0x76, 0x71, IsFunc: true),
+                new(X1Key.F2, 0x72, 0x77, 0x72, 0x72, 0x77, 0x72, IsFunc: true),
+                new(X1Key.F3, 0x73, 0x78, 0x73, 0x73, 0x78, 0x73, IsFunc: true),
+                new(X1Key.F4, 0x74, 0x79, 0x74, 0x74, 0x79, 0x74, IsFunc: true),
+                new(X1Key.F5, 0x75, 0x7a, 0x75, 0x75, 0x7a, 0x75, IsFunc: true),
+                new(X1Key.RollUp, 0xec, 0xec, 0xec, 0xec, 0xec, 0xec),
+                new(X1Key.RollDown, 0xeb, 0xeb, 0xeb, 0xeb, 0xeb, 0xeb),
+                new(X1Key.Help, 0xe2, 0xe2, 0xe2, 0xe2, 0xe2, 0xe2),
+                new(X1Key.Copy, 0xe1, 0xe1, 0xe1, 0xe1, 0xe1, 0xe1),
+                new(X1Key.Rew, 0xc4, 0xc6, 0xc4, 0xc4, 0xc6, 0xc4),
+                new(X1Key.Stop, 0xc1, 0xc0, 0xc1, 0xc1, 0xc0, 0xc1),
+                new(X1Key.Fast, 0xc3, 0xc5, 0xc3, 0xc3, 0xc5, 0xc3),
+                new(X1Key.Escape, 0x1b, 0x1b, 0x1b, 0x1b, 0x1b, 0x1b),
+                new(X1Key.Tab, 0x09, 0x09, 0x09, 0x09, 0x09, 0x09),
+                new(X1Key.Break, 0x13, 0x03, 0x13, 0x13, 0x03, 0x13),
+                new(X1Key.DelIns, 0x08, 0x12, 0x00, 0x08, 0x12, 0x08),
+                new(X1Key.Return, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d, 0x0d),
+                new(X1Key.Space, 0x20, 0x20, 0x20, 0x20, 0x20, 0x20),
+                new(X1Key.Xfer, 0xe8, 0xe8, 0xe8, 0xe8, 0xe8, 0xe8),
+                new(X1Key.D0, 0x30, 0x30, 0x30, 0xdc, 0xa6, 0xfa),
+                new(X1Key.D1, 0x31, 0x21, 0x31, 0xc7, 0xc7, 0xf1),
+                new(X1Key.D2, 0x32, 0x22, 0x32, 0xcc, 0xcc, 0xf2),
+                new(X1Key.D3, 0x33, 0x23, 0x33, 0xb1, 0xa7, 0xf3),
+                new(X1Key.D4, 0x34, 0x24, 0x34, 0xb3, 0xa9, 0xf4),
+                new(X1Key.D5, 0x35, 0x25, 0x35, 0xb4, 0xaa, 0xf5),
+                new(X1Key.D6, 0x36, 0x26, 0x36, 0xb5, 0xab, 0xf6),
+                new(X1Key.D7, 0x37, 0x27, 0x37, 0xd4, 0xac, 0xf7),
+                new(X1Key.D8, 0x38, 0x28, 0x38, 0xd5, 0xad, 0xf8),
+                new(X1Key.D9, 0x39, 0x29, 0x39, 0xd6, 0xae, 0xf9),
+                new(X1Key.A, 0x61, 0x41, 0x01, 0xc1, 0xc1, 0x7f, IsCapsTarget: true),
+                new(X1Key.B, 0x62, 0x42, 0x02, 0xba, 0xba, 0x84, IsCapsTarget: true),
+                new(X1Key.C, 0x63, 0x43, 0x03, 0xbf, 0xbf, 0x82, IsCapsTarget: true),
+                new(X1Key.D, 0x64, 0x44, 0x04, 0xbc, 0xbc, 0xea, IsCapsTarget: true),
+                new(X1Key.E, 0x65, 0x45, 0x05, 0xb2, 0xa8, 0xe2, IsCapsTarget: true),
+                new(X1Key.F, 0x66, 0x46, 0x06, 0xca, 0xca, 0xeb, IsCapsTarget: true),
+                new(X1Key.G, 0x67, 0x47, 0x07, 0xb7, 0xb7, 0xec, IsCapsTarget: true),
+                new(X1Key.H, 0x68, 0x48, 0x08, 0xb8, 0xb8, 0xed, IsCapsTarget: true),
+                new(X1Key.I, 0x69, 0x49, 0x09, 0xc6, 0xc6, 0xe7, IsCapsTarget: true),
+                new(X1Key.J, 0x6a, 0x4a, 0x0a, 0xcf, 0xcf, 0xee, IsCapsTarget: true),
+                new(X1Key.K, 0x6b, 0x4b, 0x0b, 0xc9, 0xc9, 0xef, IsCapsTarget: true),
+                new(X1Key.L, 0x6c, 0x4c, 0x0c, 0xd8, 0xd8, 0x8e, IsCapsTarget: true),
+                new(X1Key.M, 0x6d, 0x4d, 0x0d, 0xd3, 0xd3, 0x86, IsCapsTarget: true),
+                new(X1Key.N, 0x6e, 0x4e, 0x0e, 0xd0, 0xd0, 0x85, IsCapsTarget: true),
+                new(X1Key.O, 0x6f, 0x4f, 0x0f, 0xd7, 0xd7, 0xf0, IsCapsTarget: true),
+                new(X1Key.P, 0x70, 0x50, 0x10, 0xbe, 0xbe, 0x8d, IsCapsTarget: true),
+                new(X1Key.Q, 0x71, 0x51, 0x11, 0xc0, 0xc0, 0xe0, IsCapsTarget: true),
+                new(X1Key.R, 0x72, 0x52, 0x12, 0xbd, 0xbd, 0xe3, IsCapsTarget: true),
+                new(X1Key.S, 0x73, 0x53, 0x13, 0xc4, 0xc4, 0xe9, IsCapsTarget: true),
+                new(X1Key.T, 0x74, 0x54, 0x14, 0xb6, 0xb6, 0xe4, IsCapsTarget: true),
+                new(X1Key.U, 0x75, 0x55, 0x15, 0xc5, 0xc5, 0xe6, IsCapsTarget: true),
+                new(X1Key.V, 0x76, 0x56, 0x16, 0xcb, 0xcb, 0x83, IsCapsTarget: true),
+                new(X1Key.W, 0x77, 0x57, 0x17, 0xc3, 0xc3, 0xe1, IsCapsTarget: true),
+                new(X1Key.X, 0x78, 0x58, 0x18, 0xbb, 0xbb, 0x81, IsCapsTarget: true),
+                new(X1Key.Y, 0x79, 0x59, 0x19, 0xdd, 0xdd, 0xe5, IsCapsTarget: true),
+                new(X1Key.Z, 0x7a, 0x5a, 0x1a, 0xc2, 0xaf, 0x80, IsCapsTarget: true),
+                new(X1Key.Minus, 0x2d, 0x3d, 0x1f, 0xce, 0xce, 0x8c),
+                new(X1Key.Caret, 0x5e, 0x7e, 0x1e, 0xcd, 0xcd, 0x8b),
+                new(X1Key.Yen, 0x5c, 0x7c, 0x1c, 0xb0, 0xb0, 0xfb),
+                new(X1Key.At, 0x40, 0x60, 0x00, 0xde, 0xde, 0x8a),
+                new(X1Key.LeftBracket, 0x5b, 0x7b, 0x1b, 0xdf, 0xa2, 0xfc),
+                new(X1Key.Semicolon, 0x3b, 0x2b, 0x3b, 0xda, 0xda, 0x89),
+                new(X1Key.Colon, 0x3a, 0x2a, 0x3a, 0xb9, 0xb9, 0xfd),
+                new(X1Key.RightBracket, 0x5d, 0x7d, 0x1d, 0xd1, 0xa3, 0xe8),
+                new(X1Key.Comma, 0x2c, 0x3c, 0x00, 0xc8, 0xa4, 0x87),
+                new(X1Key.Period, 0x2e, 0x3e, 0x00, 0xd9, 0xa1, 0x88),
+                new(X1Key.Slash, 0x2f, 0x3f, 0x2f, 0xd2, 0xa5, 0xfe),
+                new(X1Key.Underscore, 0x5f, 0x5f, 0x1f, 0xdb, 0xa0, 0xff),
+                new(X1Key.NumPad0, 0x30, 0x30, 0x30, 0x30, 0x30, 0x8f, IsTenKey: true),
+                new(X1Key.NumPad1, 0x31, 0x31, 0x31, 0x31, 0x31, 0x99, IsTenKey: true),
+                new(X1Key.NumPad2, 0x32, 0x32, 0x32, 0x32, 0x32, 0x92, IsTenKey: true),
+                new(X1Key.NumPad3, 0x33, 0x33, 0x33, 0x33, 0x33, 0x98, IsTenKey: true),
+                new(X1Key.NumPad4, 0x34, 0x34, 0x34, 0x34, 0x34, 0x95, IsTenKey: true),
+                new(X1Key.NumPad5, 0x35, 0x35, 0x35, 0x35, 0x35, 0x96, IsTenKey: true),
+                new(X1Key.NumPad6, 0x36, 0x36, 0x36, 0x36, 0x36, 0x94, IsTenKey: true),
+                new(X1Key.NumPad7, 0x37, 0x37, 0x37, 0x37, 0x37, 0x9a, IsTenKey: true),
+                new(X1Key.NumPad8, 0x38, 0x38, 0x38, 0x38, 0x38, 0x93, IsTenKey: true),
+                new(X1Key.NumPad9, 0x39, 0x39, 0x39, 0x39, 0x39, 0x97, IsTenKey: true),
+                new(X1Key.HomeClr, 0x0b, 0x0c, 0x0b, 0x0b, 0x0c, 0x0b, IsTenKey: true),
+                new(X1Key.Divide, 0x2f, 0x2f, 0x2f, 0x2f, 0x2f, 0x9e, IsTenKey: true),
+                new(X1Key.Multiply, 0x2a, 0x2a, 0x2a, 0x2a, 0x2a, 0x9b, IsTenKey: true),
+                new(X1Key.Subtract, 0x2d, 0x2d, 0x2d, 0x2d, 0x2d, 0x9c, IsTenKey: true),
+                new(X1Key.Add, 0x2b, 0x2b, 0x2b, 0x2b, 0x2b, 0x9d, IsTenKey: true),
+                new(X1Key.Separator, 0x2c, 0x2c, 0x2c, 0x2c, 0x2c, 0x91, IsTenKey: true),
+                new(X1Key.Decimal, 0x2e, 0x2e, 0x2e, 0x2e, 0x2e, 0x9f, IsTenKey: true),
+                new(X1Key.Left, 0x1d, 0x1d, 0x1d, 0x1d, 0x1d, 0x1d),
+                new(X1Key.Up, 0x1e, 0x1e, 0x1e, 0x1e, 0x1e, 0x1e),
+                new(X1Key.Right, 0x1c, 0x1c, 0x1c, 0x1c, 0x1c, 0x1c),
+                new(X1Key.Down, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f),
             };
 
             private readonly Func<X1Key, bool> _inputFunc;
@@ -230,15 +232,17 @@ namespace RetroEmu
 
             private byte _currentFunction = 0xff;
 
-            private byte _currentAscii = 0x00;
+            private byte _currentAscii;
 
             private X1Key _lastPressedKey = X1Key.None;
 
-            private bool _wasCapsKeyDown = false;
+            private bool _wasCapsKeyDown;
 
-            private bool _isCapsLock = false;
+            private bool _wasKanaKeyDown;
 
-            // private bool _isKanaLock = false;
+            private bool _isCapsLock;
+
+            private bool _isKanaLock;
 
             private int _frameCounter;
 
@@ -258,8 +262,16 @@ namespace RetroEmu
                 }
                 _wasCapsKeyDown = isCapsKeyDown;
 
+                var isKanaKeyDown = _inputFunc(X1Key.Kana);
+                if (isKanaKeyDown && !_wasKanaKeyDown)
+                {
+                    _isKanaLock = !_isKanaLock;
+                }
+                _wasKanaKeyDown = isKanaKeyDown;
+
                 var isShift = _inputFunc(X1Key.Shift);
                 var isCtrl = _inputFunc(X1Key.Control);
+                var isGraph = _inputFunc(X1Key.Graph);
                 var isTenKey = false;
                 var isFunc = false;
 
@@ -298,17 +310,31 @@ namespace RetroEmu
                     detectedKey = lastKeyEntry.X1Key;
                     isTenKey = lastKeyEntry.IsTenKey;
                     isFunc = lastKeyEntry.IsFunc;
+                    var isShifted = lastKeyEntry.IsCapsTarget ? (isShift ^ _isCapsLock) : isShift;
 
-                    if (isCtrl)
+                    if (isCtrl && (lastKeyEntry.Ctrl != 0x00 || detectedKey == X1Key.D2))
                     {
-                        ascii = (lastKeyEntry.Ctrl != 0x00 || detectedKey == X1Key.D2)
-                            ? lastKeyEntry.Ctrl
-                            : (isShift ? lastKeyEntry.Shifted : lastKeyEntry.Normal);
+                        ascii = lastKeyEntry.Ctrl;
+                    }
+                    else if (isGraph && lastKeyEntry.Graph != 0x00)
+                    {
+                        ascii = lastKeyEntry.Graph;
+                    }
+                    else if (_isKanaLock && isShift && lastKeyEntry.ShiftedKana != 0x00)
+                    {
+                        ascii = lastKeyEntry.ShiftedKana;
+                    }
+                    else if (_isKanaLock && lastKeyEntry.Kana != 0x00)
+                    {
+                        ascii = lastKeyEntry.Kana;
+                    }
+                    else if (isShifted)
+                    {
+                        ascii = lastKeyEntry.Shifted;
                     }
                     else
                     {
-                        var isShifted = lastKeyEntry.IsCapsTarget ? (isShift ^ _isCapsLock) : isShift;
-                        ascii = isShifted ? lastKeyEntry.Shifted : lastKeyEntry.Normal;
+                        ascii = lastKeyEntry.Normal;
                     }
 
                     hasValidKey = detectedKey != X1Key.None &&
@@ -370,14 +396,20 @@ namespace RetroEmu
                             func &= 0xdf;
                         }
                         // bit 4：[GRPH] キーの入力
-                        // 後で実装
+                        if (isGraph)
+                        {
+                            func &= 0xef;
+                        }
                         // bit 3：[CAPS LOCK] キーの入力
                         if (_isCapsLock)
                         {
                             func &= 0xf7;
                         }
                         // bit 2：[カナ] キーの入力
-                        // 後で実装
+                        if (_isKanaLock)
+                        {
+                            func &= 0xfb;
+                        }
                         // bit 1：[SHIFT] キーの入力
                         if (isShift)
                         {
