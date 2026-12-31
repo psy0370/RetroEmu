@@ -7,9 +7,9 @@ namespace X1Window
 {
     public class Program
     {
-        private const int WindowWidth = 640;
+        private const int WindowWidth = 1280;
 
-        private const int WindowHeight = 400;
+        private const int WindowHeight = 800;
 
         private const int ScreenWidth = 640;
 
@@ -83,13 +83,15 @@ namespace X1Window
             }
             _initialized = true;
 
-            if (!SDL.CreateWindowAndRenderer("X1 Window", WindowWidth, WindowHeight, 0, out _window, out _renderer))
+            if (!SDL.CreateWindowAndRenderer("X1 Window", WindowWidth, WindowHeight, SDL.WindowFlags.Resizable, out _window, out _renderer))
             {
                 Debug.WriteLine($"SDL.CreateWindowAndRenderer失敗: {SDL.GetError()}");
                 SDL.Quit();
                 return false;
             }
-            SDL.SetTextureScaleMode(_renderer, SDL.ScaleMode.Nearest);
+            SDL.SetDefaultTextureScaleMode(_renderer, SDL.ScaleMode.Nearest);
+            var aspect = (float)WindowWidth / WindowHeight;
+            SDL.SetWindowAspectRatio(_window, aspect, aspect);
 
             _texture = SDL.CreateTexture(
                 _renderer,
