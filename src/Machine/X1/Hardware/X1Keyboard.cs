@@ -111,6 +111,10 @@ namespace RetroEmu
 
         public class X1Keyboard
         {
+            private const int RepeatDelayFrames = 33;
+
+            private const int RepeatIntervalFrames = 4;
+
             public event Action? KeyInputInterrupt;
 
             private record struct KeyMapEntry(
@@ -193,23 +197,23 @@ namespace RetroEmu
                 new(X1Key.Period, 0x2e, 0x3e, 0x00),
                 new(X1Key.Slash, 0x2f, 0x3f, 0x2f),
                 new(X1Key.Underscore, 0x5f, 0x5f, 0x1f),
-                new(X1Key.NumPad0, 0x30, 0x30, 0x30, IsTenOrFunc: true),
-                new(X1Key.NumPad1, 0x31, 0x31, 0x31, IsTenOrFunc: true),
-                new(X1Key.NumPad2, 0x32, 0x32, 0x32, IsTenOrFunc: true),
-                new(X1Key.NumPad3, 0x33, 0x33, 0x33, IsTenOrFunc: true),
-                new(X1Key.NumPad4, 0x34, 0x34, 0x34, IsTenOrFunc: true),
-                new(X1Key.NumPad5, 0x35, 0x35, 0x35, IsTenOrFunc: true),
-                new(X1Key.NumPad6, 0x36, 0x36, 0x36, IsTenOrFunc: true),
-                new(X1Key.NumPad7, 0x37, 0x37, 0x37, IsTenOrFunc: true),
-                new(X1Key.NumPad8, 0x38, 0x38, 0x38, IsTenOrFunc: true),
-                new(X1Key.NumPad9, 0x39, 0x39, 0x39, IsTenOrFunc: true),
-                new(X1Key.HomeClr, 0x0b, 0x0c, 0x0b, IsTenOrFunc: true),
-                new(X1Key.Divide, 0x2f, 0x2f, 0x2f, IsTenOrFunc: true),
-                new(X1Key.Multiply, 0x2a, 0x2a, 0x2a, IsTenOrFunc: true),
-                new(X1Key.Subtract, 0x2d, 0x2d, 0x2d, IsTenOrFunc: true),
-                new(X1Key.Add, 0x2b, 0x2b, 0x2b, IsTenOrFunc: true),
-                new(X1Key.Separator, 0x2c, 0x2c, 0x2c, IsTenOrFunc: true),
-                new(X1Key.Decimal, 0x2e, 0x2e, 0x2e, IsTenOrFunc: true),
+                new(X1Key.NumPad0, 0x30, 0x30, 0x30, IsTenKey: true),
+                new(X1Key.NumPad1, 0x31, 0x31, 0x31, IsTenKey: true),
+                new(X1Key.NumPad2, 0x32, 0x32, 0x32, IsTenKey: true),
+                new(X1Key.NumPad3, 0x33, 0x33, 0x33, IsTenKey: true),
+                new(X1Key.NumPad4, 0x34, 0x34, 0x34, IsTenKey: true),
+                new(X1Key.NumPad5, 0x35, 0x35, 0x35, IsTenKey: true),
+                new(X1Key.NumPad6, 0x36, 0x36, 0x36, IsTenKey: true),
+                new(X1Key.NumPad7, 0x37, 0x37, 0x37, IsTenKey: true),
+                new(X1Key.NumPad8, 0x38, 0x38, 0x38, IsTenKey: true),
+                new(X1Key.NumPad9, 0x39, 0x39, 0x39, IsTenKey: true),
+                new(X1Key.HomeClr, 0x0b, 0x0c, 0x0b, IsTenKey: true),
+                new(X1Key.Divide, 0x2f, 0x2f, 0x2f, IsTenKey: true),
+                new(X1Key.Multiply, 0x2a, 0x2a, 0x2a, IsTenKey: true),
+                new(X1Key.Subtract, 0x2d, 0x2d, 0x2d, IsTenKey: true),
+                new(X1Key.Add, 0x2b, 0x2b, 0x2b, IsTenKey: true),
+                new(X1Key.Separator, 0x2c, 0x2c, 0x2c, IsTenKey: true),
+                new(X1Key.Decimal, 0x2e, 0x2e, 0x2e, IsTenKey: true),
                 new(X1Key.Left, 0x1d, 0x1d, 0x1d),
                 new(X1Key.Up, 0x1e, 0x1e, 0x1e),
                 new(X1Key.Right, 0x1c, 0x1c, 0x1c),
@@ -222,6 +226,8 @@ namespace RetroEmu
 
             private readonly Lock _lock = new();
 
+            private readonly HashSet<X1Key> _ignoredKeys = [];
+
             private byte _currentFunction = 0xff;
 
             private byte _currentAscii = 0x00;
@@ -233,6 +239,10 @@ namespace RetroEmu
             private bool _isCapsLock = false;
 
             // private bool _isKanaLock = false;
+
+            private int _frameCounter;
+
+            private bool _isRepeating;
 
             public X1Keyboard(Func<X1Key, bool> inputFunc)
             {
@@ -268,9 +278,23 @@ namespace RetroEmu
                     }
                 }
 
-                if (_capturePressedKey.Count > 0)
+                _ignoredKeys.RemoveWhere(k => !_capturePressedKey.Any(p => p.X1Key == k));
+
+                if (_lastPressedKey != X1Key.None && !_capturePressedKey.Any(p => p.X1Key == _lastPressedKey))
                 {
-                    var lastKeyEntry = _capturePressedKey[^1];
+                    foreach (var entry in _capturePressedKey)
+                    {
+                        _ignoredKeys.Add(entry.X1Key);
+                    }
+                }
+
+                var validPressedKeys = _capturePressedKey
+                    .Where(k => !_ignoredKeys.Contains(k.X1Key))
+                    .ToList();
+
+                if (validPressedKeys.Count > 0)
+                {
+                    var lastKeyEntry = validPressedKeys[^1];
                     detectedKey = lastKeyEntry.X1Key;
                     isTenKey = lastKeyEntry.IsTenKey;
                     isFunc = lastKeyEntry.IsFunc;
@@ -289,6 +313,47 @@ namespace RetroEmu
 
                     hasValidKey = detectedKey != X1Key.None &&
                         (ascii != 0x00 || (isCtrl && detectedKey == X1Key.D2));
+                }
+
+                var isInterruptNeeded = false;
+                lock (_lock)
+                {
+                    if (!hasValidKey)
+                    {
+                        _frameCounter = 0;
+                        _isRepeating = false;
+                        func = 0xff;
+                        ascii = 0x00;
+                        detectedKey = X1Key.None;
+                    }
+                    else if (_lastPressedKey != detectedKey)
+                    {
+                        _frameCounter = 0;
+                        _isRepeating = false;
+                        isInterruptNeeded = true;
+                    }
+                    else if (!isFunc)
+                    {
+                        _frameCounter++;
+
+                        if (!_isRepeating)
+                        {
+                            if (_frameCounter >= RepeatDelayFrames)
+                            {
+                                _isRepeating = true;
+                                _frameCounter = 0;
+                                isInterruptNeeded = true;
+                            }
+                        }
+                        else
+                        {
+                            if (_frameCounter >= RepeatIntervalFrames)
+                            {
+                                _frameCounter = 0;
+                                isInterruptNeeded = true;
+                            }
+                        }
+                    }
 
                     if (hasValidKey)
                     {
@@ -300,7 +365,10 @@ namespace RetroEmu
                             func &= 0x7f;
                         }
                         // bit 5：リピート機能の有無
-                        // 後で実装
+                        if (_isRepeating)
+                        {
+                            func &= 0xdf;
+                        }
                         // bit 4：[GRPH] キーの入力
                         // 後で実装
                         // bit 3：[CAPS LOCK] キーの入力
@@ -313,7 +381,7 @@ namespace RetroEmu
                         // bit 1：[SHIFT] キーの入力
                         if (isShift)
                         {
-                            func &= 0xfd; // bit 1 (SHIFT) -> 0
+                            func &= 0xfd;
                         }
                         // [CTRL] キーの入力
                         if (isCtrl)
@@ -321,18 +389,6 @@ namespace RetroEmu
                             func &= 0xfe;
                         }
                     }
-                    else
-                    {
-                        func = 0xff;
-                        ascii = 0x00;
-                        detectedKey = X1Key.None;
-                    }
-                }
-
-                var isInterruptNeeded = false;
-                lock (_lock)
-                {
-                    isInterruptNeeded = hasValidKey && _lastPressedKey != detectedKey;
 
                     _lastPressedKey = detectedKey;
                     _currentFunction = func;
