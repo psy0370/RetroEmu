@@ -44,6 +44,8 @@ namespace RetroEmu
 
             private readonly Dictionary<(ushort Port, char Direction), (int Count, byte? LastData)> _ioHistory = [];
 
+            private readonly X1Palette _x1Palette;
+
             private readonly X1Text _x1Text;
 
             private readonly X1Gram _x1Gram;
@@ -62,6 +64,7 @@ namespace RetroEmu
 
             public X1Bus(
                 string romPath,
+                X1Palette x1Palette,
                 X1Text x1Text,
                 X1Gram x1Gram,
                 SubCpu80C49 subCpu80c49,
@@ -78,6 +81,7 @@ namespace RetroEmu
                 LoadRomFile(_ipl, iplPath, IplRomHash);
                 LoadRomFile(_cgrom, fontPath, FontRomHash);
 
+                _x1Palette = x1Palette;
                 _x1Text = x1Text;
                 _x1Gram = x1Gram;
                 _subCpu80c49 = subCpu80c49;
@@ -242,6 +246,23 @@ namespace RetroEmu
                     write: (p, v) => _fdcMb8877.WritePort0ffb(v)
                 );
                 RegisterIoProcess(0x0ffc, write: (p, v) => _fdcMb8877.WritePort0ffc(v));
+
+                // Palette
+                RegisterIoProcess(
+                    0x1000,
+                    0x10ff,
+                    write: (p, v) => _x1Palette.Write(GraphicPalette.Blue, v)
+                );
+                RegisterIoProcess(
+                    0x1100,
+                    0x11ff,
+                    write: (p, v) => _x1Palette.Write(GraphicPalette.Red, v)
+                );
+                RegisterIoProcess(
+                    0x1200,
+                    0x12ff,
+                    write: (p, v) => _x1Palette.Write(GraphicPalette.Green, v)
+                );
 
                 // CRTC
                 RegisterIoProcess(
