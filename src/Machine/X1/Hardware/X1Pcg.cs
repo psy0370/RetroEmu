@@ -1,9 +1,17 @@
+using System.Diagnostics;
 using RetroEmu.Machine.X1.Chip;
 
 namespace RetroEmu
 {
     namespace Machine.X1.Hardware
     {
+        public enum PcgPlane
+        {
+            Blue,
+            Red,
+            Green,
+        }
+
         public class X1Pcg
         {
             private const int PlaneSize = 0x0800;
@@ -64,6 +72,14 @@ namespace RetroEmu
                     _ => 0xff,
                 };
             }
+
+            public byte Read(PcgPlane plane, ushort offset) => plane switch
+            {
+                PcgPlane.Blue => _buffer[offset],
+                PcgPlane.Red => _buffer[offset + PlaneSize],
+                PcgPlane.Green => _buffer[offset + (PlaneSize * 2)],
+                _ => throw new UnreachableException("不正なプレーンを指定しました。"),
+            };
         }
     }
 }

@@ -27,6 +27,8 @@ namespace RetroEmu
 
             private readonly X1Palette _x1Palette;
 
+            private readonly X1Pcg _x1Pcg;
+
             private readonly X1Text _x1Text;
 
             private readonly X1Gram _x1Gram;
@@ -40,6 +42,7 @@ namespace RetroEmu
             public X1Screen(
                 X1Rom x1Rom,
                 X1Palette x1Palette,
+                X1Pcg x1Pcg,
                 X1Text x1Text,
                 X1Gram x1Gram,
                 CrtcHd46505SP crtcHd46505SP
@@ -47,6 +50,7 @@ namespace RetroEmu
             {
                 _x1Rom = x1Rom;
                 _x1Palette = x1Palette;
+                _x1Pcg = x1Pcg;
                 _x1Text = x1Text;
                 _x1Gram = x1Gram;
                 _crtcHd46505SP = crtcHd46505SP;
@@ -69,17 +73,15 @@ namespace RetroEmu
                 {
                     for (var col = 0; col < cols; col++)
                     {
-                        var offset = ((row * stride) + col + startAddress) & (isCols40 ? 0x03ff : 0x07ff);
+                        var offset = ((row * stride) + col + startAddress) & 0x07ff;
                         var attribute = _x1Text.ReadAttribute((ushort)offset);
                         var character = _x1Text.ReadText((ushort)offset);
 
                         var attributeColorIndex = attribute & 0x07;
                         var isInverted = (attribute & 0x08) != 0;
                         var isBlinkPhase = blinkOn && (attribute & 0x10) != 0;
-
                         var invert = isInverted ^ isBlinkPhase;
-                        var fgColorIndex = invert ? ~attributeColorIndex & 0x07 : attributeColorIndex;
-                        var bgColorIndex = invert ? 7 : 0;
+                        var isPcg = (attribute & 0x20) != 0;
 
                         var cgromOffset = character * 8;
                         var xOffset = isCols40 ? col * 16 : col * 8;
@@ -91,29 +93,61 @@ namespace RetroEmu
                             var redBits = _x1Gram.Read(GramPlane.Red, gramOffset);
                             var greenBits = _x1Gram.Read(GramPlane.Green, gramOffset);
 
-                            var linePattern = _x1Rom.ReadCgRom((ushort)(cgromOffset + y));
+                            byte bluePattern;
+                            byte redPattern;
+                            byte greenPattern;
+
+                            if (isPcg)
+                            {
+                                var pcgOffset = (ushort)(cgromOffset + y);
+                                bluePattern = _x1Pcg.Read(PcgPlane.Blue, pcgOffset);
+                                redPattern = _x1Pcg.Read(PcgPlane.Red, pcgOffset);
+                                greenPattern = _x1Pcg.Read(PcgPlane.Green, pcgOffset);
+                            }
+                            else
+                            {
+                                var linePattern = _x1Rom.ReadCgRom((ushort)(cgromOffset + y));
+                                bluePattern = linePattern;
+                                redPattern = linePattern;
+                                greenPattern = linePattern;
+                            }
+
                             var pixelRowOffset = (((row * 8) + y) * Width) + xOffset;
 
                             for (var x = 0; x < 8; x++)
                             {
-                                var textDot = (linePattern & (0x80 >> x)) != 0;
-                                var textColorIndex = textDot ? fgColorIndex : bgColorIndex;
+                                var mask = 0x80 >> x;
+
+                                var colorIndex = 0;
+                                if ((bluePattern & mask) != 0)
+                                {
+                                    colorIndex |= 1;
+                                }
+                                if ((redPattern & mask) != 0)
+                                {
+                                    colorIndex |= 2;
+                                }
+                                if ((greenPattern & mask) != 0)
+                                {
+                                    colorIndex |= 4;
+                                }
+
+                                colorIndex &= attributeColorIndex;
+                                var textColorIndex = invert ? (~colorIndex & 0x07) : colorIndex;
+
                                 var hasTextPixel = textColorIndex != 0;
                                 var textColor = Palette[textColorIndex];
 
-                                var gramMask = 0x80 >> x;
                                 var gramPaletteIndex = 0;
-                                if ((blueBits & gramMask) != 0)
+                                if ((blueBits & mask) != 0)
                                 {
                                     gramPaletteIndex |= 1;
                                 }
-
-                                if ((redBits & gramMask) != 0)
+                                if ((redBits & mask) != 0)
                                 {
                                     gramPaletteIndex |= 2;
                                 }
-
-                                if ((greenBits & gramMask) != 0)
+                                if ((greenBits & mask) != 0)
                                 {
                                     gramPaletteIndex |= 4;
                                 }

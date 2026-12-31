@@ -85,7 +85,7 @@ namespace RetroEmu
                     _fdcMb8877,
                     _crtcHd46505SP
                 );
-                _x1Screen = new X1Screen(_x1Rom, _x1Palette, _x1Text, _x1Gram, _crtcHd46505SP);
+                _x1Screen = new X1Screen(_x1Rom, _x1Palette, _x1Pcg, _x1Text, _x1Gram, _crtcHd46505SP);
 
                 _cpu = new Z80Cpu(_bus, _bus)
                 {
