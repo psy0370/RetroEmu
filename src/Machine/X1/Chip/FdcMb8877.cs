@@ -1,10 +1,11 @@
+using RetroEmu.Machine.X1.Hardware;
 using RetroEmu.Machine.X1.Media;
 
 namespace RetroEmu
 {
     namespace Machine.X1.Chip
     {
-        public class FdcMb8877
+        internal class FdcMb8877
         {
             private enum CommandType
             {
@@ -29,13 +30,13 @@ namespace RetroEmu
                 ForceInterrupt,
             }
 
-            public Func<long>? GetTotalTicks;
-
             private const int CyclesPerRotation = 800000;
 
             private const int IndexPulseWidthCycles = 12000;
 
             private const int DriveMaxTrack = 42;
+
+            private readonly X1Clock _x1Clock;
 
             private readonly IFloppyDisk?[] _disk = new IFloppyDisk[4];
 
@@ -100,6 +101,11 @@ namespace RetroEmu
             private byte _sr;
 
             private byte _dr;
+
+            internal FdcMb8877(X1Clock x1Clock)
+            {
+                _x1Clock = x1Clock;
+            }
 
             public void InsertDisk(int driveNo, string imagePath)
             {
@@ -256,7 +262,7 @@ namespace RetroEmu
                 var nextMotorOn = (value & 0x80) != 0;
                 if (!_motorOn && nextMotorOn)
                 {
-                    _ticksAtMotorOn = GetTotalTicks?.Invoke() ?? 0;
+                    _ticksAtMotorOn = _x1Clock.TotalTicks;
                 }
                 _motorOn = nextMotorOn;
                 _selectedSide = (value & 0x10) >> 4;
@@ -265,7 +271,7 @@ namespace RetroEmu
 
             private void UpdateBusyState()
             {
-                var currentTicks = GetTotalTicks!.Invoke();
+                var currentTicks = _x1Clock.TotalTicks;
                 if (_pendingCommand is null || currentTicks < _busyUntilTick)
                 {
                     return;
@@ -399,7 +405,7 @@ namespace RetroEmu
                 byte? sideCompare = c ? (byte)_selectedSide : null;
                 var sector = disk.ReadSector(track, _selectedSide, _tr, sideCompare, _sr);
 
-                var currentTicks = GetTotalTicks!.Invoke();
+                var currentTicks = _x1Clock.TotalTicks;
                 _isBusy = true;
                 _pendingRecordNotFound = sector is null;
                 if (sector is not null)
@@ -424,7 +430,7 @@ namespace RetroEmu
                     return;
                 }
 
-                var currentTicks = GetTotalTicks!.Invoke();
+                var currentTicks = _x1Clock.TotalTicks;
                 _isBusy = true;
                 _targetDrive = _selectedDrive;
                 _targetTrack = targetTrack;
@@ -529,7 +535,7 @@ namespace RetroEmu
                 {
                     return false;
                 }
-                var currentTicks = GetTotalTicks!.Invoke();
+                var currentTicks = _x1Clock.TotalTicks;
                 var elapsed = currentTicks - _ticksAtMotorOn;
                 var index = elapsed % CyclesPerRotation;
                 return index < IndexPulseWidthCycles;

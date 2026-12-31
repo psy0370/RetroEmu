@@ -1,16 +1,18 @@
+using RetroEmu.Machine.X1.Hardware;
+
 namespace RetroEmu
 {
     namespace Machine.X1.Chip
     {
-        public class Ppi8255
+        internal class Ppi8255
         {
             public event Action? GramDualAccessEnabled;
-
-            public Func<long>? GetTotalTicks;
 
             public Func<bool>? GetPossibleReceiveData;
 
             public Func<bool>? GetIplSelected;
+
+            private readonly X1Clock _x1Clock;
 
             private readonly CrtcHd46505SP _crtcHd46505SP;
 
@@ -18,8 +20,9 @@ namespace RetroEmu
 
             private byte _portC;
 
-            public Ppi8255(CrtcHd46505SP crtcHd46505SP)
+            internal Ppi8255(X1Clock x1Clock, CrtcHd46505SP crtcHd46505SP)
             {
+                _x1Clock = x1Clock;
                 _crtcHd46505SP = crtcHd46505SP;
             }
 
@@ -31,7 +34,7 @@ namespace RetroEmu
             {
                 byte value = 0x00;
 
-                var frameClock = GetTotalTicks!.Invoke() % X1Timing.CpuTicksPerFrame;
+                var frameClock = _x1Clock.TotalTicks % X1Timing.CpuTicksPerFrame;
                 var line = frameClock * _crtcHd46505SP.LinesPerFrame / X1Timing.CpuTicksPerFrame;
 
                 if (line < _crtcHd46505SP.DisplayLines)

@@ -1,11 +1,11 @@
+using RetroEmu.Machine.X1.Hardware;
+
 namespace RetroEmu
 {
     namespace Machine.X1.Chip
     {
-        public class CrtcHd46505SP
+        internal class CrtcHd46505SP
         {
-            public Func<long>? GetTotalTicks;
-
             public int HorizontalTotal => _r[0] + 1;
 
             public int HorizontalDisplayed => _r[1];
@@ -31,7 +31,14 @@ namespace RetroEmu
                 0x1f, 0x7f, 0x1f, 0x3f, 0xff, 0x3f, 0xff, 0x3f, 0xff,
             ];
 
+            private readonly X1Clock _x1Clock;
+
             private byte _ar;
+
+            internal CrtcHd46505SP(X1Clock x1Clock)
+            {
+                _x1Clock = x1Clock;
+            }
 
             public void WritePort1800(byte value) => _ar = (byte)(value & 0x1f);
 
@@ -52,7 +59,7 @@ namespace RetroEmu
                     return (StartAddress, 0);
                 }
 
-                var frameClock = GetTotalTicks!.Invoke() % X1Timing.CpuTicksPerFrame;
+                var frameClock = _x1Clock.TotalTicks % X1Timing.CpuTicksPerFrame;
                 var line = frameClock * LinesPerFrame / X1Timing.CpuTicksPerFrame;
 
                 var currentLine = (int)line;

@@ -13,6 +13,8 @@ namespace RetroEmu
 
             public ReadOnlyMemory<uint> RenderringBuffer => _x1Screen.Buffer;
 
+            private readonly X1Clock _x1Clock;
+
             private readonly X1Rom _x1Rom;
 
             private readonly X1Palette _x1Palette;
@@ -47,28 +49,18 @@ namespace RetroEmu
 
             private double _nextFrameTick;
 
-            private long _totalTikcs;
-
             public X1Machine(string biosPath, List<string> imagePath, Func<X1Key, bool> inputFunc)
             {
+                _x1Clock = new X1Clock();
                 _x1Rom = new X1Rom(biosPath);
                 _x1Keyboard = new X1Keyboard(inputFunc);
                 _x1Palette = new X1Palette();
                 _x1Text = new X1Text();
                 _x1Gram = new X1Gram();
                 _subCpu80C49 = new SubCpu80C49(_x1Keyboard);
-                _crtcHd46505SP = new CrtcHd46505SP()
-                {
-                    GetTotalTicks = () => _totalTikcs,
-                };
-                _ppi8255 = new Ppi8255(_crtcHd46505SP)
-                {
-                    GetTotalTicks = () => _totalTikcs,
-                };
-                _fdcMb8877 = new FdcMb8877
-                {
-                    GetTotalTicks = () => _totalTikcs,
-                };
+                _crtcHd46505SP = new CrtcHd46505SP(_x1Clock);
+                _ppi8255 = new Ppi8255(_x1Clock, _crtcHd46505SP);
+                _fdcMb8877 = new FdcMb8877(_x1Clock);
                 foreach (var (index, path) in imagePath.Index())
                 {
                     _fdcMb8877.InsertDisk(index, path);
@@ -113,7 +105,7 @@ namespace RetroEmu
                 for (var i = 0; i < cpuTicks; i++)
                 {
                     _cpu.Tick();
-                    _totalTikcs++;
+                    _x1Clock.Advance(1);
                 }
 
                 _nextFrameTick += _frameIntervalTicks;
