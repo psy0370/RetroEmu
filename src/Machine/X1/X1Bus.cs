@@ -31,6 +31,8 @@ namespace RetroEmu
 
             private readonly X1Palette _x1Palette;
 
+            private readonly X1Pcg _x1Pcg;
+
             private readonly X1Text _x1Text;
 
             private readonly X1Gram _x1Gram;
@@ -50,6 +52,7 @@ namespace RetroEmu
             public X1Bus(
                 X1Rom x1Rom,
                 X1Palette x1Palette,
+                X1Pcg x1Pcg,
                 X1Text x1Text,
                 X1Gram x1Gram,
                 SubCpu80C49 subCpu80c49,
@@ -60,6 +63,7 @@ namespace RetroEmu
             {
                 _x1Rom = x1Rom;
                 _x1Palette = x1Palette;
+                _x1Pcg = x1Pcg;
                 _x1Text = x1Text;
                 _x1Gram = x1Gram;
                 _subCpu80c49 = subCpu80c49;
@@ -219,6 +223,10 @@ namespace RetroEmu
                     0x1300,
                     write: (p, v) => _x1Palette.WritePriority(v)
                 );
+
+                // CG;44
+                RegisterIoProcess(0x1400, read: p => _x1Pcg.Read(p));
+                RegisterIoProcess(0x1500, 0x17ff, p => _x1Pcg.Read(p), (p, v) => _x1Pcg.Write(p, v));
 
                 // CRTC
                 RegisterIoProcess(

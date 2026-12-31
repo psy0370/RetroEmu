@@ -4,6 +4,10 @@ namespace RetroEmu
     {
         public class CrtcHd46505SP
         {
+            public Func<long>? GetTotalTicks;
+
+            public int HorizontalTotal => _r[0] + 1;
+
             public int HorizontalDisplayed => _r[1];
 
             public int VerticalDisplayed => _r[6];
@@ -40,6 +44,28 @@ namespace RetroEmu
             }
 
             public byte ReadPort1801() => (_ar >= 14 && _ar <= 17) ? _r[_ar] : (byte)0xff;
+
+            public (ushort MemoryAddress, byte RasterAddress) GetCurrentAddress()
+            {
+                if (LinesPerFrame <= 0 || CharacterHeight <= 0 || HorizontalTotal <= 0)
+                {
+                    return (StartAddress, 0);
+                }
+
+                var frameClock = GetTotalTicks!.Invoke() % X1Timing.CpuTicksPerFrame;
+                var line = frameClock * LinesPerFrame / X1Timing.CpuTicksPerFrame;
+
+                var currentLine = (int)line;
+                var colProgress = line - currentLine;
+                var currentCol = (int)(colProgress * HorizontalTotal);
+
+                var charRow = currentLine / CharacterHeight;
+                var rasterAddress = (byte)(currentLine % CharacterHeight);
+
+                var ma = StartAddress + (charRow * HorizontalDisplayed) + currentCol;
+
+                return ((ushort)(ma & 0x7ff), rasterAddress);
+            }
         }
     }
 }

@@ -17,6 +17,8 @@ namespace RetroEmu
 
             private readonly X1Palette _x1Palette;
 
+            private readonly X1Pcg _x1Pcg;
+
             private readonly X1Text _x1Text;
 
             private readonly X1Gram _x1Gram;
@@ -55,7 +57,10 @@ namespace RetroEmu
                 _x1Text = new X1Text();
                 _x1Gram = new X1Gram();
                 _subCpu80C49 = new SubCpu80C49(_x1Keyboard);
-                _crtcHd46505SP = new CrtcHd46505SP();
+                _crtcHd46505SP = new CrtcHd46505SP()
+                {
+                    GetTotalTicks = () => _totalTikcs,
+                };
                 _ppi8255 = new Ppi8255(_crtcHd46505SP)
                 {
                     GetTotalTicks = () => _totalTikcs,
@@ -68,9 +73,11 @@ namespace RetroEmu
                 {
                     _fdcMb8877.InsertDisk(index, path);
                 }
+                _x1Pcg = new X1Pcg(_x1Rom, _x1Text, _crtcHd46505SP);
                 _bus = new X1Bus(
                     _x1Rom,
                     _x1Palette,
+                    _x1Pcg,
                     _x1Text,
                     _x1Gram,
                     _subCpu80C49,
