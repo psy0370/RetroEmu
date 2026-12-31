@@ -109,7 +109,7 @@ namespace RetroEmu
             Down,               // ↓
         }
 
-        public class X1Keyboard
+        internal class X1Keyboard
         {
             private const int RepeatDelayFrames = 33;
 
@@ -248,7 +248,7 @@ namespace RetroEmu
 
             private bool _isRepeating;
 
-            public X1Keyboard(Func<X1Key, bool> inputFunc)
+            internal X1Keyboard(Func<X1Key, bool> inputFunc)
             {
                 _inputFunc = inputFunc;
             }

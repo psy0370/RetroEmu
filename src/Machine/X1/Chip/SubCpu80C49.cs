@@ -4,7 +4,7 @@ namespace RetroEmu
 {
     namespace Machine.X1.Chip
     {
-        public class SubCpu80C49
+        internal class SubCpu80C49
         {
             private enum RxState
             {
@@ -79,7 +79,7 @@ namespace RetroEmu
 
             private byte[] _argumentBuffer = new byte[6];
 
-            public SubCpu80C49(X1Keyboard keyboard)
+            internal SubCpu80C49(X1Keyboard keyboard)
             {
                 _keyboard = keyboard;
                 keyboard.KeyInputInterrupt += OnKeyInputInterrupt;

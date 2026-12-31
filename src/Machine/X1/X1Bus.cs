@@ -7,7 +7,7 @@ namespace RetroEmu
 {
     namespace Machine.X1
     {
-        public class X1Bus : IMemoryBus, IIoBus
+        internal class X1Bus : IMemoryBus, IIoBus
         {
             public event Action<ushort, char, byte?>? OnUnhandledIo;
 
@@ -49,7 +49,7 @@ namespace RetroEmu
 
             private bool _gramDualAccess;
 
-            public X1Bus(
+            internal X1Bus(
                 X1Rom x1Rom,
                 X1Palette x1Palette,
                 X1Pcg x1Pcg,

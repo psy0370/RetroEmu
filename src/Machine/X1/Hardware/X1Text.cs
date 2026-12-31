@@ -2,7 +2,7 @@ namespace RetroEmu
 {
     namespace Machine.X1.Hardware
     {
-        public class X1Text
+        internal class X1Text
         {
             private const int VramSize = 0x1000;
 

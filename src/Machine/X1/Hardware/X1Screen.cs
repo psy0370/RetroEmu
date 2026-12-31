@@ -4,7 +4,7 @@ namespace RetroEmu
 {
     namespace Machine.X1.Hardware
     {
-        public class X1Screen
+        internal class X1Screen
         {
             public const int Width = 640;
 
@@ -39,7 +39,7 @@ namespace RetroEmu
 
             private int _frameCounter;
 
-            public X1Screen(
+            internal X1Screen(
                 X1Rom x1Rom,
                 X1Palette x1Palette,
                 X1Pcg x1Pcg,

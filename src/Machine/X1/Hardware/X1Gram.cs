@@ -3,7 +3,7 @@ namespace RetroEmu
     namespace Machine.X1.Hardware
     {
         [Flags]
-        public enum GramPlane
+        internal enum GramPlane
         {
             None = 0,
             Blue = 1,
@@ -11,7 +11,7 @@ namespace RetroEmu
             Green = 4,
         }
 
-        public class X1Gram
+        internal class X1Gram
         {
             private const int PlaneSize = 0x4000;
 

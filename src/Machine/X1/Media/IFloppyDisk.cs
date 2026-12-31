@@ -2,7 +2,7 @@ namespace RetroEmu
 {
     namespace Machine.X1.Media
     {
-        public interface IFloppyDisk
+        internal interface IFloppyDisk
         {
             bool WriteProtected { get; }
 

@@ -2,7 +2,7 @@ namespace RetroEmu
 {
     namespace Machine.X1.Media
     {
-        public class FloppyDisk2D : IFloppyDisk
+        internal class FloppyDisk2D : IFloppyDisk
         {
             private const int BytesPerSector = 256;
 

@@ -5,14 +5,14 @@ namespace RetroEmu
 {
     namespace Machine.X1.Hardware
     {
-        public enum PcgPlane
+        internal enum PcgPlane
         {
             Blue,
             Red,
             Green,
         }
 
-        public class X1Pcg
+        internal class X1Pcg
         {
             private const int PlaneSize = 0x0800;
 
@@ -26,7 +26,7 @@ namespace RetroEmu
 
             private readonly CrtcHd46505SP _crtcHd46505SP;
 
-            public X1Pcg(X1Rom x1Rom, X1Text x1Text, CrtcHd46505SP crtcHd46505SP)
+            internal X1Pcg(X1Rom x1Rom, X1Text x1Text, CrtcHd46505SP crtcHd46505SP)
             {
                 _x1Rom = x1Rom;
                 _x1Text = x1Text;

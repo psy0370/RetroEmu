@@ -4,7 +4,7 @@ namespace RetroEmu
 {
     namespace Machine.X1.Hardware
     {
-        public class X1Rom
+        internal class X1Rom
         {
             private const string IplRomName = "IPLROM.X1";
 
@@ -18,7 +18,7 @@ namespace RetroEmu
 
             private readonly byte[] _cgrom = new byte[2048];
 
-            public X1Rom(string romPath)
+            internal X1Rom(string romPath)
             {
                 ArgumentException.ThrowIfNullOrWhiteSpace(romPath);
 

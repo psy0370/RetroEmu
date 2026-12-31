@@ -2,13 +2,13 @@ namespace RetroEmu
 {
     namespace Machine.X1.Media
     {
-        public enum DensityType
+        internal enum DensityType
         {
             Mfm,
             Fm,
         }
 
-        public record FloppySector
+        internal record FloppySector
         {
             /// <summary>Cylinder</summary>
             public required byte C { get; init; }

@@ -2,14 +2,14 @@ namespace RetroEmu
 {
     namespace Machine.X1.Hardware
     {
-        public enum GraphicPalette : int
+        internal enum GraphicPalette : int
         {
             Blue = 0,
             Red = 1,
             Green = 2,
         }
 
-        public class X1Palette
+        internal class X1Palette
         {
             private readonly byte[] _palette = [
                 0xaa,   // Blue
