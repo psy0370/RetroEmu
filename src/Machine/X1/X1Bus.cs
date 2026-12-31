@@ -215,6 +215,10 @@ namespace RetroEmu
                     0x12ff,
                     write: (p, v) => _x1Palette.Write(GraphicPalette.Green, v)
                 );
+                RegisterIoProcess(
+                    0x1300,
+                    write: (p, v) => _x1Palette.WritePriority(v)
+                );
 
                 // CRTC
                 RegisterIoProcess(

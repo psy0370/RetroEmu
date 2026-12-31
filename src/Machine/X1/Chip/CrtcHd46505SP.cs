@@ -18,6 +18,8 @@ namespace RetroEmu
 
             public int VerticalSyncLines => _r[3] >> 4;
 
+            public ushort StartAddress => (ushort)((_r[12] << 8) + _r[13]);
+
             private readonly byte[] _r = new byte[18];
 
             private readonly byte[] _registerMask = [
