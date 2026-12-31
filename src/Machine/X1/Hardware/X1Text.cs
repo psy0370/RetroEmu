@@ -10,10 +10,6 @@ namespace RetroEmu
 
             private readonly byte[] _text = new byte[VramSize];
 
-            public ReadOnlyMemory<byte> Attribute => _attribute;
-
-            public ReadOnlyMemory<byte> Text => _text;
-
             public void WriteAttribute(ushort offset, byte value) => _attribute[offset] = value;
 
             public byte ReadAttribute(ushort offset) => _attribute[offset];

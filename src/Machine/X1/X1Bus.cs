@@ -1,5 +1,4 @@
 using System.Runtime.InteropServices;
-using System.Security.Cryptography;
 using RetroEmu.Core.Abstraction.Interface;
 using RetroEmu.Machine.X1.Chip;
 using RetroEmu.Machine.X1.Hardware;
@@ -12,18 +11,6 @@ namespace RetroEmu
         {
             public event Action<ushort, char, byte?>? OnUnhandledIo;
 
-            public ReadOnlyMemory<byte> CrtcRegister => _crtcHd46505SP.R;
-
-            public ReadOnlyMemory<byte> Cgrom => _cgrom;
-
-            private const string IplRomName = "IPLROM.X1";
-
-            private const string IplRomHash = "e6295a523008688421991b651ab61de392b28c67bec9efbf040b0004e4b70a2a";
-
-            private const string FontRomName = "CGROM.X1";
-
-            private const string FontRomHash = "2ce875255d64002589831e68825fbb36b7827be538dd030ffabb907b3c07610b";
-
             private static readonly GramPlane[] DualWritePlanes =
             [
                 GramPlane.Blue | GramPlane.Red | GramPlane.Green,
@@ -32,10 +19,6 @@ namespace RetroEmu
                 GramPlane.Blue | GramPlane.Red,
             ];
 
-            private readonly byte[] _ipl = new byte[4096];
-
-            private readonly byte[] _cgrom = new byte[2048];
-
             private readonly byte[] _memory = new byte[ushort.MaxValue + 1];
 
             private readonly Func<ushort, byte>[] _ioRead = new Func<ushort, byte>[ushort.MaxValue + 1];
@@ -43,6 +26,8 @@ namespace RetroEmu
             private readonly Action<ushort, byte>[] _ioWrite = new Action<ushort, byte>[ushort.MaxValue + 1];
 
             private readonly Dictionary<(ushort Port, char Direction), (int Count, byte? LastData)> _ioHistory = [];
+
+            private readonly X1Rom _x1Rom;
 
             private readonly X1Palette _x1Palette;
 
@@ -63,7 +48,7 @@ namespace RetroEmu
             private bool _gramDualAccess;
 
             public X1Bus(
-                string romPath,
+                X1Rom x1Rom,
                 X1Palette x1Palette,
                 X1Text x1Text,
                 X1Gram x1Gram,
@@ -73,14 +58,7 @@ namespace RetroEmu
                 CrtcHd46505SP crtcHd46505SP
             )
             {
-                ArgumentException.ThrowIfNullOrWhiteSpace(romPath);
-
-                var iplPath = Path.Combine(romPath, IplRomName);
-                var fontPath = Path.Combine(romPath, FontRomName);
-
-                LoadRomFile(_ipl, iplPath, IplRomHash);
-                LoadRomFile(_cgrom, fontPath, FontRomHash);
-
+                _x1Rom = x1Rom;
                 _x1Palette = x1Palette;
                 _x1Text = x1Text;
                 _x1Gram = x1Gram;
@@ -93,12 +71,11 @@ namespace RetroEmu
                 _ppi8255.GramDualAccessEnabled += () => _gramDualAccess = true;
                 _ppi8255.GetPossibleReceiveData = () => _subCpu80c49.PossibleReceiveData;
                 _ppi8255.GetIplSelected = () => _isIplSelected;
-                _ppi8255.GetCrtcRegister = () => _crtcHd46505SP.R.Span;
             }
 
             /// <inheritdoc/>
             public byte ReadByte(ushort address) =>
-                (_isIplSelected && address <= 0x7fff) ? _ipl[address & 0x0fff] : _memory[address];
+                (_isIplSelected && address <= 0x7fff) ? _x1Rom.ReadIpl((ushort)(address & 0x0fff)) : _memory[address];
 
             /// <inheritdoc/>
             public void WriteByte(ushort address, byte value) => _memory[address] = value;
@@ -172,31 +149,6 @@ namespace RetroEmu
                     {
                         _ioWrite[port] = write;
                     }
-                }
-            }
-
-            private static void LoadRomFile(byte[] buffer, string romFilePath, string hash)
-            {
-                var fileInfo = new FileInfo(romFilePath);
-
-                if (!fileInfo.Exists)
-                {
-                    throw new InvalidDataException($"ファイルが見つかりません。\n{romFilePath}");
-                }
-                if (fileInfo.Length != buffer.Length)
-                {
-                    throw new InvalidDataException($"ファイルサイズが異なります。\n{romFilePath}");
-                }
-
-                using var stream = fileInfo.OpenRead();
-                stream.ReadExactly(buffer);
-
-                var actualHash = Convert.ToHexString(SHA256.HashData(buffer));
-                if (!string.Equals(actualHash, hash, StringComparison.OrdinalIgnoreCase))
-                {
-                    throw new InvalidDataException(
-                        $"ファイルのハッシュ値が異なります。\n{romFilePath}\n{hash} => {actualHash}"
-                    );
                 }
             }
 

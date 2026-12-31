@@ -1,3 +1,5 @@
+using RetroEmu.Machine.X1.Chip;
+
 namespace RetroEmu
 {
     namespace Machine.X1.Hardware
@@ -21,37 +23,33 @@ namespace RetroEmu
                 0xff000000, 0xff0000ff, 0xffff0000, 0xffff00ff, 0xff00ff00, 0xff00ffff, 0xffffff00, 0xffffffff,
             ];
 
-            private readonly ReadOnlyMemory<byte> _crtcRegister;
+            private readonly X1Rom _x1Rom;
 
             private readonly X1Text _x1Text;
 
-            private readonly ReadOnlyMemory<byte> _cgrom;
+            private readonly CrtcHd46505SP _crtcHd46505SP;
 
             public ReadOnlyMemory<uint> Buffer => _buffer;
 
             private int _frameCounter;
 
             public X1Screen(
+                X1Rom x1Rom,
                 X1Text x1Text,
-                ReadOnlyMemory<byte> crtcRegister,
-                ReadOnlyMemory<byte> cgrom
+                CrtcHd46505SP crtcHd46505SP
             )
             {
+                _x1Rom = x1Rom;
                 _x1Text = x1Text;
-                _crtcRegister = crtcRegister;
-                _cgrom = cgrom;
+                _crtcHd46505SP = crtcHd46505SP;
             }
 
             public void Render()
             {
-                var attr = _x1Text.Attribute.Span;
-                var text = _x1Text.Text.Span;
-                var cgrom = _cgrom.Span;
-
-                var isCols40 = _crtcRegister.Span[1] <= 40;
+                var isCols40 = _crtcHd46505SP.HorizontalDisplayed <= 40;
                 var cols = isCols40 ? Cols40 : Cols80;
-                var rows = Math.Min((int)_crtcRegister.Span[6], Rows);
-                var stride = Math.Min((int)_crtcRegister.Span[1], Cols80);
+                var rows = Math.Min(_crtcHd46505SP.VerticalDisplayed, Rows);
+                var stride = Math.Min(_crtcHd46505SP.HorizontalDisplayed, Cols80);
                 var dotWidth = isCols40 ? 2 : 1;
                 var blinkOn = (_frameCounter & 0x20) != 0;
 
@@ -61,8 +59,8 @@ namespace RetroEmu
                     for (var col = 0; col < cols; col++)
                     {
                         var offset = (row * stride) + col;
-                        var attribute = attr[offset];
-                        var character = text[offset];
+                        var attribute = _x1Text.ReadAttribute((ushort)offset);
+                        var character = _x1Text.ReadText((ushort)offset);
 
                         var paletteIndex = attribute & 0x07;
                         var isInverted = (attribute & 0x08) != 0;
@@ -77,7 +75,7 @@ namespace RetroEmu
 
                         for (var y = 0; y < 8; y++)
                         {
-                            var linePattern = cgrom[cgromOffset + y];
+                            var linePattern = _x1Rom.ReadCgRom((ushort)(cgromOffset + y));
                             var pixelRowOffset = (((row * 8) + y) * Width) + xOffset;
 
                             for (var x = 0; x < 8; x++)

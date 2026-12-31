@@ -4,7 +4,19 @@ namespace RetroEmu
     {
         public class CrtcHd46505SP
         {
-            public ReadOnlyMemory<byte> R => _r;
+            public int HorizontalDisplayed => _r[1];
+
+            public int VerticalDisplayed => _r[6];
+
+            public int CharacterHeight => _r[9] + 1;
+
+            public int LinesPerFrame => ((_r[4] + 1) * CharacterHeight) + _r[5];
+
+            public int DisplayLines => _r[6] * CharacterHeight;
+
+            public int VerticalSyncStartLine => _r[7] * CharacterHeight;
+
+            public int VerticalSyncLines => _r[3] >> 4;
 
             private readonly byte[] _r = new byte[18];
 
@@ -15,10 +27,7 @@ namespace RetroEmu
 
             private byte _ar;
 
-            public void WritePort1800(byte value)
-            {
-                _ar = (byte)(value & 0x1f);
-            }
+            public void WritePort1800(byte value) => _ar = (byte)(value & 0x1f);
 
             public void WritePort1801(byte value)
             {

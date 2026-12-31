@@ -11,7 +11,9 @@ namespace RetroEmu
         {
             public event Action<string>? OnUnhandledIo;
 
-            public ReadOnlyMemory<uint> RenderringBuffer => _screen.Buffer;
+            public ReadOnlyMemory<uint> RenderringBuffer => _x1Screen.Buffer;
+
+            private readonly X1Rom _x1Rom;
 
             private readonly X1Palette _x1Palette;
 
@@ -19,9 +21,9 @@ namespace RetroEmu
 
             private readonly X1Gram _x1Gram;
 
-            private readonly X1Keyboard _keyboard;
+            private readonly X1Keyboard _x1Keyboard;
 
-            private readonly X1Screen _screen;
+            private readonly X1Screen _x1Screen;
 
             private readonly SubCpu80C49 _subCpu80C49;
 
@@ -47,12 +49,14 @@ namespace RetroEmu
 
             public X1Machine(string biosPath, List<string> imagePath, Func<X1Key, bool> inputFunc)
             {
-                _keyboard = new X1Keyboard(inputFunc);
+                _x1Rom = new X1Rom(biosPath);
+                _x1Keyboard = new X1Keyboard(inputFunc);
                 _x1Palette = new X1Palette();
                 _x1Text = new X1Text();
                 _x1Gram = new X1Gram();
-                _subCpu80C49 = new SubCpu80C49(_keyboard);
-                _ppi8255 = new Ppi8255
+                _subCpu80C49 = new SubCpu80C49(_x1Keyboard);
+                _crtcHd46505SP = new CrtcHd46505SP();
+                _ppi8255 = new Ppi8255(_crtcHd46505SP)
                 {
                     GetTotalTicks = () => _totalTikcs,
                 };
@@ -64,9 +68,8 @@ namespace RetroEmu
                 {
                     _fdcMb8877.InsertDisk(index, path);
                 }
-                _crtcHd46505SP = new CrtcHd46505SP();
                 _bus = new X1Bus(
-                    biosPath,
+                    _x1Rom,
                     _x1Palette,
                     _x1Text,
                     _x1Gram,
@@ -75,7 +78,7 @@ namespace RetroEmu
                     _fdcMb8877,
                     _crtcHd46505SP
                 );
-                _screen = new X1Screen(_x1Text, _bus.CrtcRegister, _bus.Cgrom);
+                _x1Screen = new X1Screen(_x1Rom, _x1Text, _crtcHd46505SP);
 
                 _cpu = new Z80Cpu(_bus, _bus)
                 {
@@ -94,7 +97,7 @@ namespace RetroEmu
 
             public void Frame()
             {
-                _keyboard.PollKeys();
+                _x1Keyboard.PollKeys();
 
                 var budget = X1Timing.CpuTicksPerFrame + _cycleCarry;
                 var cpuTicks = (int)budget;
@@ -132,7 +135,7 @@ namespace RetroEmu
                 }
             }
 
-            public void Render() => _screen.Render();
+            public void Render() => _x1Screen.Render();
         }
     }
 }

@@ -19,12 +19,6 @@ namespace RetroEmu
 
             private readonly byte[] _buffer = new byte[PlaneSize * PlaneCount];
 
-            public ReadOnlyMemory<byte> Blue => _buffer.AsMemory(0, PlaneSize);
-
-            public ReadOnlyMemory<byte> Red => _buffer.AsMemory(PlaneSize, PlaneSize);
-
-            public ReadOnlyMemory<byte> Green => _buffer.AsMemory(PlaneSize * 2, PlaneSize);
-
             public void Write(GramPlane planes, ushort offset, byte value)
             {
                 if (planes.HasFlag(GramPlane.Blue))

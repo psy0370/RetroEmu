@@ -12,11 +12,16 @@ namespace RetroEmu
 
             public Func<bool>? GetIplSelected;
 
-            public Func<ReadOnlySpan<byte>>? GetCrtcRegister;
+            private readonly CrtcHd46505SP _crtcHd46505SP;
 
             private byte _portA;
 
             private byte _portC;
+
+            public Ppi8255(CrtcHd46505SP crtcHd46505SP)
+            {
+                _crtcHd46505SP = crtcHd46505SP;
+            }
 
             public void WritePort1a00(byte value) => _portA = value;
 
@@ -26,13 +31,10 @@ namespace RetroEmu
             {
                 byte value = 0x00;
 
-                var r = GetCrtcRegister!.Invoke();
-                var lineHeight = r[9] + 1;
-                var linesPerFrame = ((r[4] + 1) * lineHeight) + r[5];
                 var frameClock = GetTotalTicks!.Invoke() % X1Timing.CpuTicksPerFrame;
-                var line = frameClock * linesPerFrame / X1Timing.CpuTicksPerFrame;
+                var line = frameClock * _crtcHd46505SP.LinesPerFrame / X1Timing.CpuTicksPerFrame;
 
-                if (line < r[6] * lineHeight)
+                if (line < _crtcHd46505SP.DisplayLines)
                 {
                     value |= 0x80;
                 }
@@ -44,7 +46,8 @@ namespace RetroEmu
                 {
                     value |= 0x10;
                 }
-                if (r[7] * lineHeight <= line && line < (r[7] * lineHeight) + (r[3] >> 4))
+                if (_crtcHd46505SP.VerticalSyncStartLine <= line &&
+                    line < (_crtcHd46505SP.VerticalSyncStartLine + _crtcHd46505SP.VerticalSyncLines))
                 {
                     value |= 0x04;
                 }
