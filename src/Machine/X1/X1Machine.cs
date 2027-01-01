@@ -107,7 +107,14 @@ namespace RetroEmu
                 var cpuTicks = (int)budget;
                 _cycleCarry = budget - cpuTicks;
 
-                for (var i = 0; i < cpuTicks; i++)
+                var displayEndTick = (int)((long)cpuTicks * _crtcHd46505SP.DisplayLines / _crtcHd46505SP.LinesPerFrame);
+                for (var i = 0; i < displayEndTick; i++)
+                {
+                    _cpu.Tick();
+                    _x1Clock.Advance(1);
+                }
+                _x1Screen.Render();
+                for (var i = displayEndTick; i < cpuTicks; i++)
                 {
                     _cpu.Tick();
                     _x1Clock.Advance(1);
@@ -139,8 +146,6 @@ namespace RetroEmu
                     _nextFrameTick = now;
                 }
             }
-
-            public void Render() => _x1Screen.Render();
 
             private void SetFloppyDisk(List<string> imagePath)
             {

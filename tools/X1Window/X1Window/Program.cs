@@ -167,7 +167,6 @@ namespace X1Window
 
                 machine.Frame();
                 machine.WaitForNextFrame();
-                machine.Render();
 
                 SDL.UpdateTexture(_texture, nint.Zero, pixelsPtr, pitch);
 
