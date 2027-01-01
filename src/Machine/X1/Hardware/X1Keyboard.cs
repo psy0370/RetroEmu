@@ -115,6 +115,8 @@ namespace RetroEmu
 
             private const int RepeatIntervalFrames = 4;
 
+            private const int KeyEventQueueCapacity = 8;
+
             public event Action? KeyInputInterrupt;
 
             private record struct KeyMapEntry(
@@ -229,6 +231,10 @@ namespace RetroEmu
             private readonly Lock _lock = new();
 
             private readonly HashSet<X1Key> _ignoredKeys = [];
+
+            private readonly Queue<(byte Function, byte Ascii)> _keyEventQueue = new(KeyEventQueueCapacity);
+
+            private bool _isKeyEventQueueEnabled;
 
             private byte _currentFunction = 0xff;
 
@@ -346,6 +352,7 @@ namespace RetroEmu
                 }
 
                 var isInterruptNeeded = false;
+                var isEventQueued = false;
                 lock (_lock)
                 {
                     if (!hasValidKey)
@@ -433,19 +440,45 @@ namespace RetroEmu
                     _lastPressedKey = detectedKey;
                     _currentFunction = func;
                     _currentAscii = ascii;
+
+                    if (isInterruptNeeded && _isKeyEventQueueEnabled && _keyEventQueue.Count < KeyEventQueueCapacity)
+                    {
+                        _keyEventQueue.Enqueue((func, ascii));
+                        isEventQueued = true;
+                    }
                 }
 
-                if (isInterruptNeeded)
+                if (isEventQueued)
                 {
                     KeyInputInterrupt?.Invoke();
                 }
             }
 
-            public (byte Function, byte Ascii) ReadE6Command()
+            public void SetKeyEventQueueEnabled(bool enabled)
             {
                 lock (_lock)
                 {
-                    return (_currentFunction, _currentAscii);
+                    if (_isKeyEventQueueEnabled != enabled)
+                    {
+                        _isKeyEventQueueEnabled = enabled;
+                        _keyEventQueue.Clear();
+                    }
+                }
+            }
+
+            public bool HasKeyEvent()
+            {
+                lock (_lock)
+                {
+                    return _keyEventQueue.Count > 0;
+                }
+            }
+
+            public (byte Function, byte Ascii) ReadKeyData()
+            {
+                lock (_lock)
+                {
+                    return _keyEventQueue.TryDequeue(out var keyEvent) ? keyEvent : (_currentFunction, _currentAscii);
                 }
             }
         }

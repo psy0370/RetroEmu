@@ -82,14 +82,15 @@ namespace RetroEmu
             internal SubCpu80C49(X1Keyboard keyboard)
             {
                 _keyboard = keyboard;
-                keyboard.KeyInputInterrupt += OnKeyInputInterrupt;
+                keyboard.KeyInputInterrupt += UpdateInterruptRequest;
             }
 
             public byte AcknowledgeInterrupt()
             {
                 if (InterruptRequested)
                 {
-                    SetInterruptRequested(false);
+                    QueueKeyData();
+                    UpdateInterruptRequest();
                     return KeyInputInterruptVector ?? 0xff;
                 }
 
@@ -102,6 +103,7 @@ namespace RetroEmu
             {
                 if (_outQueue.TryDequeue(out var value))
                 {
+                    UpdateInterruptRequest();
                     return value;
                 }
                 return 0xff;
@@ -193,6 +195,8 @@ namespace RetroEmu
                         QueueTime();
                         break;
                 }
+
+                UpdateInterruptRequest();
             }
 
             private void QueueTimer(int no)
@@ -229,7 +233,7 @@ namespace RetroEmu
             // CTRL > GRAPH(+SHIFT) > カナ(+SHIFT) > CPAS･SHIFT
             private void QueueKeyData()
             {
-                var (function, ascii) = _keyboard.ReadE6Command();
+                var (function, ascii) = _keyboard.ReadKeyData();
 
                 _outQueue.Enqueue(function);
                 _outQueue.Enqueue(ascii);
@@ -238,10 +242,7 @@ namespace RetroEmu
             private void SetKeyInputInterruptVector()
             {
                 KeyInputInterruptVector = _argumentBuffer[0] == 0x00 ? null : _argumentBuffer[0];
-                if (KeyInputInterruptVector is null)
-                {
-                    SetInterruptRequested(false);
-                }
+                _keyboard.SetKeyEventQueueEnabled(KeyInputInterruptVector is not null);
             }
 
             // カセットセンスデータ
@@ -315,14 +316,10 @@ namespace RetroEmu
                 _outQueue.Enqueue(ConvertBcd(date.Second));
             }
 
-            private void OnKeyInputInterrupt()
-            {
-                if (KeyInputInterruptVector is not null)
-                {
-                    QueueKeyData();
-                    SetInterruptRequested(true);
-                }
-            }
+            private void UpdateInterruptRequest() =>
+                SetInterruptRequested(
+                    KeyInputInterruptVector is not null && _outQueue.Count == 0 && _keyboard.HasKeyEvent()
+                );
 
             private void SetInterruptRequested(bool value)
             {
