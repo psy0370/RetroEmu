@@ -267,7 +267,16 @@ namespace RetroEmu
 
                 // IPL Rom
                 RegisterIoProcess(0x1d00, 0x1dff, write: (p, v) => _isIplSelected = true);
-                RegisterIoProcess(0x1e00, 0x1eff, write: (p, v) => _isIplSelected = false);
+                RegisterIoProcess(
+                    0x1e00,
+                    0x1eff,
+                    p =>
+                    {
+                        _isIplSelected = false;
+                        return 0xff;
+                    },
+                    (p, v) => _isIplSelected = false
+                );
 
                 // Text
                 RegisterIoProcess(
