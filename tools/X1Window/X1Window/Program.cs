@@ -15,6 +15,8 @@ namespace X1Window
 
         private const int ScreenHeight = 200;
 
+        private const int SampleRate = 44100; // TODO：環境設定UIを追加したら、X1machineに渡して共通化を図る
+
         private static bool _initialized;
 
         private static nint _window;
@@ -22,6 +24,8 @@ namespace X1Window
         private static nint _renderer;
 
         private static nint _texture;
+
+        private static nint _audio;
 
         public static void Main(string[] args)
         {
@@ -55,6 +59,10 @@ namespace X1Window
             }
             finally
             {
+                if (_audio != nint.Zero)
+                {
+                    SDL.DestroyAudioStream(_audio);
+                }
                 if (_texture != nint.Zero)
                 {
                     SDL.DestroyTexture(_texture);
@@ -76,14 +84,20 @@ namespace X1Window
 
         private static bool InitializeWindow()
         {
-            if (!SDL.Init(SDL.InitFlags.Video))
+            if (!SDL.Init(SDL.InitFlags.Video | SDL.InitFlags.Audio))
             {
                 Debug.WriteLine($"SDL.Init失敗: {SDL.GetError()}");
                 return false;
             }
             _initialized = true;
 
-            if (!SDL.CreateWindowAndRenderer("X1 Window", WindowWidth, WindowHeight, SDL.WindowFlags.Resizable, out _window, out _renderer))
+            if (!SDL.CreateWindowAndRenderer(
+                "X1 Window",
+                WindowWidth,
+                WindowHeight,
+                SDL.WindowFlags.Resizable,
+                out _window,
+                out _renderer))
             {
                 Debug.WriteLine($"SDL.CreateWindowAndRenderer失敗: {SDL.GetError()}");
                 SDL.Quit();
@@ -100,6 +114,19 @@ namespace X1Window
                 ScreenWidth,
                 ScreenHeight
             );
+
+            var spec = new SDL.AudioSpec
+            {
+                Format = SDL.AudioFormat.AudioS16LE,
+                Channels = 1,
+                Freq = SampleRate,
+            };
+            _audio = SDL.OpenAudioDeviceStream(SDL.AudioDeviceDefaultPlayback, in spec, null, nint.Zero);
+            if (_audio == nint.Zero)
+            {
+                throw new InvalidOperationException($"音声デバイスを開けません。{SDL.GetError()}");
+            }
+            SDL.ResumeAudioStreamDevice(_audio);
 
             return true;
         }
@@ -147,7 +174,14 @@ namespace X1Window
                 SDL.RenderClear(_renderer);
                 SDL.RenderTexture(_renderer, _texture, nint.Zero, nint.Zero);
                 SDL.RenderPresent(_renderer);
+                Push(machine.AudioBuffer.Span);
             }
+        }
+
+        private static void Push(ReadOnlySpan<short> samples)
+        {
+            var bytes = MemoryMarshal.AsBytes(samples);
+            SDL.PutAudioStreamData(_audio, bytes, bytes.Length);
         }
     }
 }

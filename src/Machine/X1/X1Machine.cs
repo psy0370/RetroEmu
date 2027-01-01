@@ -14,6 +14,8 @@ namespace RetroEmu
 
             public ReadOnlyMemory<uint> RenderringBuffer => _x1Screen.Buffer;
 
+            public ReadOnlyMemory<short> AudioBuffer => _psgAy38910.Buffer;
+
             private readonly X1Clock _x1Clock;
 
             private readonly X1Rom _x1Rom;

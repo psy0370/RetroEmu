@@ -4,6 +4,8 @@ namespace RetroEmu
 {
     namespace Machine.X1.Chip
     {
+        internal readonly record struct RegisterWriteEntry(long Tick, byte Address, byte Value);
+
         internal class PsgAy38910
         {
             // レジスタ表
@@ -40,13 +42,18 @@ namespace RetroEmu
 
             private readonly X1Clock _x1Clock;
 
+            private readonly PsgSynthesizer _psgSynthesizer;
+
             private byte _addressLatch;
 
             private long _frameBaseTick;
 
+            public ReadOnlyMemory<short> Buffer => _psgSynthesizer.Buffer;
+
             internal PsgAy38910(X1Clock x1Clock)
             {
                 _x1Clock = x1Clock;
+                _psgSynthesizer = new PsgSynthesizer();
             }
 
             public void WritePort1b00(byte value)
@@ -76,12 +83,11 @@ namespace RetroEmu
 
             public void GenerateSamples()
             {
-                // 1フレーム分の音声を生成する処理を書く
+                var currentTick = _x1Clock.TotalTicks;
+                _psgSynthesizer.Generate(_registerWriteEntries, currentTick - _frameBaseTick);
                 _registerWriteEntries.Clear();
-                _frameBaseTick = _x1Clock.TotalTicks;
+                _frameBaseTick = currentTick;
             }
-
-            private readonly record struct RegisterWriteEntry(long Tick, byte Address, byte Value);
         }
     }
 }
