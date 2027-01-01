@@ -104,11 +104,11 @@ namespace RetroEmu
 
             private byte _lastReadData;
 
-            private byte _tr;
+            private byte _trackRegister;
 
-            private byte _sr;
+            private byte _sectorRegister;
 
-            private byte _dr;
+            private byte _dataRegister;
 
             internal FdcMb8877(X1Clock x1Clock)
             {
@@ -190,28 +190,28 @@ namespace RetroEmu
             {
                 UpdateBusyState();
 
-                _tr = value;
+                _trackRegister = value;
             }
 
             public byte ReadPort0ff9()
             {
                 UpdateBusyState();
 
-                return _tr;
+                return _trackRegister;
             }
 
             public void WritePort0ffa(byte value)
             {
                 UpdateBusyState();
 
-                _sr = value;
+                _sectorRegister = value;
             }
 
             public byte ReadPort0ffa()
             {
                 UpdateBusyState();
 
-                return _sr;
+                return _sectorRegister;
             }
 
             public void WritePort0ffb(byte value)
@@ -220,7 +220,7 @@ namespace RetroEmu
 
                 if (!_isBusy && !_dataRequest)
                 {
-                    _dr = value;
+                    _dataRegister = value;
                 }
             }
 
@@ -239,7 +239,7 @@ namespace RetroEmu
 
                         if (_multiRecord)
                         {
-                            _sr++;
+                            _sectorRegister++;
                             ExecuteReadData(_lastReadData);
                         }
                         else
@@ -251,7 +251,7 @@ namespace RetroEmu
                     return value;
                 }
 
-                return _dr;
+                return _dataRegister;
             }
 
             public void WritePort0ffc(byte value)
@@ -404,15 +404,15 @@ namespace RetroEmu
             private void ExecuteSeek(byte command)
             {
                 var (_, _, v, r) = DecodeCommandTypeIFlag(command);
-                if (_dr > _tr)
+                if (_dataRegister > _trackRegister)
                 {
                     _stepDirection = 1;
                 }
-                else if (_dr < _tr)
+                else if (_dataRegister < _trackRegister)
                 {
                     _stepDirection = -1;
                 }
-                StartHeadMove(_dr, updateTrackRegister: true, v, r);
+                StartHeadMove(_dataRegister, updateTrackRegister: true, v, r);
             }
 
             private void ExecuteStep(byte command)
@@ -459,7 +459,7 @@ namespace RetroEmu
 
                 var track = _currentTrack[_selectedDrive];
                 byte? sideCompare = c ? (byte)_selectedSide : null;
-                var sector = disk.ReadSector(track, _selectedSide, _tr, sideCompare, _sr);
+                var sector = disk.ReadSector(track, _selectedSide, _trackRegister, sideCompare, _sectorRegister);
 
                 var currentTicks = _x1Clock.TotalTicks;
                 _isBusy = true;
@@ -491,11 +491,11 @@ namespace RetroEmu
                 var current = _currentTrack[_selectedDrive];
                 if (updateTrackRegister)
                 {
-                    _tr = (byte)(_tr + _stepDirection);
+                    _trackRegister = (byte)(_trackRegister + _stepDirection);
                 }
                 if (current == 0 && _stepDirection < 0)
                 {
-                    _tr = 0;
+                    _trackRegister = 0;
                 }
                 else
                 {
@@ -517,7 +517,7 @@ namespace RetroEmu
                 }
                 if (updateTrackRegister)
                 {
-                    _tr = (byte)targetTrack;
+                    _trackRegister = (byte)targetTrack;
                 }
 
                 var currentTicks = _x1Clock.TotalTicks;
