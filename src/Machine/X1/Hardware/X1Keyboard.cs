@@ -350,6 +350,10 @@ namespace RetroEmu
                 {
                     if (!hasValidKey)
                     {
+                        if (_lastPressedKey != X1Key.None)
+                        {
+                            isInterruptNeeded = true;
+                        }
                         _frameCounter = 0;
                         _isRepeating = false;
                         func = 0xff;
