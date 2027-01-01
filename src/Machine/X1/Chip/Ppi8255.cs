@@ -36,8 +36,7 @@ namespace RetroEmu
             {
                 byte value = 0x00;
 
-                var frameClock = _x1Clock.TotalTicks % X1Timing.CpuTicksPerFrame;
-                var line = frameClock * _crtcHd46505SP.LinesPerFrame / X1Timing.CpuTicksPerFrame;
+                var line = _x1Clock.CurrentLine;
 
                 if (line < _crtcHd46505SP.DisplayLines)
                 {

@@ -46,9 +46,7 @@ namespace RetroEmu
 
             private readonly Z80Cpu _cpu;
 
-            private readonly long _frequency;
-
-            private readonly double _frameIntervalTicks;
+            private double _frameIntervalTicks;
 
             private double _cycleCarry = 0.0;
 
@@ -89,21 +87,27 @@ namespace RetroEmu
                 };
                 _cpu.Reset();
 
-                _frequency = Stopwatch.Frequency;
-                _frameIntervalTicks = _frequency / X1Timing.Fps;
                 _nextFrameTick = Stopwatch.GetTimestamp();
 
                 _subCpu80C49.InterruptLineChanged += l => _cpu.IntLine = l;
                 _bus.OnUnhandledIo += (p, d, v) => OnUnhandledIo?.Invoke($"{_cpu.State.PC:X4}:{p:X4}:{d}:{v:X2}");
 
                 SetFloppyDisk(imagePath);
+                _x1Clock.BeginFrame(
+                    X1Timing.DefaultHorizontalTotal,
+                    X1Timing.DefaultDotsPerChar,
+                    X1Timing.DefaultLinesPerFrame
+                );
             }
 
             public void Frame()
             {
+                var dotsPerChar = _ppi8255.IsColumn40 ? 16 : 8;
+                _x1Clock.BeginFrame(_crtcHd46505SP.HorizontalTotal, dotsPerChar, _crtcHd46505SP.LinesPerFrame);
+
                 _x1Keyboard.PollKeys();
 
-                var budget = X1Timing.CpuTicksPerFrame + _cycleCarry;
+                var budget = _x1Clock.TicksPerFrame + _cycleCarry;
                 var cpuTicks = (int)budget;
                 _cycleCarry = budget - cpuTicks;
 
@@ -121,6 +125,7 @@ namespace RetroEmu
                 }
                 _psgAy38910.GenerateSamples();
 
+                _frameIntervalTicks = Stopwatch.Frequency * _x1Clock.TicksPerFrame / X1Timing.CpuClock;
                 _nextFrameTick += _frameIntervalTicks;
             }
 
@@ -129,7 +134,7 @@ namespace RetroEmu
                 while (Stopwatch.GetTimestamp() < _nextFrameTick)
                 {
                     var remainingTicks = _nextFrameTick - Stopwatch.GetTimestamp();
-                    var remainingMs = remainingTicks * 1000.0 / _frequency;
+                    var remainingMs = remainingTicks * 1000.0 / Stopwatch.Frequency;
                     if (remainingMs > 2.0)
                     {
                         Thread.Sleep(1);

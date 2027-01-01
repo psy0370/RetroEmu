@@ -2,13 +2,17 @@ namespace RetroEmu
 {
     namespace Machine.X1
     {
-        public static class X1Timing
+        internal static class X1Timing
         {
             public const double CpuClock = 4.0 * 1000000;
 
-            public const double Fps = 60.0;
+            public const double DotClock = 315.0 / 88.0 * 4.0 * 1000000;
 
-            public const double CpuTicksPerFrame = CpuClock / Fps;
+            public const int DefaultHorizontalTotal = 56;
+
+            public const int DefaultDotsPerChar = 16;
+
+            public const int DefaultLinesPerFrame = 258;
         }
     }
 }

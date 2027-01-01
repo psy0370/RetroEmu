@@ -55,8 +55,7 @@ namespace RetroEmu
 
             public (ushort MemoryAddress, byte RasterAddress) GetCurrentAddress()
             {
-                var frameClock = _x1Clock.TotalTicks % X1Timing.CpuTicksPerFrame;
-                var line = frameClock * LinesPerFrame / X1Timing.CpuTicksPerFrame;
+                var line = _x1Clock.CurrentLine;
 
                 var currentLine = (int)line;
                 var colProgress = line - currentLine;

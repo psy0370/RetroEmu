@@ -26,7 +26,7 @@ namespace RetroEmu
 
             private readonly bool[] _toneOutput = new bool[ChannelCount];
 
-            private short[] _buffer = new short[(int)(SampleRate / X1Timing.Fps) + 2];
+            private short[] _buffer = [];
 
             private int _ticksUntilStep = CpuTicksPerStep;
 
