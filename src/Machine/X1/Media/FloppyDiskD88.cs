@@ -80,7 +80,7 @@ namespace RetroEmu
                     {
                         var density = GetDensityType(densityFlag);
                         var isDeleted = (deletedFlag & 0x10) != 0;
-                        var hasCrcError = status is 0xa0 or 0xb0;
+                        var hasCrcError = status == 0xb0;
 
                         return new FloppySector()
                         {
@@ -130,17 +130,23 @@ namespace RetroEmu
                         break;
                     }
 
+                    var dataSize = BinaryPrimitives.ReadUInt16LittleEndian(_diskImage.AsSpan(offset + 0x0e, 2));
+                    var dataOffset = offset + SectorHeaderSize;
+                    if (dataOffset + dataSize > _diskImage.Length)
+                    {
+                        break;
+                    }
+
                     sectorIds.Add(new SectorId(
                         _diskImage[offset + 0x00],
                         _diskImage[offset + 0x01],
                         _diskImage[offset + 0x02],
                         _diskImage[offset + 0x03],
                         GetDensityType(_diskImage[offset + 0x06]),
-                        HasCrcError: _diskImage[offset + 0x08] is 0xa0 or 0xb0
+                        HasCrcError: _diskImage[offset + 0x08] == 0xa0
                     ));
 
-                    var dataSize = BinaryPrimitives.ReadUInt16LittleEndian(_diskImage.AsSpan(offset + 0x0e, 2));
-                    offset += SectorHeaderSize + dataSize;
+                    offset = dataOffset + dataSize;
                 }
 
                 return sectorIds;

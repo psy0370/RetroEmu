@@ -355,7 +355,10 @@ namespace RetroEmu
                         _currentTrack[_targetDrive] = _targetTrack;
                         if (_needVerifyTrack)
                         {
-                            // _hasSeekError = _tr != ディスクから取得したIDのc
+                            var ids = _disk[_targetDrive]?.GetSectorIds(_targetTrack, _selectedSide) ?? [];
+                            var candidates = ids.Where(id => id.C == _trackRegister);
+                            _seekError = !candidates.Any(id => !id.HasCrcError);
+                            _crcError = _seekError && candidates.Any();
                         }
                         break;
 
@@ -569,11 +572,8 @@ namespace RetroEmu
                 {
                     _trackRegister = 0;
                 }
-                else
-                {
-                    var targetTrack = Math.Max(0, current + _stepDirection);
-                    StartHeadMove(targetTrack, false, verify, stepRate);
-                }
+
+                StartHeadMove(Math.Max(0, current + _stepDirection), false, verify, stepRate);
             }
 
             private void StartHeadMove(int targetTrack, bool updateTrackRegister, bool verify, int stepRate)
