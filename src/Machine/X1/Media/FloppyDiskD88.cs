@@ -38,7 +38,7 @@ namespace RetroEmu
                 }
 
                 var trackIndex = (physicalTrack * 2) + physicalSide;
-                if (trackIndex < 0 || trackIndex >= TrackTableCount)
+                if (trackIndex >= TrackTableCount)
                 {
                     return null;
                 }
@@ -99,6 +99,50 @@ namespace RetroEmu
                 }
 
                 return null;
+            }
+
+            public IReadOnlyList<SectorId> GetSectorIds(int physicalTrack, int physicalSide)
+            {
+                if (physicalTrack < 0 ||
+                    physicalSide < 0 || physicalSide >= Sides)
+                {
+                    return [];
+                }
+                var trackIndex = (physicalTrack * 2) + physicalSide;
+                if (trackIndex >= TrackTableCount)
+                {
+                    return [];
+                }
+                var offset = _trackOffsets[trackIndex];
+                if (offset == 0 || offset + SectorHeaderSize > _diskImage.Length)
+                {
+                    return [];
+                }
+
+                int sectorCountInTrack =
+                    BinaryPrimitives.ReadUInt16LittleEndian(_diskImage.AsSpan(offset + 0x04, 2));
+
+                var sectorIds = new List<SectorId>();
+                for (var i = 0; i < sectorCountInTrack; i++)
+                {
+                    if (offset + SectorHeaderSize > _diskImage.Length)
+                    {
+                        break;
+                    }
+
+                    sectorIds.Add(new SectorId(
+                        _diskImage[offset + 0x00],
+                        _diskImage[offset + 0x01],
+                        _diskImage[offset + 0x02],
+                        _diskImage[offset + 0x03],
+                        HasCrcError: _diskImage[offset + 0x08] is 0xa0 or 0xb0
+                    ));
+
+                    var dataSize = BinaryPrimitives.ReadUInt16LittleEndian(_diskImage.AsSpan(offset + 0x0e, 2));
+                    offset += SectorHeaderSize + dataSize;
+                }
+
+                return sectorIds;
             }
 
             private static (byte[] DiskImage, bool WriteProtected) LoadImageFile(string imagePath)

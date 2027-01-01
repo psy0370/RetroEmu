@@ -14,11 +14,18 @@ namespace RetroEmu
 
             private const int MaxTrack = 42;
 
+            private const byte SectorLengthNumber = 1; // IDフィールドのN（256バイト = 0x01）
+
             private readonly byte[] _diskImage;
 
             private int _trackCount;
 
             public bool WriteProtected { get; }
+
+            public FloppyDisk2D(string imagePath)
+            {
+                (_diskImage, WriteProtected) = LoadImageFile(imagePath);
+            }
 
             public FloppySector? ReadSector(int physicalTrack, int physicalSide, byte c, byte? h, byte r)
             {
@@ -46,9 +53,26 @@ namespace RetroEmu
                 };
             }
 
-            public FloppyDisk2D(string imagePath)
+            public IReadOnlyList<SectorId> GetSectorIds(int physicalTrack, int physicalSide)
             {
-                (_diskImage, WriteProtected) = LoadImageFile(imagePath);
+                if (physicalTrack < 0 || physicalTrack >= _trackCount || physicalSide < 0 || physicalSide >= Sides)
+                {
+                    return [];
+                }
+
+                var sectorIds = new List<SectorId>();
+                for (var i = 0; i < SectorsPerTrack; i++)
+                {
+                    sectorIds.Add(new SectorId(
+                        (byte)physicalTrack,
+                        (byte)physicalSide,
+                        (byte)(i + 1),
+                        SectorLengthNumber,
+                        HasCrcError: false
+                    ));
+                }
+
+                return sectorIds;
             }
 
             private (byte[] DiskImage, bool WriteProtected) LoadImageFile(string imagePath)
