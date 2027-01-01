@@ -2,6 +2,7 @@ using System.Diagnostics;
 using RetroEmu.Core.Z80;
 using RetroEmu.Machine.X1.Chip;
 using RetroEmu.Machine.X1.Hardware;
+using RetroEmu.Machine.X1.Media;
 
 namespace RetroEmu
 {
@@ -63,10 +64,6 @@ namespace RetroEmu
                 _crtcHd46505SP = new CrtcHd46505SP(_x1Clock);
                 _ppi8255 = new Ppi8255(_x1Clock, _crtcHd46505SP);
                 _fdcMb8877 = new FdcMb8877(_x1Clock);
-                foreach (var (index, path) in imagePath.Index())
-                {
-                    _fdcMb8877.InsertDisk(index, path);
-                }
                 _psgAy38910 = new PsgAy38910(_x1Clock);
                 _x1Pcg = new X1Pcg(_x1Rom, _x1Text, _crtcHd46505SP);
                 _bus = new X1Bus(
@@ -96,6 +93,8 @@ namespace RetroEmu
 
                 _subCpu80C49.InterruptLineChanged += l => _cpu.IntLine = l;
                 _bus.OnUnhandledIo += (p, d, v) => OnUnhandledIo?.Invoke($"{_cpu.State.PC:X4}:{p:X4}:{d}:{v:X2}");
+
+                SetFloppyDisk(imagePath);
             }
 
             public void Frame()
@@ -140,6 +139,15 @@ namespace RetroEmu
             }
 
             public void Render() => _x1Screen.Render();
+
+            private void SetFloppyDisk(List<string> imagePath)
+            {
+                foreach (var (index, path) in imagePath.Index())
+                {
+                    var disk = FloppyDiskLoader.Load(path);
+                    _fdcMb8877.InsertDisk(index, disk);
+                }
+            }
         }
     }
 }

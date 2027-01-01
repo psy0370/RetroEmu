@@ -107,22 +107,9 @@ namespace RetroEmu
                 _x1Clock = x1Clock;
             }
 
-            public void InsertDisk(int driveNo, string imagePath)
-            {
-                ArgumentException.ThrowIfNullOrWhiteSpace(imagePath);
+            public void InsertDisk(int driveNo, IFloppyDisk disk) => _disk[driveNo] = disk;
 
-                if (driveNo < 0 || driveNo > 3)
-                {
-                    throw new ArgumentOutOfRangeException(
-                        nameof(driveNo),
-                        driveNo,
-                        $"ドライブ番号 {driveNo} が不正です。"
-                    );
-                }
-
-                var disk = new FloppyDisk2D(imagePath);
-                _disk[driveNo] = disk;
-            }
+            public void EjectDisk(int driveNo) => _disk[driveNo] = null;
 
             public void WritePort0ff8(byte value)
             {
