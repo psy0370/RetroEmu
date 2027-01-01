@@ -34,6 +34,10 @@ namespace RetroEmu
 
             private const int IndexPulseWidthCycles = 12000;
 
+            private const long MotorSpinUpTicks = 0; // いったん遅延なし
+
+            private const long MotorOffDelayTicks = (long)(X1Timing.CpuClock * 1.5);
+
             private const int DriveMaxTrack = 42;
 
             private readonly X1Clock _x1Clock;
@@ -44,7 +48,11 @@ namespace RetroEmu
 
             private bool _motorOn;
 
-            private long _ticksAtMotorOn;
+            private long _motorReadyTick;
+
+            private long _rotationOriginTick;
+
+            private long? _motorOffTick;
 
             private int _selectedSide;
 
@@ -250,12 +258,14 @@ namespace RetroEmu
             {
                 UpdateBusyState();
 
-                var nextMotorOn = (value & 0x80) != 0;
-                if (!_motorOn && nextMotorOn)
+                if ((value & 0x80) != 0)
                 {
-                    _ticksAtMotorOn = _x1Clock.TotalTicks;
+                    StartMotor();
                 }
-                _motorOn = nextMotorOn;
+                else
+                {
+                    ScheduleMotorOff();
+                }
                 _selectedSide = (value & 0x10) >> 4;
                 _selectedDrive = value & 0x03;
             }
@@ -296,6 +306,8 @@ namespace RetroEmu
 
             private void UpdateBusyState()
             {
+                UpdateMotorState();
+
                 var currentTicks = _x1Clock.TotalTicks;
                 if (_pendingCommand is null || currentTicks < _busyUntilTick)
                 {
@@ -340,6 +352,34 @@ namespace RetroEmu
                     default:
                         _isBusy = false;
                         break;
+                }
+            }
+
+            private void StartMotor()
+            {
+                _motorOffTick = null;
+                if (!_motorOn)
+                {
+                    _motorOn = true;
+                    _rotationOriginTick = _x1Clock.TotalTicks;
+                    _motorReadyTick = _rotationOriginTick + MotorSpinUpTicks;
+                }
+            }
+
+            private void ScheduleMotorOff()
+            {
+                if (_motorOn && _motorOffTick is null)
+                {
+                    _motorOffTick = _x1Clock.TotalTicks + MotorOffDelayTicks;
+                }
+            }
+
+            private void UpdateMotorState()
+            {
+                if (_motorOffTick is not null && _x1Clock.TotalTicks >= _motorOffTick)
+                {
+                    _motorOn = false;
+                    _motorOffTick = null;
                 }
             }
 
@@ -406,7 +446,7 @@ namespace RetroEmu
                 _dataRequest = false;
 
                 var disk = _disk[_selectedDrive];
-                if (!_motorOn || disk is null)
+                if (!IsDriveReady() || disk is null)
                 {
                     _isBusy = false;
                     return;
@@ -492,7 +532,7 @@ namespace RetroEmu
             private byte GetStatusCommandTypeI()
             {
                 byte status = 0x00;
-                var isReady = _motorOn && _disk[_selectedDrive] is not null;
+                var isReady = IsDriveReady();
                 if (!isReady)
                 {
                     status |= 0x80;
@@ -533,7 +573,7 @@ namespace RetroEmu
             {
                 // まずはリードの場合のみ
                 byte status = 0x00;
-                var isReady = _motorOn && _disk[_selectedDrive] is not null;
+                var isReady = IsDriveReady();
                 if (!isReady)
                 {
                     status |= 0x80;
@@ -566,6 +606,9 @@ namespace RetroEmu
                 return status;
             }
 
+            private bool IsDriveReady() =>
+                _motorOn && _x1Clock.TotalTicks >= _motorReadyTick && _disk[_selectedDrive] is not null;
+
             private void ResetTransferState()
             {
                 _dataRequest = false;
@@ -585,7 +628,7 @@ namespace RetroEmu
                     return false;
                 }
                 var currentTicks = _x1Clock.TotalTicks;
-                var elapsed = currentTicks - _ticksAtMotorOn;
+                var elapsed = currentTicks - _rotationOriginTick;
                 var index = elapsed % CyclesPerRotation;
                 return index < IndexPulseWidthCycles;
             }
