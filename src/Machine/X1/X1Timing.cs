@@ -2,7 +2,7 @@ namespace RetroEmu
 {
     namespace Machine.X1
     {
-        internal static class X1Timing
+        public static class X1Timing
         {
             public const double CpuClock = 4.0 * 1000000;
 

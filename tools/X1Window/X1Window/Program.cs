@@ -126,6 +126,7 @@ namespace X1Window
             {
                 throw new InvalidOperationException($"音声デバイスを開けません。{SDL.GetError()}");
             }
+            Push(new short[(int)(SampleRate / X1Timing.Fps)]);
             SDL.ResumeAudioStreamDevice(_audio);
 
             return true;
