@@ -45,6 +45,8 @@ namespace RetroEmu
 
             private readonly CrtcHd46505SP _crtcHd46505SP;
 
+            private readonly PsgAy38910 _psgAy38910;
+
             private bool _isIplSelected = true;
 
             private bool _gramDualAccess;
@@ -58,7 +60,8 @@ namespace RetroEmu
                 SubCpu80C49 subCpu80c49,
                 Ppi8255 ppi8255,
                 FdcMb8877 fdcMb8877,
-                CrtcHd46505SP crtcHd46505SP
+                CrtcHd46505SP crtcHd46505SP,
+                PsgAy38910 psgAy38910
             )
             {
                 _x1Rom = x1Rom;
@@ -70,6 +73,7 @@ namespace RetroEmu
                 _ppi8255 = ppi8255;
                 _fdcMb8877 = fdcMb8877;
                 _crtcHd46505SP = crtcHd46505SP;
+                _psgAy38910 = psgAy38910;
                 RegisterInternalIoProcess();
 
                 _ppi8255.GramDualAccessEnabled += () => _gramDualAccess = true;
@@ -259,6 +263,15 @@ namespace RetroEmu
                     write: (p, v) => _ppi8255.WritePort1a02(v)
                 );
                 RegisterIoProcess(0x1a03, write: (p, v) => _ppi8255.WritePort1a03(v));
+
+                // PSG
+                RegisterIoProcess(
+                    0x1b00,
+                    0x1bff,
+                    p => _psgAy38910.ReadPort1b00(),
+                    (p, v) => _psgAy38910.WritePort1b00(v)
+                );
+                RegisterIoProcess(0x1c00, 0x1cff, write: (p, v) => _psgAy38910.WritePort1c00(v));
 
                 // IPL Rom
                 RegisterIoProcess(0x1d00, 0x1dff, write: (p, v) => _isIplSelected = true);

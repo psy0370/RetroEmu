@@ -37,6 +37,8 @@ namespace RetroEmu
 
             private readonly CrtcHd46505SP _crtcHd46505SP;
 
+            private readonly PsgAy38910 _psgAy38910;
+
             private readonly X1Bus _bus;
 
             private readonly Z80Cpu _cpu;
@@ -65,6 +67,7 @@ namespace RetroEmu
                 {
                     _fdcMb8877.InsertDisk(index, path);
                 }
+                _psgAy38910 = new PsgAy38910(_x1Clock);
                 _x1Pcg = new X1Pcg(_x1Rom, _x1Text, _crtcHd46505SP);
                 _bus = new X1Bus(
                     _x1Rom,
@@ -75,7 +78,8 @@ namespace RetroEmu
                     _subCpu80C49,
                     _ppi8255,
                     _fdcMb8877,
-                    _crtcHd46505SP
+                    _crtcHd46505SP,
+                    _psgAy38910
                 );
                 _x1Screen = new X1Screen(_x1Rom, _x1Palette, _x1Pcg, _x1Text, _x1Gram, _ppi8255, _crtcHd46505SP);
 
@@ -107,6 +111,7 @@ namespace RetroEmu
                     _cpu.Tick();
                     _x1Clock.Advance(1);
                 }
+                _psgAy38910.GenerateSamples();
 
                 _nextFrameTick += _frameIntervalTicks;
             }
