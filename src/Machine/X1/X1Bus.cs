@@ -208,61 +208,53 @@ namespace RetroEmu
                 RegisterIoProcess(0x0ffc, write: (p, v) => _fdcMb8877.WritePort0ffc(v));
 
                 // Palette
-                RegisterIoProcess(
-                    0x1000,
-                    0x10ff,
-                    write: (p, v) => _x1Palette.Write(GraphicPalette.Blue, v)
-                );
-                RegisterIoProcess(
-                    0x1100,
-                    0x11ff,
-                    write: (p, v) => _x1Palette.Write(GraphicPalette.Red, v)
-                );
-                RegisterIoProcess(
-                    0x1200,
-                    0x12ff,
-                    write: (p, v) => _x1Palette.Write(GraphicPalette.Green, v)
-                );
-                RegisterIoProcess(
-                    0x1300,
-                    write: (p, v) => _x1Palette.WritePriority(v)
-                );
+                RegisterIoProcess(0x1000, 0x10ff, write: (p, v) => _x1Palette.Write(GraphicPalette.Blue, v));
+                RegisterIoProcess(0x1100, 0x11ff, write: (p, v) => _x1Palette.Write(GraphicPalette.Red, v));
+                RegisterIoProcess(0x1200, 0x12ff, write: (p, v) => _x1Palette.Write(GraphicPalette.Green, v));
+                RegisterIoProcess(0x1300, 0x13ff, write: (p, v) => _x1Palette.WritePriority(v));
 
-                // CG;44
-                RegisterIoProcess(0x1400, read: p => _x1Pcg.Read(p));
+                // CGROM
+                RegisterIoProcess(0x1400, 0x14ff, read: p => _x1Pcg.Read(p));
                 RegisterIoProcess(0x1500, 0x17ff, p => _x1Pcg.Read(p), (p, v) => _x1Pcg.Write(p, v));
 
                 // CRTC
-                RegisterIoProcess(
-                    0x1800,
-                    write: (p, v) => _crtcHd46505SP.WritePort1800(v)
-                );
-                RegisterIoProcess(
-                    0x1801,
-                    read: p => _crtcHd46505SP.ReadPort1801(),
-                    write: (p, v) => _crtcHd46505SP.WritePort1801(v)
-                );
+                for (var port = 0x1800; port <= 0x18ff; port += 0x10)
+                {
+                    RegisterIoProcess(
+                        (ushort)port,
+                        write: (p, v) => _crtcHd46505SP.WritePort1800(v)
+                    );
+                    RegisterIoProcess(
+                        (ushort)(port + 1),
+                        read: p => _crtcHd46505SP.ReadPort1801(),
+                        write: (p, v) => _crtcHd46505SP.WritePort1801(v)
+                    );
+                }
 
                 // Sub CPU
                 RegisterIoProcess(
                     0x1900,
-                    read: p => _subCpu80c49.ReadPort1900(),
-                    write: (p, v) => _subCpu80c49.WritePort1900(v)
+                    0x19ff,
+                    p => _subCpu80c49.ReadPort1900(),
+                    (p, v) => _subCpu80c49.WritePort1900(v)
                 );
 
                 // PPI
-                RegisterIoProcess(
-                    0x1a00,
-                    read: p => _ppi8255.ReadPort1a00(),
-                    write: (p, v) => _ppi8255.WritePort1a00(v)
-                );
-                RegisterIoProcess(0x1a01, read: p => _ppi8255.ReadPort1a01());
-                RegisterIoProcess(
-                    0x1a02,
-                    read: p => _ppi8255.ReadPort1a02(),
-                    write: (p, v) => _ppi8255.WritePort1a02(v)
-                );
-                RegisterIoProcess(0x1a03, write: (p, v) => _ppi8255.WritePort1a03(v));
+                for (var port = 0x1a00; port <= 0x1aff; port += 4)
+                {
+                    RegisterIoProcess(
+                        (ushort)port,
+                        read: p => _ppi8255.ReadPort1a00(),
+                        write: (p, v) => _ppi8255.WritePort1a00(v)
+                    );
+                    RegisterIoProcess((ushort)(port + 1), read: p => _ppi8255.ReadPort1a01());
+                    RegisterIoProcess(
+                        (ushort)(port + 2),
+                        read: p => _ppi8255.ReadPort1a02(),
+                        write: (p, v) => _ppi8255.WritePort1a02(v)
+                    );
+                    RegisterIoProcess((ushort)(port + 3), write: (p, v) => _ppi8255.WritePort1a03(v));
+                }
 
                 // PSG
                 RegisterIoProcess(
@@ -281,14 +273,14 @@ namespace RetroEmu
                 RegisterIoProcess(
                     0x2000,
                     0x2fff,
-                    p => _x1Text.ReadAttribute((ushort)(p - 0x2000)),
-                    (p, v) => _x1Text.WriteAttribute((ushort)(p - 0x2000), v)
+                    p => _x1Text.ReadAttribute(p),
+                    (p, v) => _x1Text.WriteAttribute(p, v)
                 );
                 RegisterIoProcess(
                     0x3000,
                     0x3fff,
-                    p => _x1Text.ReadText((ushort)(p - 0x3000)),
-                    (p, v) => _x1Text.WriteText((ushort)(p - 0x3000), v)
+                    p => _x1Text.ReadText(p),
+                    (p, v) => _x1Text.WriteText(p, v)
                 );
 
                 // Graphic
