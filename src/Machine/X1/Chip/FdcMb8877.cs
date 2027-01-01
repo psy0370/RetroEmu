@@ -76,8 +76,6 @@ namespace RetroEmu
 
             private int _targetTrack;
 
-            private bool _needUpdateTrackRegister;
-
             private bool _needVerifyTrack;
 
             private bool _pendingRecordNotFound;
@@ -93,6 +91,8 @@ namespace RetroEmu
             private CommandType _commandType;
 
             private FdcCommand _lastCommand;
+
+            private int _stepDirection = 1;
 
             private byte _lastReadData;
 
@@ -133,12 +133,15 @@ namespace RetroEmu
                         break;
 
                     case FdcCommand.Step:
+                        ExecuteStep(value);
                         break;
 
                     case FdcCommand.StepIn:
+                        ExecuteStepIn(value);
                         break;
 
                     case FdcCommand.StepOut:
+                        ExecuteStepOut(value);
                         break;
 
                     case FdcCommand.ReadData:
@@ -158,6 +161,7 @@ namespace RetroEmu
                         break;
 
                     case FdcCommand.ForceInterrupt:
+                        ExecuteForceInterrupt(value);
                         break;
                 }
             }
@@ -168,7 +172,7 @@ namespace RetroEmu
 
                 return _commandType switch
                 {
-                    CommandType.I => GetStatusCommandTypeI(),
+                    CommandType.I or CommandType.IV => GetStatusCommandTypeI(),
                     CommandType.II => GetStatesCommanTypeII(),
                     _ => 0xff,
                 };
@@ -306,10 +310,6 @@ namespace RetroEmu
                     case FdcCommand.Seek:
                         _isBusy = false;
                         _currentTrack[_targetDrive] = _targetTrack;
-                        if (_needUpdateTrackRegister)
-                        {
-                            _tr = (byte)_targetTrack;
-                        }
                         if (_needVerifyTrack)
                         {
                             // _hasSeekError = _tr != ディスクから取得したIDのc
@@ -357,13 +357,42 @@ namespace RetroEmu
             private void ExecuteRestore(byte command)
             {
                 var (_, _, v, r) = DecodeCommandTypeIFlag(command);
-                StartHeadMove(0, v, r);
+                _stepDirection = -1;
+                StartHeadMove(0, updateTrackRegister: true, v, r);
             }
 
             private void ExecuteSeek(byte command)
             {
                 var (_, _, v, r) = DecodeCommandTypeIFlag(command);
-                StartHeadMove(_dr, v, r);
+                if (_dr > _tr)
+                {
+                    _stepDirection = 1;
+                }
+                else if (_dr < _tr)
+                {
+                    _stepDirection = -1;
+                }
+                StartHeadMove(_dr, updateTrackRegister: true, v, r);
+            }
+
+            private void ExecuteStep(byte command)
+            {
+                var (u, _, v, r) = DecodeCommandTypeIFlag(command);
+                StartStep(u, v, r);
+            }
+
+            private void ExecuteStepIn(byte command)
+            {
+                var (u, _, v, r) = DecodeCommandTypeIFlag(command);
+                _stepDirection = 1;
+                StartStep(u, v, r);
+            }
+
+            private void ExecuteStepOut(byte command)
+            {
+                var (u, _, v, r) = DecodeCommandTypeIFlag(command);
+                _stepDirection = -1;
+                StartStep(u, v, r);
             }
 
             private void ExecuteReadData(byte command)
@@ -405,7 +434,37 @@ namespace RetroEmu
                 _busyUntilTick = currentTicks + 4000; // いったん固定値で
             }
 
-            private void StartHeadMove(int targetTrack, bool verify, int stepRate)
+            private void ExecuteForceInterrupt(byte command)
+            {
+                _isBusy = false;
+                _pendingCommand = null;
+                ResetTransferState();
+
+                // X1 では INTRQ が CPU に接続されていないため、割り込み条件(bit0-3)は扱わない
+            }
+
+            private void StartStep(bool updateTrackRegister, bool verify, int stepRate)
+            {
+                _seekError = false;
+                _crcError = false;
+
+                var current = _currentTrack[_selectedDrive];
+                if (updateTrackRegister)
+                {
+                    _tr = (byte)(_tr + _stepDirection);
+                }
+                if (current == 0 && _stepDirection < 0)
+                {
+                    _tr = 0;
+                }
+                else
+                {
+                    var targetTrack = Math.Max(0, current + _stepDirection);
+                    StartHeadMove(targetTrack, false, verify, stepRate);
+                }
+            }
+
+            private void StartHeadMove(int targetTrack, bool updateTrackRegister, bool verify, int stepRate)
             {
                 _seekError = false;
                 _crcError = false;
@@ -416,12 +475,15 @@ namespace RetroEmu
                     _isBusy = false;
                     return;
                 }
+                if (updateTrackRegister)
+                {
+                    _tr = (byte)targetTrack;
+                }
 
                 var currentTicks = _x1Clock.TotalTicks;
                 _isBusy = true;
                 _targetDrive = _selectedDrive;
                 _targetTrack = targetTrack;
-                _needUpdateTrackRegister = true;
                 _needVerifyTrack = verify;
                 _pendingCommand = FdcCommand.Seek;
                 _busyUntilTick = currentTicks; // いったん遅延なし
