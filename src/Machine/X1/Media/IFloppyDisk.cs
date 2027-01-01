@@ -2,7 +2,7 @@ namespace RetroEmu
 {
     namespace Machine.X1.Media
     {
-        internal readonly record struct SectorId(byte C, byte H, byte R, byte N, bool HasCrcError);
+        internal readonly record struct SectorId(byte C, byte H, byte R, byte N, DensityType Density, bool HasCrcError);
 
         internal interface IFloppyDisk
         {

@@ -12,7 +12,7 @@ namespace RetroEmu
 
             private const int BytesPerCylinder = Sides * SectorsPerTrack * BytesPerSector;
 
-            private const int MaxTrack = 42;
+            private const int MaxTrackCount = 42;
 
             private const byte SectorLengthNumber = 1; // IDフィールドのN（256バイト = 0x01）
 
@@ -68,6 +68,7 @@ namespace RetroEmu
                         (byte)physicalSide,
                         (byte)(i + 1),
                         SectorLengthNumber,
+                        DensityType.Mfm,
                         HasCrcError: false
                     ));
                 }
@@ -83,7 +84,7 @@ namespace RetroEmu
                 {
                     throw new InvalidDataException($"ファイルが見つかりません。\n{imagePath}");
                 }
-                if (fileInfo.Length % BytesPerCylinder != 0 || fileInfo.Length / BytesPerCylinder > MaxTrack)
+                if (fileInfo.Length % BytesPerCylinder != 0 || fileInfo.Length / BytesPerCylinder > MaxTrackCount)
                 {
                     throw new InvalidDataException($"ファイルサイズが異常です。\n{imagePath}");
                 }

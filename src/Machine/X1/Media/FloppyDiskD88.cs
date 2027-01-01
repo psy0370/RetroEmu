@@ -78,7 +78,7 @@ namespace RetroEmu
 
                     if (matched)
                     {
-                        var density = densityFlag == 0x40 ? DensityType.Fm : DensityType.Mfm;
+                        var density = GetDensityType(densityFlag);
                         var isDeleted = (deletedFlag & 0x10) != 0;
                         var hasCrcError = status is 0xa0 or 0xb0;
 
@@ -135,6 +135,7 @@ namespace RetroEmu
                         _diskImage[offset + 0x01],
                         _diskImage[offset + 0x02],
                         _diskImage[offset + 0x03],
+                        GetDensityType(_diskImage[offset + 0x06]),
                         HasCrcError: _diskImage[offset + 0x08] is 0xa0 or 0xb0
                     ));
 
@@ -168,6 +169,8 @@ namespace RetroEmu
                 var headerProtected = data[0x1a] != 0x00;
                 return (data, fileInfo.IsReadOnly || headerProtected);
             }
+
+            private static DensityType GetDensityType(byte value) => value == 0x40 ? DensityType.Fm : DensityType.Mfm;
 
             private void ParseTrackTable()
             {
