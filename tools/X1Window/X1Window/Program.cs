@@ -155,6 +155,9 @@ namespace X1Window
             var bufferHandle = GCHandle.Alloc(segment.Array, GCHandleType.Pinned);
             var pixelsPtr = bufferHandle.AddrOfPinnedObject();
 
+            var fpsTimestamp = Stopwatch.GetTimestamp();
+            var fpsFrames = 0;
+
             var running = true;
             while (running)
             {
@@ -175,6 +178,15 @@ namespace X1Window
                 SDL.RenderTexture(_renderer, _texture, nint.Zero, nint.Zero);
                 SDL.RenderPresent(_renderer);
                 Push(machine.AudioBuffer.Span);
+
+                fpsFrames++;
+                var elapsed = Stopwatch.GetElapsedTime(fpsTimestamp).TotalSeconds;
+                if (elapsed >= 1.0)
+                {
+                    SDL.SetWindowTitle(_window, $"X1 Window - {fpsFrames / elapsed:F2} fps");
+                    fpsTimestamp = Stopwatch.GetTimestamp();
+                    fpsFrames = 0;
+                }
             }
         }
 
