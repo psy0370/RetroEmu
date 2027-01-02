@@ -34,17 +34,42 @@ namespace RetroEmu
 
             private const int IndexPulseWidthCycles = 12000;
 
-            private const long MotorSpinUpTicks = 0; // いったん遅延なし
+            private const long MotorSpinUpTicks = (long)(X1Timing.CpuClock * 0.56);
 
             private const long MotorOffDelayTicks = (long)(X1Timing.CpuClock * 1.5);
 
+            private const long TicksPerMillisecond = (long)(X1Timing.CpuClock / 1000);
+
+            // E=1のヘッドロード遅延 1MHzで30ms (Graf Elektronik FLO3 Handbuch, FD179X / p.49)
+            private const long HeadSettleTicks = 30 * TicksPerMillisecond;
+
+            // MFM 250kbps では 1 バイト 32µs
+            private const long TicksPerByte = (long)(X1Timing.CpuClock * 32 / 1000000);
+
+            // ID（7 バイト）+ ギャップ（22 バイト）+ 同期（12 バイト）+ データマーク（4 バイト）
+            private const long IdToDataTicks = (7 + 22 + 12 + 4) * TicksPerByte;
+
+            private const int DataCrcBytes = 2;
+
+            private const long RecordNotFoundTimeoutTicks = CyclesPerRotation * 5;
+
             private const int DriveMaxTrack = 41;
+
+            private static readonly long[] StepTicks =
+            [
+                6 * TicksPerMillisecond,
+                12 * TicksPerMillisecond,
+                20 * TicksPerMillisecond,
+                30 * TicksPerMillisecond,
+            ];
 
             private readonly X1Clock _x1Clock;
 
             private readonly IFloppyDisk?[] _disk = new IFloppyDisk[4];
 
             private readonly int[] _currentTrack = new int[4];
+
+            private readonly long[] _headArrivalTick = new long[4];
 
             private bool _motorOn;
 
@@ -61,6 +86,9 @@ namespace RetroEmu
             private byte[]? _sectorBuffer;
 
             private int _sectorReadIndex;
+
+            // 先頭のバイトがデータレジスタに届く時刻
+            private long _transferStartTick;
 
             private bool _multiRecord;
 
@@ -153,14 +181,14 @@ namespace RetroEmu
                         break;
 
                     case FdcCommand.ReadData:
-                        ExecuteReadData(value);
+                        ExecuteReadData(value, _x1Clock.TotalTicks);
                         break;
 
                     case FdcCommand.WriteData:
                         break;
 
                     case FdcCommand.ReadAddress:
-                        ExecuteReadAddress();
+                        ExecuteReadAddress(value);
                         break;
 
                     case FdcCommand.ReadTrack:
@@ -219,39 +247,14 @@ namespace RetroEmu
             {
                 UpdateBusyState();
 
-                if (!_isBusy && !_dataRequest)
-                {
-                    _dataRegister = value;
-                }
+                _dataRegister = value;
             }
 
             public byte ReadPort0ffb()
             {
                 UpdateBusyState();
 
-                if (_isBusy && _dataRequest && _sectorBuffer is not null)
-                {
-                    var value = _sectorBuffer[_sectorReadIndex++];
-                    if (_sectorReadIndex >= _sectorBuffer.Length)
-                    {
-                        _dataRequest = false;
-                        _sectorBuffer = null;
-                        _sectorReadIndex = 0;
-
-                        if (_multiRecord)
-                        {
-                            _sectorRegister++;
-                            ExecuteReadData(_lastReadData);
-                        }
-                        else
-                        {
-                            _isBusy = false;
-                        }
-                    }
-
-                    return value;
-                }
-
+                _dataRequest = false;
                 return _dataRegister;
             }
 
@@ -335,14 +338,24 @@ namespace RetroEmu
                 return crc;
             }
 
+            private static long GetIdPosition(long index, int idCount) =>
+                ((index * CyclesPerRotation) + idCount - 1) / idCount;
+
             private void UpdateBusyState()
             {
                 UpdateMotorState();
 
-                var currentTicks = _x1Clock.TotalTicks;
-                if (_pendingCommand is null || currentTicks < _busyUntilTick)
+                while (UpdatePendingCommand() || UpdateTransfer())
                 {
-                    return;
+                }
+            }
+
+            /// <returns>待っていたコマンドの処理を進めた場合 true</returns>
+            private bool UpdatePendingCommand()
+            {
+                if (_pendingCommand is null || _x1Clock.TotalTicks < _busyUntilTick)
+                {
+                    return false;
                 }
 
                 var pending = _pendingCommand;
@@ -352,7 +365,6 @@ namespace RetroEmu
                 {
                     case FdcCommand.Seek:
                         _isBusy = false;
-                        _currentTrack[_targetDrive] = _targetTrack;
                         if (_needVerifyTrack)
                         {
                             var ids = _disk[_targetDrive]?.GetSectorIds(_targetTrack, _selectedSide) ?? [];
@@ -367,21 +379,15 @@ namespace RetroEmu
                         if (_pendingRecordNotFound)
                         {
                             _recordNotFound = true;
-                            _dataRequest = false;
-                            _sectorBuffer = null;
-                            _sectorReadIndex = 0;
                             _pendingSectorBuffer = null;
                             _isBusy = false;
-                            return;
+                            break;
                         }
-                        _recordNotFound = false;
                         _sectorBuffer = _pendingSectorBuffer;
                         _pendingSectorBuffer = null;
                         _sectorReadIndex = 0;
-                        _crcError = _pendingCrcError;
+                        _transferStartTick = _busyUntilTick;
                         _recordType = _pendingDeletedData;
-                        _dataRequest = _sectorBuffer is { Length: > 0 };
-                        _isBusy = _dataRequest;
                         if (pending == FdcCommand.ReadAddress)
                         {
                             _sectorRegister = _sectorBuffer![0];
@@ -392,6 +398,51 @@ namespace RetroEmu
                         _isBusy = false;
                         break;
                 }
+
+                return true;
+            }
+
+            private bool UpdateTransfer()
+            {
+                if (_sectorBuffer is null)
+                {
+                    return false;
+                }
+
+                var currentTicks = _x1Clock.TotalTicks;
+                while (_sectorReadIndex < _sectorBuffer.Length &&
+                    currentTicks >= _transferStartTick + (_sectorReadIndex * TicksPerByte))
+                {
+                    if (_dataRequest)
+                    {
+                        _lostData = true;
+                    }
+                    _dataRegister = _sectorBuffer[_sectorReadIndex++];
+                    _dataRequest = true;
+                }
+
+                // Read Address の 6 バイトには CRC が含まれている
+                var crcBytes = _lastCommand == FdcCommand.ReadAddress ? 0 : DataCrcBytes;
+                var completeTick = _transferStartTick + ((_sectorBuffer.Length + crcBytes) * TicksPerByte);
+                if (currentTicks < completeTick)
+                {
+                    return false;
+                }
+
+                _sectorBuffer = null;
+                _sectorReadIndex = 0;
+                _crcError = _pendingCrcError;
+                if (_multiRecord && !_crcError)
+                {
+                    _sectorRegister++;
+                    ExecuteReadData(_lastReadData, completeTick, isContinued: true);
+                }
+                else
+                {
+                    // 最後のバイトが未読なら、DRQ は読まれるまで残る
+                    _isBusy = false;
+                }
+                return true;
             }
 
             private void StartMotor()
@@ -474,15 +525,18 @@ namespace RetroEmu
                 StartStep(u, v, r);
             }
 
-            private void ExecuteReadData(byte command)
+            private void ExecuteReadData(byte command, long currentTicks, bool isContinued = false)
             {
                 var (m, s, e, c, a) = DecodeCommandTypeIIFlag(command);
 
                 _crcError = false;
                 _recordType = false;
                 _recordNotFound = false;
-                _lostData = false;
-                _dataRequest = false;
+                if (!isContinued)
+                {
+                    _lostData = false;
+                    _dataRequest = false;
+                }
 
                 var disk = _disk[_selectedDrive];
                 if (!IsDriveReady() || disk is null)
@@ -496,25 +550,33 @@ namespace RetroEmu
                 _sectorBuffer = null;
                 _sectorReadIndex = 0;
 
+                var startTicks = currentTicks + (e && !isContinued ? HeadSettleTicks : 0);
+                _isBusy = true;
+                _pendingCommand = FdcCommand.ReadData;
+
                 var track = _currentTrack[_selectedDrive];
                 byte? sideCompare = c ? (byte)_selectedSide : null;
                 var sector = disk.ReadSector(track, _selectedSide, _trackRegister, sideCompare, _sectorRegister);
-
-                var currentTicks = _x1Clock.TotalTicks;
-                _isBusy = true;
-                _pendingRecordNotFound = sector is null;
-                if (sector is not null)
+                var ids = disk.GetSectorIds(track, _selectedSide);
+                var waitTicks = GetTicksUntilSector(ids, sideCompare, startTicks);
+                if (sector is null || waitTicks is null)
                 {
-                    _pendingSectorBuffer = sector.Data.ToArray();
-                    _pendingCrcError = sector.HasCrcError;
-                    _pendingDeletedData = sector.IsDeletedData;
+                    _pendingRecordNotFound = true;
+                    _busyUntilTick = startTicks + RecordNotFoundTimeoutTicks;
+                    return;
                 }
-                _pendingCommand = FdcCommand.ReadData;
-                _busyUntilTick = currentTicks + 4000; // いったん固定値で
+
+                _pendingRecordNotFound = false;
+                _pendingSectorBuffer = sector.Data.ToArray();
+                _pendingCrcError = sector.HasCrcError;
+                _pendingDeletedData = sector.IsDeletedData;
+                _busyUntilTick = startTicks + waitTicks.Value + IdToDataTicks;
             }
 
-            private void ExecuteReadAddress()
+            private void ExecuteReadAddress(byte command)
             {
+                var (_, _, e, _, _) = DecodeCommandTypeIIFlag(command);
+
                 _crcError = false;
                 _recordType = false;
                 _recordNotFound = false;
@@ -527,7 +589,7 @@ namespace RetroEmu
                     return;
                 }
 
-                var currentTicks = _x1Clock.TotalTicks;
+                var currentTicks = _x1Clock.TotalTicks + (e ? HeadSettleTicks : 0);
                 _isBusy = true;
                 _pendingCommand = FdcCommand.ReadAddress;
 
@@ -535,18 +597,17 @@ namespace RetroEmu
                 if (ids.Count == 0)
                 {
                     _pendingRecordNotFound = true;
-                    _busyUntilTick = currentTicks + (CyclesPerRotation * 5);
+                    _busyUntilTick = currentTicks + RecordNotFoundTimeoutTicks;
                     return;
                 }
 
-                var position = (currentTicks - _rotationOriginTick) % CyclesPerRotation;
+                var position = GetRotationPosition(currentTicks);
                 var next = (position * ids.Count / CyclesPerRotation) + 1;
-                var nextPosition = ((next * CyclesPerRotation) + ids.Count - 1) / ids.Count;
                 var id = ids[(int)(next % ids.Count)];
                 var crc = ComputeHeaderCrcCcitt(id);
                 _pendingSectorBuffer = [id.C, id.H, id.R, id.N, (byte)(crc >> 8), (byte)crc];
                 _pendingCrcError = id.HasCrcError;
-                _busyUntilTick = currentTicks + (nextPosition - position);
+                _busyUntilTick = currentTicks + (GetIdPosition(next, ids.Count) - position);
             }
 
             private void ExecuteForceInterrupt(byte command)
@@ -598,7 +659,10 @@ namespace RetroEmu
                 _targetTrack = targetTrack;
                 _needVerifyTrack = verify;
                 _pendingCommand = FdcCommand.Seek;
-                _busyUntilTick = currentTicks; // いったん遅延なし
+                var steps = Math.Abs(targetTrack - _currentTrack[_targetDrive]);
+                _currentTrack[_targetDrive] = targetTrack;
+                _headArrivalTick[_targetDrive] = currentTicks + (steps * StepTicks[stepRate]);
+                _busyUntilTick = _headArrivalTick[_targetDrive] + (verify ? HeadSettleTicks : 0);
             }
 
             private byte GetStatusCommandTypeI()
@@ -625,7 +689,7 @@ namespace RetroEmu
                 {
                     status |= 0x08;
                 }
-                if (isReady && _currentTrack[_selectedDrive] == 0)
+                if (isReady && IsHeadAtTrack0())
                 {
                     status |= 0x04;
                 }
@@ -699,10 +763,28 @@ namespace RetroEmu
                 {
                     return false;
                 }
-                var currentTicks = _x1Clock.TotalTicks;
-                var elapsed = currentTicks - _rotationOriginTick;
-                var index = elapsed % CyclesPerRotation;
-                return index < IndexPulseWidthCycles;
+                return GetRotationPosition(_x1Clock.TotalTicks) < IndexPulseWidthCycles;
+            }
+
+            private bool IsHeadAtTrack0() =>
+                _currentTrack[_selectedDrive] == 0 && _x1Clock.TotalTicks >= _headArrivalTick[_selectedDrive];
+
+            private long GetRotationPosition(long ticks) => (ticks - _rotationOriginTick) % CyclesPerRotation;
+
+            private long? GetTicksUntilSector(IReadOnlyList<SectorId> ids, byte? side, long fromTicks)
+            {
+                for (var i = 0; i < ids.Count; i++)
+                {
+                    var id = ids[i];
+                    if (id.C != _trackRegister || id.R != _sectorRegister || (side.HasValue && id.H != side.Value))
+                    {
+                        continue;
+                    }
+
+                    var wait = GetIdPosition(i, ids.Count) - GetRotationPosition(fromTicks);
+                    return wait > 0 ? wait : wait + CyclesPerRotation;
+                }
+                return null;
             }
         }
     }
