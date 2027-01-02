@@ -10,6 +10,7 @@ namespace RetroEmu
     {
         public class X1Machine
         {
+            public const int FloppyDriveCount = X1Fdd.DriveCount;
 
             private readonly X1Clock _x1Clock;
 
@@ -108,6 +109,12 @@ namespace RetroEmu
 
             public ReadOnlyMemory<short> AudioBuffer => _psgAy38910.Buffer;
 
+            public FloppyDriveStatus GetFloppyDriveStatus(int driveNo) => _x1Fdd.GetDriveStatus(driveNo);
+
+            public void InsertDisk(int driveNo, string path) => _x1Fdd.InsertDisk(driveNo, path);
+
+            public void EjectDisk(int driveNo) => _x1Fdd.EjectDisk(driveNo);
+
             public void Frame()
             {
                 var dotsPerChar = _ppi8255.IsColumn40 ? 16 : 8;
@@ -164,8 +171,7 @@ namespace RetroEmu
             {
                 foreach (var (index, path) in imagePath.Index())
                 {
-                    var disk = FloppyDiskLoader.Load(path);
-                    _x1Fdd.InsertDisk(index, disk);
+                    _x1Fdd.InsertDisk(index, path);
                 }
             }
         }

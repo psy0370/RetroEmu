@@ -4,6 +4,8 @@ namespace RetroEmu
 {
     namespace Machine.X1.Hardware
     {
+        public readonly record struct FloppyDriveStatus(bool HasDisk, bool IsLampOn);
+
         internal class X1Fdd
         {
             public const int DriveCount = 4;
@@ -16,7 +18,8 @@ namespace RetroEmu
 
             private const long MotorSpinUpTicks = (long)(X1Timing.CpuClock * 0.56);
 
-            private const long MotorOffDelayTicks = (long)(X1Timing.CpuClock * 1.5);
+            // LS123(R13が68kΩ、C17が47µF、約0.9秒) (CZ-851C/852C(X1turbo)回路図(Oh!MZ誌) / p.6)
+            private const long MotorOffDelayTicks = (long)(X1Timing.CpuClock * 0.9);
 
             private readonly X1Clock _x1Clock;
 
@@ -64,9 +67,27 @@ namespace RetroEmu
                 _x1Clock = x1Clock;
             }
 
-            public void InsertDisk(int driveNo, IFloppyDisk disk) => _disk[driveNo] = disk;
+            public void InsertDisk(int driveNo, string path)
+            {
+                ArgumentException.ThrowIfNullOrWhiteSpace(path, nameof(path));
+                ValidateDriveNo(driveNo);
 
-            public void EjectDisk(int driveNo) => _disk[driveNo] = null;
+                _disk[driveNo] = FloppyDiskLoader.Load(path);
+            }
+
+            public void EjectDisk(int driveNo)
+            {
+                ValidateDriveNo(driveNo);
+
+                _disk[driveNo] = null;
+            }
+
+            public FloppyDriveStatus GetDriveStatus(int driveNo)
+            {
+                ValidateDriveNo(driveNo);
+
+                return new(HasDisk: _disk[driveNo] is not null, IsLampOn: IsMotorOn && SelectedDrive == driveNo);
+            }
 
             public IFloppyDisk? GetDisk(int driveNo) => _disk[driveNo];
 
@@ -111,6 +132,12 @@ namespace RetroEmu
                 {
                     _motorOffTick = _x1Clock.TotalTicks + MotorOffDelayTicks;
                 }
+            }
+
+            private void ValidateDriveNo(int driveNo)
+            {
+                ArgumentOutOfRangeException.ThrowIfLessThan(driveNo, 0, nameof(driveNo));
+                ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(driveNo, DriveCount, nameof(driveNo));
             }
         }
     }
