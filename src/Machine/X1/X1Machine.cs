@@ -10,11 +10,6 @@ namespace RetroEmu
     {
         public class X1Machine
         {
-            public event Action<string>? OnUnhandledIo;
-
-            public ReadOnlyMemory<uint> RenderringBuffer => _x1Screen.Buffer;
-
-            public ReadOnlyMemory<short> AudioBuffer => _psgAy38910.Buffer;
 
             private readonly X1Clock _x1Clock;
 
@@ -106,6 +101,12 @@ namespace RetroEmu
                     X1Timing.DefaultLinesPerFrame
                 );
             }
+
+            public event Action<string>? OnUnhandledIo;
+
+            public ReadOnlyMemory<uint> RenderringBuffer => _x1Screen.Buffer;
+
+            public ReadOnlyMemory<short> AudioBuffer => _psgAy38910.Buffer;
 
             public void Frame()
             {
