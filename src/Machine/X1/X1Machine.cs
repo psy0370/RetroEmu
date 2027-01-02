@@ -30,6 +30,8 @@ namespace RetroEmu
 
             private readonly X1Keyboard _x1Keyboard;
 
+            private readonly X1Joystick _x1Joystick;
+
             private readonly X1Screen _x1Screen;
 
             private readonly SubCpu80C49 _subCpu80C49;
@@ -52,11 +54,12 @@ namespace RetroEmu
 
             private double _nextFrameTick;
 
-            public X1Machine(string biosPath, List<string> imagePath, Func<X1Key, bool> inputFunc)
+            public X1Machine(string biosPath, List<string> imagePath, IX1Input input)
             {
                 _x1Clock = new X1Clock();
                 _x1Rom = new X1Rom(biosPath);
-                _x1Keyboard = new X1Keyboard(inputFunc);
+                _x1Keyboard = new X1Keyboard(input);
+                _x1Joystick = new X1Joystick(input);
                 _x1Palette = new X1Palette();
                 _x1Text = new X1Text();
                 _x1Gram = new X1Gram();
@@ -64,7 +67,7 @@ namespace RetroEmu
                 _crtcHd46505SP = new CrtcHd46505SP(_x1Clock);
                 _ppi8255 = new Ppi8255(_x1Clock, _crtcHd46505SP);
                 _fdcMb8877 = new FdcMb8877(_x1Clock);
-                _psgAy38910 = new PsgAy38910(_x1Clock);
+                _psgAy38910 = new PsgAy38910(_x1Clock, _x1Joystick);
                 _x1Pcg = new X1Pcg(_x1Rom, _x1Text, _crtcHd46505SP);
                 _bus = new X1Bus(
                     _x1Rom,

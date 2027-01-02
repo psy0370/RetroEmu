@@ -224,7 +224,7 @@ namespace RetroEmu
                 new(X1Key.Down, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f, 0x1f),
             };
 
-            private readonly Func<X1Key, bool> _inputFunc;
+            private readonly IX1Input _input;
 
             private readonly List<KeyMapEntry> _capturePressedKey = [];
 
@@ -254,30 +254,30 @@ namespace RetroEmu
 
             private bool _isRepeating;
 
-            internal X1Keyboard(Func<X1Key, bool> inputFunc)
+            internal X1Keyboard(IX1Input input)
             {
-                _inputFunc = inputFunc;
+                _input = input;
             }
 
             public void PollKeys()
             {
-                var isCapsKeyDown = _inputFunc(X1Key.CapsLock);
+                var isCapsKeyDown = _input.IsKeyDown(X1Key.CapsLock);
                 if (isCapsKeyDown && !_wasCapsKeyDown)
                 {
                     _isCapsLock = !_isCapsLock;
                 }
                 _wasCapsKeyDown = isCapsKeyDown;
 
-                var isKanaKeyDown = _inputFunc(X1Key.Kana);
+                var isKanaKeyDown = _input.IsKeyDown(X1Key.Kana);
                 if (isKanaKeyDown && !_wasKanaKeyDown)
                 {
                     _isKanaLock = !_isKanaLock;
                 }
                 _wasKanaKeyDown = isKanaKeyDown;
 
-                var isShift = _inputFunc(X1Key.Shift);
-                var isCtrl = _inputFunc(X1Key.Control);
-                var isGraph = _inputFunc(X1Key.Graph);
+                var isShift = _input.IsKeyDown(X1Key.Shift);
+                var isCtrl = _input.IsKeyDown(X1Key.Control);
+                var isGraph = _input.IsKeyDown(X1Key.Graph);
                 var isTenKey = false;
                 var isFunc = false;
 
@@ -286,12 +286,12 @@ namespace RetroEmu
                 var detectedKey = X1Key.None;
                 var hasValidKey = false;
 
-                _capturePressedKey.RemoveAll(k => !_inputFunc(k.X1Key));
+                _capturePressedKey.RemoveAll(k => !_input.IsKeyDown(k.X1Key));
                 var heldBefore = _capturePressedKey.Select(k => k.X1Key).ToHashSet();
 
                 foreach (var entry in KeyTable)
                 {
-                    if (_inputFunc(entry.X1Key) && !_capturePressedKey.Contains(entry))
+                    if (_input.IsKeyDown(entry.X1Key) && !_capturePressedKey.Contains(entry))
                     {
                         _capturePressedKey.Add(entry);
                     }

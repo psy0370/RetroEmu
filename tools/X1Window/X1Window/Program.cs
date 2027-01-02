@@ -59,6 +59,7 @@ namespace X1Window
             }
             finally
             {
+                Gamepad.ReleaseGamepad();
                 if (_audio != nint.Zero)
                 {
                     SDL.DestroyAudioStream(_audio);
@@ -84,7 +85,7 @@ namespace X1Window
 
         private static bool InitializeWindow()
         {
-            if (!SDL.Init(SDL.InitFlags.Video | SDL.InitFlags.Audio))
+            if (!SDL.Init(SDL.InitFlags.Video | SDL.InitFlags.Audio | SDL.InitFlags.Gamepad))
             {
                 Debug.WriteLine($"SDL.Init失敗: {SDL.GetError()}");
                 return false;
@@ -137,7 +138,7 @@ namespace X1Window
             X1Machine? machine;
             try
             {
-                machine = new X1Machine(biosPath, imagePath, Input.IsKeyDown);
+                machine = new X1Machine(biosPath, imagePath, new Input());
             }
             catch (Exception ex)
             {
@@ -163,6 +164,7 @@ namespace X1Window
             {
                 while (SDL.PollEvent(out var e))
                 {
+                    Gamepad.HandleEvent(ref e);
                     if ((SDL.EventType)e.Type == SDL.EventType.Quit)
                     {
                         running = false;

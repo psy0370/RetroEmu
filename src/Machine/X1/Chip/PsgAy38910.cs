@@ -42,6 +42,8 @@ namespace RetroEmu
 
             private readonly X1Clock _x1Clock;
 
+            private readonly X1Joystick _x1Joystick;
+
             private readonly PsgSynthesizer _psgSynthesizer;
 
             private byte _addressLatch;
@@ -50,9 +52,10 @@ namespace RetroEmu
 
             public ReadOnlyMemory<short> Buffer => _psgSynthesizer.Buffer;
 
-            internal PsgAy38910(X1Clock x1Clock)
+            internal PsgAy38910(X1Clock x1Clock, X1Joystick x1Joystick)
             {
                 _x1Clock = x1Clock;
+                _x1Joystick = x1Joystick;
                 _psgSynthesizer = new PsgSynthesizer();
             }
 
@@ -75,8 +78,7 @@ namespace RetroEmu
                     return _registers[_addressLatch];
                 }
 
-                // ジョイスティックの入力を返却 仮で0xffを固定で戻す
-                return 0xff;
+                return _x1Joystick.GetJoystickInput(_addressLatch - 14);
             }
 
             public void WritePort1c00(byte value) => _addressLatch = (byte)(value & 0x0f);
