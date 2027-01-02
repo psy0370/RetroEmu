@@ -37,6 +37,8 @@ namespace RetroEmu
 
             private readonly X1Gram _x1Gram;
 
+            private readonly X1Fdd _x1Fdd;
+
             private readonly SubCpu80C49 _subCpu80c49;
 
             private readonly Ppi8255 _ppi8255;
@@ -63,6 +65,7 @@ namespace RetroEmu
                 X1Pcg x1Pcg,
                 X1Text x1Text,
                 X1Gram x1Gram,
+                X1Fdd x1Fdd,
                 SubCpu80C49 subCpu80c49,
                 Ppi8255 ppi8255,
                 FdcMb8877 fdcMb8877,
@@ -75,6 +78,7 @@ namespace RetroEmu
                 _x1Pcg = x1Pcg;
                 _x1Text = x1Text;
                 _x1Gram = x1Gram;
+                _x1Fdd = x1Fdd;
                 _subCpu80c49 = subCpu80c49;
                 _ppi8255 = ppi8255;
                 _fdcMb8877 = fdcMb8877;
@@ -260,7 +264,7 @@ namespace RetroEmu
                     read: p => _fdcMb8877.ReadPort0ffb(),
                     write: (p, v) => _fdcMb8877.WritePort0ffb(v)
                 );
-                RegisterIoProcess(0x0ffc, write: (p, v) => _fdcMb8877.WritePort0ffc(v));
+                RegisterIoProcess(0x0ffc, write: (p, v) => _x1Fdd.WritePort0ffc(v));
 
                 // Palette
                 RegisterIoProcess(0x1000, 0x10ff, write: (p, v) => _x1Palette.Write(GraphicPalette.Blue, v));

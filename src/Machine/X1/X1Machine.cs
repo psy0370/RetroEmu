@@ -34,6 +34,8 @@ namespace RetroEmu
 
             private readonly X1Screen _x1Screen;
 
+            private readonly X1Fdd _x1Fdd;
+
             private readonly SubCpu80C49 _subCpu80C49;
 
             private readonly Ppi8255 _ppi8255;
@@ -63,10 +65,11 @@ namespace RetroEmu
                 _x1Palette = new X1Palette();
                 _x1Text = new X1Text();
                 _x1Gram = new X1Gram();
+                _x1Fdd = new X1Fdd(_x1Clock);
                 _subCpu80C49 = new SubCpu80C49(_x1Keyboard);
                 _crtcHd46505SP = new CrtcHd46505SP(_x1Clock);
                 _ppi8255 = new Ppi8255(_x1Clock, _crtcHd46505SP);
-                _fdcMb8877 = new FdcMb8877(_x1Clock);
+                _fdcMb8877 = new FdcMb8877(_x1Clock, _x1Fdd);
                 _psgAy38910 = new PsgAy38910(_x1Clock, _x1Joystick);
                 _x1Pcg = new X1Pcg(_x1Rom, _x1Text, _crtcHd46505SP);
                 _bus = new X1Bus(
@@ -75,6 +78,7 @@ namespace RetroEmu
                     _x1Pcg,
                     _x1Text,
                     _x1Gram,
+                    _x1Fdd,
                     _subCpu80C49,
                     _ppi8255,
                     _fdcMb8877,
@@ -160,7 +164,7 @@ namespace RetroEmu
                 foreach (var (index, path) in imagePath.Index())
                 {
                     var disk = FloppyDiskLoader.Load(path);
-                    _fdcMb8877.InsertDisk(index, disk);
+                    _x1Fdd.InsertDisk(index, disk);
                 }
             }
         }
