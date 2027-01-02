@@ -49,6 +49,12 @@ namespace RetroEmu
 
             private bool _isIplSelected = true;
 
+            private bool _isKanjiSelected;
+
+            private byte _kanjiAddressHigh;
+
+            private byte _kanjiAddressLow;
+
             private bool _gramDualAccess;
 
             internal X1Bus(
@@ -184,6 +190,55 @@ namespace RetroEmu
 
             private void RegisterInternalIoProcess()
             {
+                // 外部ROM・漢字ROM
+                RegisterIoProcess(
+                    0x0e80,
+                    read: p =>
+                    {
+                        if (_isKanjiSelected)
+                        {
+                            if (_kanjiAddressHigh == 0x00)
+                            {
+                                var address = 0;
+                                if (_kanjiAddressLow <= 0x28)
+                                {
+                                    address = 0x0100 + ((_kanjiAddressLow - 0x21) * 0x0600);
+                                }
+                                else
+                                {
+                                    address = 0x4000 + ((_kanjiAddressLow - 0x30) * 0x0600);
+                                }
+                                return (byte)((address & 0xffff) >> 8);
+                            }
+                            return _x1Rom.ReadKanji((ushort)((_kanjiAddressHigh << 8) | _kanjiAddressLow));
+                        }
+                        return 0xff;
+                    },
+                    write: (p, v) => _kanjiAddressLow = v
+                );
+                RegisterIoProcess(
+                    0x0e81,
+                    read: p =>
+                    {
+                        if (_isKanjiSelected)
+                        {
+                            if (_kanjiAddressHigh == 0x00)
+                            {
+                                return 0x00;
+                            }
+                            var glyph = _x1Rom.ReadKanji(
+                                (ushort)((_kanjiAddressHigh << 8) | _kanjiAddressLow),
+                                isRight: true
+                            );
+                            _kanjiAddressLow++;
+                            return glyph;
+                        }
+                        return 0xff;
+                    },
+                    write: (p, v) => _kanjiAddressHigh = v
+                );
+                RegisterIoProcess(0x0e82, write: (p, v) => _isKanjiSelected = (v & 0x01) != 0);
+
                 // FDC
                 RegisterIoProcess(
                     0x0ff8,
