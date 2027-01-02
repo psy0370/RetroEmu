@@ -2,7 +2,6 @@ using System.Diagnostics;
 using RetroEmu.Core.Z80;
 using RetroEmu.Machine.X1.Chip;
 using RetroEmu.Machine.X1.Hardware;
-using RetroEmu.Machine.X1.Media;
 
 namespace RetroEmu
 {
@@ -126,7 +125,10 @@ namespace RetroEmu
                 var cpuTicks = (int)budget;
                 _cycleCarry = budget - cpuTicks;
 
-                var displayEndTick = (int)((long)cpuTicks * _crtcHd46505SP.DisplayLines / _crtcHd46505SP.LinesPerFrame);
+                var displayEndTick = (int)Math.Min(
+                    cpuTicks,
+                    (long)cpuTicks * _crtcHd46505SP.DisplayLines / _crtcHd46505SP.LinesPerFrame
+                );
                 for (var i = 0; i < displayEndTick; i++)
                 {
                     _cpu.Tick();
